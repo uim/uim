@@ -356,9 +356,10 @@ get_encoding_value(uim_lisp encoding_,
   assert(encoding);
 
   *encoding = SKK_DICTIONARY_ENCODING_EUC_JP;
-  if (SYMP(encoding_))
-    encoding_name = C_SYM(encoding_);
-  else if (STRP(encoding_)) {
+  if (SYMP(encoding_)) {
+    allocated_encoding = C_SYM(encoding_);
+    encoding_name = allocated_encoding;
+  } else if (STRP(encoding_)) {
     allocated_encoding = uim_strdup(REFER_C_STR(encoding_));
     encoding_name = allocated_encoding;
   }
@@ -1063,8 +1064,11 @@ static uim_lisp
 skk_dic_open_with_encoding(uim_lisp fn_, uim_lisp encoding_setting_)
 {
   enum skk_dictionary_encoding file_encoding;
+  char *encoding_setting;
 
-  get_configured_encoding(C_SYM(encoding_setting_), &file_encoding);
+  encoding_setting = C_SYM(encoding_setting_);
+  get_configured_encoding(encoding_setting, &file_encoding);
+  free(encoding_setting);
 
   return MAKE_PTR(open_file_dic(REFER_C_STR(fn_), file_encoding));
 }
@@ -1074,10 +1078,13 @@ skk_dic_open_with_encoding_and_unicode_sort(uim_lisp fn_,
                                             uim_lisp encoding_setting_)
 {
   enum skk_dictionary_encoding file_encoding;
+  char *encoding_setting;
   const char *fn;
   dic_info *di;
 
-  get_configured_encoding(C_SYM(encoding_setting_), &file_encoding);
+  encoding_setting = C_SYM(encoding_setting_);
+  get_configured_encoding(encoding_setting, &file_encoding);
+  free(encoding_setting);
   fn = REFER_C_STR(fn_);
 
   di = open_file_dic(fn, file_encoding);
