@@ -515,6 +515,8 @@ config_data.set_quoted('LOCALEDIR', prefix / localedir)
 config_data.set_quoted('GNOMELOCALEDIR', prefix / localedir)
 config_data.set_quoted('GNOME3LOCALEDIR', prefix / localedir)
 config_data.set_quoted('UIM_PIXMAPSDIR', prefix / uim_pixmapsdir)
+# The toolbars of Qt use the icons of Oxygen in this.
+config_data.set_quoted('KDE4_ICONDIR', prefix / datadir / 'icons')
 
 if anthy_utf8_capable
   config_data.set('LIBANTHY_UTF8_CAPABLE', 1)
