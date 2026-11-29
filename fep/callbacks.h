@@ -74,6 +74,7 @@ int get_candidate_col(void);
 int get_candidate_window_page(int *first, int *count, int *selected, int *total);
 char *get_candidate_window_item(int index);
 void get_candidate_window_list_info(int *list_id, int *page_size);
+int get_candidate_window_has_footer(void);
 const char *get_candidate_nokori_str(void);
 char *get_index_str(void);
 int get_index_col(void);
