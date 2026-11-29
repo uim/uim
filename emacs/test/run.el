@@ -45,7 +45,7 @@
 
 ;; uim.el blocks without a limit writing to an agent that stopped
 ;; reading. A hang must fail the tests, not hold the build.
-(run-at-time 60 nil
+(run-at-time 300 nil
              (lambda ()
                (let ((test (ert-running-test)))
                  (message "Timed out%s"
@@ -78,6 +78,9 @@
 
 (setq uim-el-agent (getenv "UIM_EL_AGENT"))
 (setq uim-el-helper-agent (getenv "UIM_EL_HELPER_AGENT"))
+;; uim-el-agent responds slowly with AddressSanitizer and m17n-lib.
+;; Each test takes about 9 seconds then. The default is 3 seconds.
+(setq uim-el-agent-timeout 30)
 
 ;; uim-leim changes uim.el as it is loaded, so every test gets it.
 (require 'uim)

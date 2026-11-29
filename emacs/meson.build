@@ -69,8 +69,8 @@ if get_option('tests').allowed()
            'UIM_EL_HELPER_AGENT': uim_el_helper_agent.full_path(),
          },
          suite: 'emacs',
-         # test/run.el fails the tests after 60 seconds by itself.
-         timeout: 90)
+         # test/run.el fails the tests after 300 seconds by itself.
+         timeout: 330)
   endif
 endif
 install_data('README',

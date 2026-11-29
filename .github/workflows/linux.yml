@@ -59,9 +59,22 @@ jobs:
         run: |
           make check VERBOSE=1
   meson:
-    name: Meson
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Meson
+            sanitize: none
+            timeout-minutes: 15
+            timeout-multiplier: 1
+          - name: "Meson: AddressSanitizer"
+            sanitize: address
+            # The tests take about 3 times longer with AddressSanitizer.
+            timeout-minutes: 30
+            timeout-multiplier: 2
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: ${{ matrix.timeout-minutes }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -104,13 +117,17 @@ jobs:
             -Dsni=enabled \
             -Dsqlite3=enabled \
             -Dtests=enabled \
+            -Db_sanitize=${{ matrix.sanitize }} \
             build
       - name: Build
         run: |
           meson compile -C build
       - name: Test
         run: |
-          meson test -C build --print-errorlogs
+          meson test \
+            -C build \
+            --print-errorlogs \
+            --timeout-multiplier ${{ matrix.timeout-multiplier }}
       # This fails when a gettext update stops accepting our sources, as
       # happened with gettext 0.23 (#221).
       - name: Generate uim.pot
