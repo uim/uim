@@ -6292,6 +6292,38 @@ msgstr ""
 "（「ん」）を使用し、ほかの保留中のローマ字は使用しません。ローマ字が保留中の"
 "間は動的補完をしません。"
 
+#: scm/skk-custom.scm:546
+msgid "Off"
+msgstr "オフ"
+
+#: scm/skk-custom.scm:547
+msgid "Do not show the predicted conversion of dynamic completion"
+msgstr "動的補完の予測変換を表示しない"
+
+#: scm/skk-custom.scm:549
+msgid "Preedit"
+msgstr "編集領域"
+
+#: scm/skk-custom.scm:550
+msgid ""
+"Show the predicted conversion as \"=>\" followed by the conversion in the "
+"preedit"
+msgstr "予測変換を、編集領域内に「=>」に続けて表示する"
+
+#: scm/skk-custom.scm:553
+msgid "Show the predicted conversion in the candidate window"
+msgstr "予測変換を候補ウィンドウに表示する"
+
+#: scm/skk-custom.scm:554
+msgid "Show the predicted conversion of dynamic completion"
+msgstr "動的補完の予測変換を表示する"
+
+#: scm/skk-custom.scm:555
+msgid ""
+"The predicted conversion can be committed with skk-commit-with-conv-"
+"completion-key."
+msgstr "予測変換はskk-commit-with-conv-completion-keyで確定できる。"
+
 #: scm/skk-custom.scm:545
 msgid "Use UNIX look command for completion"
 msgstr "アルファベット変換時の補完にlookコマンドを使用"

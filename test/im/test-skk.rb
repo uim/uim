@@ -118,11 +118,13 @@ class SKKTest < Test::Unit::TestCase
         # SKK dictionaries are in EUC-JP by default.
         File.write(dictionary, SKKFixture::DICTIONARY_TEXT.encode("EUC-JP"))
         # The personal dictionaries are written to DIR.
+        personal_dictionary = File.join(dir, "skk-uim-jisyo")
+        File.write(personal_dictionary, personal_dictionary_text.encode("EUC-JP"))
         @driver = IMDriver.new("skk", <<~SCHEME)
           (require-module "skk")
           (set! skk-dic-file-name "#{dictionary}")
           (set! skk-personal-dic-filename "#{dir}/skk-jisyo")
-          (set! skk-uim-personal-dic-filename "#{dir}/skk-uim-jisyo")
+          (set! skk-uim-personal-dic-filename "#{personal_dictionary}")
           #{scheme}
         SCHEME
         begin
@@ -141,6 +143,10 @@ class SKKTest < Test::Unit::TestCase
 
   # Additional configuration evaluated after skk is loaded.
   def scheme
+    ""
+  end
+
+  def personal_dictionary_text
     ""
   end
 
@@ -682,6 +688,311 @@ class SKKTest < Test::Unit::TestCase
         @driver.press("A-space")
         assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "参加"]],
                      preedit)
+      end
+    end
+  end
+
+  sub_test_case("dynamic completion conversion") do
+    def scheme
+      <<~SCHEME
+        (set! skk-dcomp-activate? #t)
+      SCHEME
+    end
+
+    def personal_dictionary_text
+      "かな /仮名/\nきせつ /季節/\nちゃわん /茶碗/\n"
+    end
+
+    sub_test_case("skk-show-dcomp-conversion: 'preedit") do
+      def scheme
+        super + <<~SCHEME
+          (set! skk-show-dcomp-conversion 'preedit)
+        SCHEME
+      end
+
+      def test_commits_the_conversion_of_dynamic_completion
+        @driver.type("Ki")
+        assert_include(preedit.map(&:last).join, "=>季節")
+
+        @driver.press("C-A-j")
+
+        assert_equal([["季節"], []],
+                     [@driver.commits, preedit])
+      end
+
+      def test_dcomp_conversion_is_shown_while_romaji_is_pending
+        @driver.type("K")
+        assert_include(@driver.preedit.map(&:last).join, "=>仮名")
+
+        @driver.type("an")
+        assert_include(@driver.preedit.map(&:last).join, "=>仮名")
+
+        @driver.press("C-A-j")
+
+        assert_equal([["仮名"], ""],
+                     [@driver.commits, @driver.preedit.map(&:last).join])
+      end
+
+      def test_dcomp_conversion_is_not_shown_in_candidate_window
+        @driver.type("Ki")
+
+        assert_nil(@driver.candidates)
+      end
+
+      def test_dcomp_conversion_is_shown_in_preedit_of_recursive_learning_child
+        @driver.type("Mitouroku")
+        @driver.press("space")
+
+        @driver.type("Ki")
+
+        assert_include(@driver.preedit.map(&:last).join, "=>季節")
+
+        @driver.press("C-A-j")
+
+        assert_not_include(@driver.preedit.map(&:last).join, "=>")
+        assert_include(@driver.preedit.map(&:last).join, "【季節")
+        assert_equal([], @driver.commits)
+      end
+
+      def test_dcomp_conversion_appears_after_backspace
+        @driver.type("Kika")
+        assert_not_include(@driver.preedit.map(&:last).join, "=>")
+
+        @driver.press("C-h")
+
+        assert_include(@driver.preedit.map(&:last).join, "=>季節")
+
+        @driver.press("C-A-j")
+
+        assert_equal(["季節"], @driver.commits)
+      end
+
+      def test_dcomp_conversion_is_cleared_when_backspaced_to_empty
+        @driver.type("Ki")
+        assert_include(@driver.preedit.map(&:last).join, "=>季節")
+
+        @driver.press("C-h")
+
+        assert_not_include(@driver.preedit.map(&:last).join, "=>")
+      end
+
+      def test_dcomp_conversion_disappears_when_no_dcomp_candidate_exists
+        @driver.type("Kiset")
+        assert_include(@driver.preedit.map(&:last).join, "=>季節")
+
+        @driver.type("u")
+
+        assert_not_include(@driver.preedit.map(&:last).join, "=>")
+      end
+
+      def test_dcomp_conversion_is_hidden_when_conversion_starts
+        @driver.type("Ka")
+        assert_include(@driver.preedit.map(&:last).join, "=>仮名")
+
+        @driver.press("space")
+
+        assert_not_include(@driver.preedit.map(&:last).join, "=>")
+      end
+
+      def test_dcomp_conversion_is_underlined_by_default
+        @driver.type("Ki")
+        attributes = @driver.preedit.to_h { |attribute, text| [text, attribute] }
+        assert_equal(UNDERLINE, attributes["=>季節"])
+      end
+
+      sub_test_case("style change: dcomp conversion attribute") do
+        def scheme
+          super + <<~SCHEME
+            (set! skk-style-ddskk-like
+                  (append skk-style-ddskk-like
+                          '((skk-preedit-attr-dcomp-conversion . preedit-reverse))))
+          SCHEME
+        end
+
+        def test_dcomp_conversion_has_its_own_preedit_attribute
+          @driver.type("Ka")
+          attributes = @driver.preedit.to_h { |attribute, text| [text, attribute] }
+          assert_equal(REVERSE, attributes["=>仮名"])
+        end
+      end
+
+      sub_test_case("style without dcomp conversion attribute") do
+        def scheme
+          super + <<~SCHEME
+            (set! skk-style-ddskk-like
+                  (filter (lambda (entry)
+                            (not (eq? (car entry)
+                                      'skk-preedit-attr-dcomp-conversion)))
+                          skk-style-ddskk-like))
+          SCHEME
+        end
+
+        def test_dcomp_conversion_falls_back_to_underline
+          @driver.type("Ki")
+          attributes = @driver.preedit.to_h { |attribute, text| [text, attribute] }
+          assert_equal(UNDERLINE, attributes["=>季節"])
+        end
+      end
+    end
+
+    sub_test_case("skk-show-dcomp-conversion: 'candidate-window") do
+      def scheme
+        super + <<~SCHEME
+          (set! skk-show-dcomp-conversion 'candidate-window)
+        SCHEME
+      end
+
+      def test_dcomp_candidate_window_replaces_shown_conversion
+        @driver.type("K")
+        assert_equal(["仮名"], @driver.candidates)
+
+        @driver.type("i")
+
+        assert_equal(["季節"], @driver.candidates)
+
+        @driver.press("C-A-j")
+
+        assert_equal(["季節"], @driver.commits)
+      end
+
+      def test_dcomp_candidate_window_closes_when_conversion_starts
+        @driver.type("Ka")
+        assert_equal(["仮名"], @driver.candidates)
+
+        @driver.press("space")
+
+        assert_include(@driver.preedit.map(&:last).join, "蚊")
+        assert_nil(@driver.candidates)
+      end
+
+      def test_dcomp_candidate_window_closes_when_no_candidate_exists
+        @driver.type("Chawa")
+        assert_equal(["茶碗"], @driver.candidates)
+
+        @driver.press("space")
+
+        assert_include(@driver.preedit.map(&:last).join, "▼ちゃわ")
+        assert_nil(@driver.candidates)
+      end
+
+      def test_dcomp_candidate_window_closes_after_commit
+        @driver.type("Ki")
+        assert_equal(["季節"], @driver.candidates)
+
+        @driver.press("C-A-j")
+
+        assert_equal(["季節"], @driver.commits)
+        assert_nil(@driver.candidates)
+      end
+
+      def test_candidate_window_option_hides_conversion_from_preedit
+        @driver.type("Ki")
+
+        preedit = @driver.preedit.map(&:last).join
+        assert_not_include(preedit, "=>")
+        assert_not_include(preedit, "季節")
+        assert_equal(["季節"], @driver.candidates)
+
+        @driver.press("C-A-j")
+
+        assert_equal(["季節"], @driver.commits)
+      end
+
+      def test_dcomp_candidate_window_is_restored_when_recursive_learning_is_cancelled
+        @driver.type("Chawa")
+        @driver.press("space")
+
+        @driver.press("C-g")
+
+        assert_equal(["茶碗"], @driver.candidates)
+
+        @driver.press("C-A-j")
+
+        assert_equal(["茶碗"], @driver.commits)
+      end
+
+      def test_recursive_learning_child_window_is_closed_when_cancelled_without_parent_dcomp
+        @driver.type("Mitouroku")
+        @driver.press("space")
+        @driver.type("Ki")
+        assert_equal(["季節"], @driver.candidates)
+
+        @driver.press("C-g")
+
+        assert_nil(@driver.candidates)
+      end
+
+      def test_dcomp_candidate_window_closes_when_no_dcomp_candidate_exists
+        @driver.type("Kiset")
+        assert_equal(["季節"], @driver.candidates)
+
+        @driver.type("u")
+
+        assert_nil(@driver.candidates)
+      end
+
+      def test_dcomp_candidate_window_closes_when_cancelled
+        @driver.type("Ki")
+        assert_equal(["季節"], @driver.candidates)
+
+        @driver.press("C-g")
+
+        assert_equal([[], nil], [preedit, @driver.candidates])
+      end
+
+      sub_test_case("skk-candidate-op-count: 1") do
+        def scheme
+          super + <<~SCHEME
+            (set! skk-candidate-op-count 1)
+          SCHEME
+        end
+
+        def test_normal_candidate_window_replaces_dcomp_window_at_conversion_start
+          @driver.type("Ka")
+          assert_equal(["仮名"], @driver.candidates)
+
+          @driver.press("space")
+
+          assert_equal(["蚊"], @driver.candidates)
+        end
+
+        def test_normal_candidate_window_replaces_dcomp_window_in_recursive_learning_child
+          @driver.type("Mitouroku")
+          @driver.press("space")
+          @driver.type("Ka")
+          assert_equal(["仮名"], @driver.candidates)
+
+          @driver.press("space")
+
+          assert_equal(["蚊"], @driver.candidates)
+        end
+      end
+    end
+
+    sub_test_case("skk-show-dcomp-conversion: 'off") do
+      def scheme
+        super + <<~SCHEME
+          (set! skk-show-dcomp-conversion 'off)
+        SCHEME
+      end
+
+      def test_conversion_is_hidden
+        @driver.type("Ki")
+        assert_not_include(preedit.map(&:last).join, "=>")
+      end
+    end
+
+    sub_test_case("skk-dcomp-activate?: #f") do
+      def scheme
+        super + <<~SCHEME
+          (set! skk-dcomp-activate? #f)
+          (set! skk-show-dcomp-conversion 'preedit)
+        SCHEME
+      end
+
+      def test_conversion_is_not_shown
+        @driver.type("Ki")
+        assert_not_include(@driver.preedit.map(&:last).join, "=>")
       end
     end
   end
