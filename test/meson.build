@@ -68,7 +68,8 @@ if ruby.found()
        args: [files('im' / 'run.rb')],
        depends: im_driver,
        env: im_test_env,
-       # Each test starts im-driver. It takes about 1 second on CI.
-       timeout: 300,
+       # Each test starts im-driver. It takes about 4 minutes on the
+       # slowest job of CI.
+       timeout: 600,
        suite: 'uim')
 endif
