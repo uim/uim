@@ -118,13 +118,11 @@ class SKKTest < Test::Unit::TestCase
         # SKK dictionaries are in EUC-JP by default.
         File.write(dictionary, SKKFixture::DICTIONARY_TEXT.encode("EUC-JP"))
         # The personal dictionaries are written to DIR.
-        personal_dictionary = File.join(dir, "skk-uim-jisyo")
-        File.write(personal_dictionary, personal_dictionary_text.encode("EUC-JP"))
         @driver = IMDriver.new("skk", <<~SCHEME)
           (require-module "skk")
           (set! skk-dic-file-name "#{dictionary}")
           (set! skk-personal-dic-filename "#{dir}/skk-jisyo")
-          (set! skk-uim-personal-dic-filename "#{personal_dictionary}")
+          (set! skk-uim-personal-dic-filename "#{dir}/skk-uim-jisyo")
           #{scheme}
         SCHEME
         begin
@@ -143,10 +141,6 @@ class SKKTest < Test::Unit::TestCase
 
   # Additional configuration evaluated after skk is loaded.
   def scheme
-    ""
-  end
-
-  def personal_dictionary_text
     ""
   end
 
@@ -690,18 +684,6 @@ class SKKTest < Test::Unit::TestCase
                      preedit)
       end
     end
-  end
-
-  sub_test_case("dynamic completion conversion") do
-    def scheme
-      <<~SCHEME
-        (set! skk-dcomp-activate? #t)
-      SCHEME
-    end
-
-    def personal_dictionary_text
-      "かな /仮名/\nきせつ /季節/\nちゃわん /茶碗/\n"
-    end
 
     sub_test_case("skk-show-dcomp-conversion: 'preedit") do
       def scheme
@@ -711,16 +693,18 @@ class SKKTest < Test::Unit::TestCase
       end
 
       def test_commits_the_conversion_of_dynamic_completion
+        commit_kana("kisetsu")
         @driver.type("Ki")
         assert_include(preedit.map(&:last).join, "=>季節")
 
         @driver.press("C-A-j")
 
-        assert_equal([["季節"], []],
+        assert_equal([["季節", "季節"], []],
                      [@driver.commits, preedit])
       end
 
       def test_dcomp_conversion_is_shown_while_romaji_is_pending
+        commit_kana("kana")
         @driver.type("K")
         assert_include(@driver.preedit.map(&:last).join, "=>仮名")
 
@@ -729,17 +713,19 @@ class SKKTest < Test::Unit::TestCase
 
         @driver.press("C-A-j")
 
-        assert_equal([["仮名"], ""],
+        assert_equal([["仮名", "仮名"], ""],
                      [@driver.commits, @driver.preedit.map(&:last).join])
       end
 
       def test_dcomp_conversion_is_not_shown_in_candidate_window
+        commit_kana("kisetsu")
         @driver.type("Ki")
 
         assert_nil(@driver.candidates)
       end
 
       def test_dcomp_conversion_is_shown_in_preedit_of_recursive_learning_child
+        commit_kana("kisetsu")
         @driver.type("Mitouroku")
         @driver.press("space")
 
@@ -751,10 +737,11 @@ class SKKTest < Test::Unit::TestCase
 
         assert_not_include(@driver.preedit.map(&:last).join, "=>")
         assert_include(@driver.preedit.map(&:last).join, "【季節")
-        assert_equal([], @driver.commits)
+        assert_equal(["季節"], @driver.commits)
       end
 
       def test_dcomp_conversion_appears_after_backspace
+        commit_kana("kisetsu")
         @driver.type("Kika")
         assert_not_include(@driver.preedit.map(&:last).join, "=>")
 
@@ -764,10 +751,11 @@ class SKKTest < Test::Unit::TestCase
 
         @driver.press("C-A-j")
 
-        assert_equal(["季節"], @driver.commits)
+        assert_equal(["季節", "季節"], @driver.commits)
       end
 
       def test_dcomp_conversion_is_cleared_when_backspaced_to_empty
+        commit_kana("kisetsu")
         @driver.type("Ki")
         assert_include(@driver.preedit.map(&:last).join, "=>季節")
 
@@ -777,6 +765,7 @@ class SKKTest < Test::Unit::TestCase
       end
 
       def test_dcomp_conversion_disappears_when_no_dcomp_candidate_exists
+        commit_kana("kisetsu")
         @driver.type("Kiset")
         assert_include(@driver.preedit.map(&:last).join, "=>季節")
 
@@ -786,6 +775,7 @@ class SKKTest < Test::Unit::TestCase
       end
 
       def test_dcomp_conversion_is_hidden_when_conversion_starts
+        commit_kana("kana")
         @driver.type("Ka")
         assert_include(@driver.preedit.map(&:last).join, "=>仮名")
 
@@ -795,6 +785,7 @@ class SKKTest < Test::Unit::TestCase
       end
 
       def test_dcomp_conversion_is_underlined_by_default
+        commit_kana("kisetsu")
         @driver.type("Ki")
         attributes = @driver.preedit.to_h { |attribute, text| [text, attribute] }
         assert_equal(UNDERLINE, attributes["=>季節"])
@@ -810,6 +801,7 @@ class SKKTest < Test::Unit::TestCase
         end
 
         def test_dcomp_conversion_has_its_own_preedit_attribute
+          commit_kana("kana")
           @driver.type("Ka")
           attributes = @driver.preedit.to_h { |attribute, text| [text, attribute] }
           assert_equal(REVERSE, attributes["=>仮名"])
@@ -828,6 +820,7 @@ class SKKTest < Test::Unit::TestCase
         end
 
         def test_dcomp_conversion_falls_back_to_underline
+          commit_kana("kisetsu")
           @driver.type("Ki")
           attributes = @driver.preedit.to_h { |attribute, text| [text, attribute] }
           assert_equal(UNDERLINE, attributes["=>季節"])
@@ -843,6 +836,8 @@ class SKKTest < Test::Unit::TestCase
       end
 
       def test_dcomp_candidate_window_replaces_shown_conversion
+        commit_kana("kisetsu")
+        commit_kana("kana")
         @driver.type("K")
         assert_equal(["仮名"], @driver.candidates)
 
@@ -852,10 +847,11 @@ class SKKTest < Test::Unit::TestCase
 
         @driver.press("C-A-j")
 
-        assert_equal(["季節"], @driver.commits)
+        assert_equal(["季節", "仮名", "季節"], @driver.commits)
       end
 
       def test_dcomp_candidate_window_closes_when_conversion_starts
+        commit_kana("kana")
         @driver.type("Ka")
         assert_equal(["仮名"], @driver.candidates)
 
@@ -866,6 +862,7 @@ class SKKTest < Test::Unit::TestCase
       end
 
       def test_dcomp_candidate_window_closes_when_no_candidate_exists
+        commit_kana("chawan")
         @driver.type("Chawa")
         assert_equal(["茶碗"], @driver.candidates)
 
@@ -876,16 +873,18 @@ class SKKTest < Test::Unit::TestCase
       end
 
       def test_dcomp_candidate_window_closes_after_commit
+        commit_kana("kisetsu")
         @driver.type("Ki")
         assert_equal(["季節"], @driver.candidates)
 
         @driver.press("C-A-j")
 
-        assert_equal(["季節"], @driver.commits)
+        assert_equal(["季節", "季節"], @driver.commits)
         assert_nil(@driver.candidates)
       end
 
       def test_candidate_window_option_hides_conversion_from_preedit
+        commit_kana("kisetsu")
         @driver.type("Ki")
 
         preedit = @driver.preedit.map(&:last).join
@@ -895,10 +894,11 @@ class SKKTest < Test::Unit::TestCase
 
         @driver.press("C-A-j")
 
-        assert_equal(["季節"], @driver.commits)
+        assert_equal(["季節", "季節"], @driver.commits)
       end
 
       def test_dcomp_candidate_window_is_restored_when_recursive_learning_is_cancelled
+        commit_kana("chawan")
         @driver.type("Chawa")
         @driver.press("space")
 
@@ -908,10 +908,11 @@ class SKKTest < Test::Unit::TestCase
 
         @driver.press("C-A-j")
 
-        assert_equal(["茶碗"], @driver.commits)
+        assert_equal(["茶碗", "茶碗"], @driver.commits)
       end
 
       def test_recursive_learning_child_window_is_closed_when_cancelled_without_parent_dcomp
+        commit_kana("kisetsu")
         @driver.type("Mitouroku")
         @driver.press("space")
         @driver.type("Ki")
@@ -923,6 +924,7 @@ class SKKTest < Test::Unit::TestCase
       end
 
       def test_dcomp_candidate_window_closes_when_no_dcomp_candidate_exists
+        commit_kana("kisetsu")
         @driver.type("Kiset")
         assert_equal(["季節"], @driver.candidates)
 
@@ -932,6 +934,7 @@ class SKKTest < Test::Unit::TestCase
       end
 
       def test_dcomp_candidate_window_closes_when_cancelled
+        commit_kana("kisetsu")
         @driver.type("Ki")
         assert_equal(["季節"], @driver.candidates)
 
@@ -948,6 +951,7 @@ class SKKTest < Test::Unit::TestCase
         end
 
         def test_normal_candidate_window_replaces_dcomp_window_at_conversion_start
+          commit_kana("kana")
           @driver.type("Ka")
           assert_equal(["仮名"], @driver.candidates)
 
@@ -957,6 +961,7 @@ class SKKTest < Test::Unit::TestCase
         end
 
         def test_normal_candidate_window_replaces_dcomp_window_in_recursive_learning_child
+          commit_kana("kana")
           @driver.type("Mitouroku")
           @driver.press("space")
           @driver.type("Ka")
@@ -977,23 +982,24 @@ class SKKTest < Test::Unit::TestCase
       end
 
       def test_conversion_is_hidden
+        commit_kana("kisetsu")
         @driver.type("Ki")
         assert_not_include(preedit.map(&:last).join, "=>")
       end
     end
+  end
 
-    sub_test_case("skk-dcomp-activate?: #f") do
-      def scheme
-        super + <<~SCHEME
-          (set! skk-dcomp-activate? #f)
-          (set! skk-show-dcomp-conversion 'preedit)
-        SCHEME
-      end
+  sub_test_case("skk-show-dcomp-conversion: 'preedit") do
+    def scheme
+      super + <<~SCHEME
+        (set! skk-show-dcomp-conversion 'preedit)
+      SCHEME
+    end
 
-      def test_conversion_is_not_shown
-        @driver.type("Ki")
-        assert_not_include(@driver.preedit.map(&:last).join, "=>")
-      end
+    def test_dcomp_inactive
+      commit_kana("kisetsu")
+      @driver.type("Ki")
+      assert_not_include(@driver.preedit.map(&:last).join, "=>")
     end
   end
 
