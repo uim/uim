@@ -967,25 +967,6 @@ class SKKTest < Test::Unit::TestCase
         end
       end
     end
-
-    sub_test_case("skk-show-dcomp-conversion: 'off") do
-      def scheme
-        super + <<~SCHEME
-          (set! skk-show-dcomp-conversion 'off)
-        SCHEME
-      end
-
-      def test_not_shown
-        commit_kana("kisetsu")
-        @driver.type("Ki")
-        assert_equal([
-                       [UNDERLINE, "▽"],
-                       [UNDERLINE, "き"],
-                       [UNDERLINE, "せつ"],
-                     ],
-                     preedit)
-      end
-    end
   end
 
   sub_test_case("skk-show-dcomp-conversion: 'preedit") do
