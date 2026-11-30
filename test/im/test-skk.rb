@@ -684,6 +684,303 @@ class SKKTest < Test::Unit::TestCase
                      preedit)
       end
     end
+
+    sub_test_case("skk-show-dcomp-conversion: 'preedit") do
+      def scheme
+        super + <<~SCHEME
+          (set! skk-show-dcomp-conversion 'preedit)
+        SCHEME
+      end
+
+      def test_shown
+        commit_kana("kisetsu")
+        @driver.type("Ki")
+        assert_equal([
+                       [UNDERLINE, "▽"],
+                       [UNDERLINE, "き"],
+                       [UNDERLINE, "せつ"],
+                       [UNDERLINE, "=>季節"],
+                     ],
+                     preedit)
+      end
+
+      def test_commit
+        commit_kana("kisetsu")
+        @driver.type("Ki")
+        @driver.press("C-A-j")
+        assert_equal([["季節", "季節"], []],
+                     [@driver.commits, preedit])
+      end
+
+      def test_only_pending_romaji
+        commit_kana("kana")
+        @driver.type("K")
+        assert_equal([
+                       [UNDERLINE, "▽"],
+                       [UNDERLINE, "k"],
+                       [UNDERLINE, "かな"],
+                       [UNDERLINE, "=>仮名"],
+                     ],
+                     preedit)
+      end
+
+      def test_pending_n
+        commit_kana("kana")
+        @driver.type("Kan")
+        assert_equal([
+                       [UNDERLINE, "▽"],
+                       [UNDERLINE, "か"],
+                       [UNDERLINE, "n"],
+                       [UNDERLINE, "な"],
+                       [UNDERLINE, "=>仮名"],
+                     ],
+                     preedit)
+      end
+
+      def test_no_candidate_window
+        commit_kana("kisetsu")
+        @driver.type("Ki")
+        assert_nil(@driver.candidates)
+      end
+
+      def test_recursive_learning
+        commit_kana("kisetsu")
+        @driver.type("Mitouroku")
+        @driver.press("space")
+        @driver.type("Ki")
+        assert_equal([
+                       [UNDERLINE, "▼"],
+                       [UNDERLINE, "みとうろく"],
+                       [UNDERLINE, "【"],
+                       [UNDERLINE, "▽"],
+                       [UNDERLINE, "き"],
+                       [UNDERLINE, "せつ"],
+                       [UNDERLINE, "=>季節"],
+                       [UNDERLINE, "】"],
+                     ],
+                     preedit)
+      end
+
+      def test_commit_in_recursive_learning
+        commit_kana("kisetsu")
+        @driver.type("Mitouroku")
+        @driver.press("space")
+        @driver.type("Ki")
+        @driver.press("C-A-j")
+        assert_equal([
+                       [UNDERLINE, "▼"],
+                       [UNDERLINE, "みとうろく"],
+                       [UNDERLINE, "【"],
+                       [UNDERLINE, "季節"],
+                       [UNDERLINE, "】"],
+                     ],
+                     preedit)
+      end
+
+      def test_backspace_to_completion
+        commit_kana("kisetsu")
+        @driver.type("Kika")
+        @driver.press("C-h")
+        assert_equal([
+                       [UNDERLINE, "▽"],
+                       [UNDERLINE, "き"],
+                       [UNDERLINE, "せつ"],
+                       [UNDERLINE, "=>季節"],
+                     ],
+                     preedit)
+      end
+
+      def test_backspace_to_empty
+        commit_kana("kisetsu")
+        @driver.type("Ki")
+        @driver.press("C-h")
+        assert_equal([[UNDERLINE, "▽"]], preedit)
+      end
+
+      def test_typed_completely
+        commit_kana("kisetsu")
+        @driver.type("Kisetu")
+        assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "きせつ"]],
+                     preedit)
+      end
+
+      def test_conversion
+        commit_kana("kana")
+        @driver.type("Ka")
+        @driver.press("space")
+        assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "蚊"]],
+                     preedit)
+      end
+
+      sub_test_case("skk-preedit-attr-dcomp-conversion: preedit-reverse") do
+        def scheme
+          super + <<~SCHEME
+            (set! skk-style-ddskk-like
+                  (append skk-style-ddskk-like
+                          '((skk-preedit-attr-dcomp-conversion . preedit-reverse))))
+          SCHEME
+        end
+
+        def test_shown
+          commit_kana("kisetsu")
+          @driver.type("Ki")
+          assert_equal([
+                         [UNDERLINE, "▽"],
+                         [UNDERLINE, "き"],
+                         [UNDERLINE, "せつ"],
+                         [REVERSE, "=>季節"],
+                       ],
+                       preedit)
+        end
+      end
+
+      sub_test_case("style without skk-preedit-attr-dcomp-conversion") do
+        def scheme
+          super + <<~SCHEME
+            (set! skk-style-ddskk-like
+                  (filter (lambda (entry)
+                            (not (eq? (car entry)
+                                      'skk-preedit-attr-dcomp-conversion)))
+                          skk-style-ddskk-like))
+          SCHEME
+        end
+
+        def test_shown
+          commit_kana("kisetsu")
+          @driver.type("Ki")
+          assert_equal([
+                         [UNDERLINE, "▽"],
+                         [UNDERLINE, "き"],
+                         [UNDERLINE, "せつ"],
+                         [UNDERLINE, "=>季節"],
+                       ],
+                       preedit)
+        end
+      end
+    end
+
+    sub_test_case("skk-show-dcomp-conversion: 'candidate-window") do
+      def scheme
+        super + <<~SCHEME
+          (set! skk-show-dcomp-conversion 'candidate-window)
+        SCHEME
+      end
+
+      def test_shown
+        commit_kana("kisetsu")
+        @driver.type("Ki")
+        assert_equal(["季節"], @driver.candidates)
+      end
+
+      def test_not_in_preedit
+        commit_kana("kisetsu")
+        @driver.type("Ki")
+        assert_equal([
+                       [UNDERLINE, "▽"],
+                       [UNDERLINE, "き"],
+                       [UNDERLINE, "せつ"],
+                     ],
+                     preedit)
+      end
+
+      def test_replace
+        commit_kana("kisetsu")
+        commit_kana("kana")
+        @driver.type("K")
+        @driver.type("i")
+        assert_equal(["季節"], @driver.candidates)
+      end
+
+      def test_commit
+        commit_kana("kisetsu")
+        @driver.type("Ki")
+        @driver.press("C-A-j")
+        assert_equal([["季節", "季節"], nil],
+                     [@driver.commits, @driver.candidates])
+      end
+
+      def test_cancel
+        commit_kana("kisetsu")
+        @driver.type("Ki")
+        @driver.press("C-g")
+        assert_equal([[], nil], [preedit, @driver.candidates])
+      end
+
+      def test_typed_completely
+        commit_kana("kisetsu")
+        @driver.type("Kisetu")
+        assert_nil(@driver.candidates)
+      end
+
+      def test_conversion
+        commit_kana("kana")
+        @driver.type("Ka")
+        @driver.press("space")
+        assert_nil(@driver.candidates)
+      end
+
+      def test_conversion_without_candidate
+        commit_kana("chawan")
+        @driver.type("Chawa")
+        @driver.press("space")
+        assert_nil(@driver.candidates)
+      end
+
+      def test_cancel_recursive_learning
+        commit_kana("chawan")
+        @driver.type("Chawa")
+        @driver.press("space")
+        @driver.press("C-g")
+        assert_equal(["茶碗"], @driver.candidates)
+      end
+
+      def test_cancel_completion_in_recursive_learning
+        commit_kana("kisetsu")
+        @driver.type("Mitouroku")
+        @driver.press("space")
+        @driver.type("Ki")
+        @driver.press("C-g")
+        assert_nil(@driver.candidates)
+      end
+
+      sub_test_case("skk-candidate-op-count: 1") do
+        def scheme
+          super + <<~SCHEME
+            (set! skk-candidate-op-count 1)
+          SCHEME
+        end
+
+        def test_conversion
+          commit_kana("kana")
+          @driver.type("Ka")
+          @driver.press("space")
+          assert_equal(["蚊"], @driver.candidates)
+        end
+
+        def test_conversion_in_recursive_learning
+          commit_kana("kana")
+          @driver.type("Mitouroku")
+          @driver.press("space")
+          @driver.type("Ka")
+          @driver.press("space")
+          assert_equal(["蚊"], @driver.candidates)
+        end
+      end
+    end
+  end
+
+  sub_test_case("skk-show-dcomp-conversion: 'preedit") do
+    def scheme
+      super + <<~SCHEME
+        (set! skk-show-dcomp-conversion 'preedit)
+      SCHEME
+    end
+
+    def test_dcomp_inactive
+      commit_kana("kisetsu")
+      @driver.type("Ki")
+      assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "き"]], preedit)
+    end
   end
 
   private

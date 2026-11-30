@@ -116,6 +116,7 @@
     (skk-preedit-attr-child-committed      . preedit-attr?)
     (skk-preedit-attr-child-dialog	   . preedit-attr?)
     (skk-preedit-attr-dcomp		   . preedit-attr?)
+    (skk-preedit-attr-dcomp-conversion     . preedit-attr?)
     (skk-child-context-beginning-mark      . string?)
     (skk-child-context-end-mark		   . string?)
     (skk-show-cursor-on-preedit?	   . boolean?)
@@ -135,6 +136,7 @@
     (skk-preedit-attr-child-committed      . preedit-reverse)
     (skk-preedit-attr-child-dialog	   . preedit-none)
     (skk-preedit-attr-dcomp		   . preedit-none)
+    (skk-preedit-attr-dcomp-conversion     . preedit-underline)
     (skk-child-context-beginning-mark      . "[")
     (skk-child-context-end-mark		   . "]")
     (skk-show-cursor-on-preedit?	   . #f)
@@ -153,6 +155,7 @@
     (skk-preedit-attr-child-committed      . preedit-underline)
     (skk-preedit-attr-child-dialog	   . preedit-none)
     (skk-preedit-attr-dcomp		   . preedit-underline)
+    (skk-preedit-attr-dcomp-conversion     . preedit-underline)
     (skk-child-context-beginning-mark      . "【")
     (skk-child-context-end-mark		   . "】")
     (skk-show-cursor-on-preedit?	   . #t)
@@ -186,6 +189,7 @@
 (define skk-preedit-attr-child-committed #f)
 (define skk-preedit-attr-child-dialog #f)
 (define skk-preedit-attr-dcomp #f)
+(define skk-preedit-attr-dcomp-conversion #f)
 (define skk-child-context-beginning-mark #f)
 (define skk-child-context-end-mark #f)
 (define skk-show-cursor-on-preedit? #f)
@@ -367,6 +371,8 @@
     (list 'okuri	      '())
     (list 'appendix	      '())
     (list 'dcomp-word	      "")
+    (list 'dcomp-conversion   "")
+    (list 'dcomp-candidate    "")
     ;(list 'candidates	      '())
     (list 'nth		      0)
     (list 'nr-candidates      0)
@@ -730,7 +736,27 @@
 (define skk-reset-dcomp-word
   (lambda (sc)
     (if skk-dcomp-activate?
-	(skk-context-set-dcomp-word! sc ""))))
+        (skk-set-dcomp-word! sc ""))))
+
+;; the predicted conversion costs a dictionary lookup per keystroke, so it is
+;; only looked up when the option may show it
+(define (skk-set-dcomp-word! sc word)
+  (skk-context-set-dcomp-word! sc word)
+  (skk-context-set-dcomp-conversion!
+   sc
+   (if (and
+        (not (eq? skk-show-dcomp-conversion 'off))
+        (not (string=? word ""))
+        (skk-lib-get-entry skk-dic word "" "" skk-use-numeric-conversion?))
+       (skk-lib-eval-candidate
+        (skk-lib-remove-annotation
+         (skk-lib-get-nth-candidate
+          skk-dic
+          0
+          (cons word "")
+          ""
+          skk-use-numeric-conversion?)))
+       "")))
 
 (define (skk-rk-output-entries str)
   (cond
@@ -796,7 +822,7 @@
          skk-use-look?))))
 
 (define (skk-refresh-dcomp-word! sc)
-  (skk-context-set-dcomp-word! sc (skk-lookup-dcomp-word sc)))
+  (skk-set-dcomp-word! sc (skk-lookup-dcomp-word sc)))
 
 (define skk-append-string
   (lambda (sc str)
@@ -835,6 +861,7 @@
 
 (define skk-begin-conversion
   (lambda (sc)
+    (skk-close-dcomp-candidate-window sc)
     (let ((res (skk-lib-get-entry
                 skk-dic
                 (skk-make-string (skk-context-head sc) skk-type-hiragana)
@@ -853,6 +880,19 @@
 	  (if skk-use-recursive-learning?
 	      (skk-setup-child-context sc skk-child-type-editor)
 	      (skk-flush sc))))))
+
+;; the candidate slot is shared by the whole context tree, so the record is
+;; always read and written on the root, whichever context is passed
+(define (skk-get-dcomp-candidate sc)
+  (skk-context-dcomp-candidate (skk-find-root-context sc)))
+
+(define (skk-set-dcomp-candidate! sc candidate)
+  (skk-context-set-dcomp-candidate! (skk-find-root-context sc) candidate))
+
+(define (skk-close-dcomp-candidate-window sc)
+  (if (not (string=? (skk-get-dcomp-candidate sc) ""))
+      (im-deactivate-candidate-selector sc))
+  (skk-set-dcomp-candidate! sc ""))
 
 ;; kana which the pending romaji becomes when it is complete, such as ん for 'n'
 (define (skk-rk-residual-kana sc)
@@ -899,6 +939,11 @@
          ""
          (substring w (string-length h) (string-length w))))))
 
+
+;; callers pass the active leaf, so a parent with a child is never passed here
+(define (skk-should-show-dcomp-conversion? sc)
+  (and (eq? (skk-context-state sc) 'skk-state-kanji)
+       (not (string=? (skk-context-dcomp-conversion sc) ""))))
 
 (define skk-do-update-preedit
   (lambda (sc)
@@ -957,6 +1002,13 @@
 	    (im-pushback-preedit
 	     sc skk-preedit-attr-dcomp
 	     (skk-dcomp-word-tail sc))
+            (if (and (eq? skk-show-dcomp-conversion 'preedit)
+                     (skk-should-show-dcomp-conversion? sc))
+                (im-pushback-preedit
+                 sc (or skk-preedit-attr-dcomp-conversion ; styles written before this element lack it
+                        preedit-underline)
+                 (string-append "=>"
+                                (skk-context-dcomp-conversion sc))))
 	    (set! with-dcomp-word? #t)
 	     ))
       ;; conv-body + okuri
@@ -1113,13 +1165,35 @@
 				       skk-child-context-end-mark)))))
 	    )))
 
+;; sc must be the current leaf, whose conversion is shown
+(define (skk-update-dcomp-candidate-window sc)
+  (let* ((wanted
+          (if (and
+               (eq? skk-show-dcomp-conversion 'candidate-window)
+               (skk-should-show-dcomp-conversion? sc))
+              (skk-context-dcomp-conversion sc)
+              ""))
+         (shown (skk-get-dcomp-candidate sc)))
+    (if (not (string=? wanted shown))
+        (begin
+          (skk-set-dcomp-candidate! sc wanted)
+          (if (string=? wanted "")
+              (im-deactivate-candidate-selector sc)
+              (begin
+                (im-activate-candidate-selector sc 1 skk-nr-candidate-max)
+                (im-select-candidate sc 0)))))))
+
 (define skk-update-preedit
   (lambda (sc)
     (if (not (skk-context-commit-raw sc))
 	(begin
 	  (im-clear-preedit sc)
 	  (skk-do-update-preedit (skk-find-root-context sc))
-	  (im-update-preedit sc))
+	  (im-update-preedit sc)
+          ;; sc is the pre-key context, which is stale when recursive learning
+          ;; starts or after Ctrl-g, so sync with the current leaf
+          (skk-update-dcomp-candidate-window
+           (skk-find-descendant-context (skk-find-root-context sc))))
 	(skk-context-set-commit-raw! sc #f))))
 
 
@@ -2013,7 +2087,7 @@
                    (rk-flush (skk-context-rk-context sc))))
 	     (skk-context-set-completion-nth! sc 0)
 	     (if skk-dcomp-activate?
-		 (skk-context-set-dcomp-word!
+		 (skk-set-dcomp-word!
 		  sc
 		  (if (null? sl) "" (skk-get-current-completion sc))))
 	     #f)
@@ -2345,45 +2419,47 @@
 
 (define skk-get-candidate-handler
   (lambda (sc idx accel-enum-hint)
-    (let* ((dcsc (skk-find-descendant-context sc))
-           (raw-cand (skk-get-nth-candidate
-                      dcsc
-                      (cond
-                       ((eq? skk-candidate-selection-style 'uim)
-                        idx)
-                       ((eq? skk-candidate-selection-style 'ddskk-like)
-                        (+ idx (- (skk-normalized-candidate-op-count) 1))))))
-	   (okuri (skk-context-okuri dcsc)))
-      (list
-       (skk-get-candidate-text
-        raw-cand
-        (if (and
-             (not (null? okuri))
-             skk-show-candidates-with-okuri?)
-            (skk-make-string okuri skk-type-hiragana)
-            ""))
-       (cond
-	((eq? skk-candidate-selection-style 'uim)
-	 (if (= skk-nr-candidate-max 0)
-	     (digit->string (+ idx 1))
-	     (begin
-	       (set! idx (remainder idx skk-nr-candidate-max))
-	       (if (< idx (length skk-uim-heading-label-char-list))
-		   (charcode->string
-		    (ichar-upcase
-		     (string->charcode
-		      (nth idx skk-uim-heading-label-char-list))))
-		   ""))))
-	((eq? skk-candidate-selection-style 'ddskk-like)
-	 (if (> skk-nr-candidate-max 0)
-	     (set! idx (remainder idx skk-nr-candidate-max)))
-	 (if (< idx (length skk-ddskk-like-heading-label-char-list))
-	     (charcode->string
-	      (ichar-upcase
-	       (string->charcode
-		(nth idx skk-ddskk-like-heading-label-char-list))))
-	     "")))
-       ""))))
+    (if (not (string=? (skk-get-dcomp-candidate sc) ""))
+        (list (skk-get-dcomp-candidate sc) "" "")
+        (let* ((dcsc (skk-find-descendant-context sc))
+               (raw-cand (skk-get-nth-candidate
+                          dcsc
+                          (cond
+                           ((eq? skk-candidate-selection-style 'uim)
+                            idx)
+                           ((eq? skk-candidate-selection-style 'ddskk-like)
+                            (+ idx (- (skk-normalized-candidate-op-count) 1))))))
+               (okuri (skk-context-okuri dcsc)))
+          (list
+           (skk-get-candidate-text
+            raw-cand
+            (if (and
+                 (not (null? okuri))
+                 skk-show-candidates-with-okuri?)
+                (skk-make-string okuri skk-type-hiragana)
+                ""))
+           (cond
+            ((eq? skk-candidate-selection-style 'uim)
+             (if (= skk-nr-candidate-max 0)
+                 (digit->string (+ idx 1))
+                 (begin
+                   (set! idx (remainder idx skk-nr-candidate-max))
+                   (if (< idx (length skk-uim-heading-label-char-list))
+                       (charcode->string
+                        (ichar-upcase
+                         (string->charcode
+                          (nth idx skk-uim-heading-label-char-list))))
+                       ""))))
+            ((eq? skk-candidate-selection-style 'ddskk-like)
+             (if (> skk-nr-candidate-max 0)
+                 (set! idx (remainder idx skk-nr-candidate-max)))
+             (if (< idx (length skk-ddskk-like-heading-label-char-list))
+                 (charcode->string
+                  (ichar-upcase
+                   (string->charcode
+                    (nth idx skk-ddskk-like-heading-label-char-list))))
+                 "")))
+           "")))))
 
 (define skk-set-candidate-index-handler
   (lambda (c idx)
