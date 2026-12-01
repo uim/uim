@@ -74,6 +74,7 @@ static char *s_nokori_str;
 static int s_start_callbacks = FALSE;
 /* Incremented each time a candidate list is activated */
 static int s_candidate_list_id = 0;
+static int s_candidate_window_footer = TRUE;
 /* The delay deadline is kept in CLOCK_MONOTONIC. */
 static int s_delay_activating_pending = FALSE;
 static struct timespec s_delay_activating_deadline;
@@ -397,6 +398,12 @@ void get_candidate_window_list_info(int *list_id, int *page_size)
 {
   *list_id = s_candidate_list_id;
   *page_size = s_candidate.window_page_size;
+}
+
+/* Returns FALSE when the window footer is hidden (one candidate, no label). */
+int get_candidate_window_has_footer(void)
+{
+  return s_candidate_window_footer;
 }
 
 /* Returns the label for the remaining candidate count in the window footer. */
@@ -1018,13 +1025,19 @@ static void make_window_items(void)
   int end = s_candidate.page + 1 < s_candidate.nr_pages ?
     s_candidate.page2index[s_candidate.page + 1] : s_candidate.nr;
 
+  s_candidate_window_footer = TRUE;
   for (index = start; index < end; index++) {
     uim_candidate cand = uim_get_candidate(g_context, index, index - start);
     char *cand_str_cand = tab2space(uim_candidate_get_cand_str(cand));
+    const char *label = uim_candidate_get_heading_label(cand);
 
     free(s_candidate.window_items[index]);
-    uim_asprintf(&s_candidate.window_items[index], "%s:%s",
-                 uim_candidate_get_heading_label(cand), cand_str_cand);
+    if (*label == '\0' && s_candidate.nr == 1) {
+      uim_asprintf(&s_candidate.window_items[index], "%s", cand_str_cand);
+      s_candidate_window_footer = FALSE;
+    } else {
+      uim_asprintf(&s_candidate.window_items[index], "%s:%s", label, cand_str_cand);
+    }
     uim_candidate_free(cand);
     free(cand_str_cand);
   }

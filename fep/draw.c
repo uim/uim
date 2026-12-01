@@ -107,6 +107,7 @@ struct candidate_window_layout {
   int place_width;
   int place_height;
   int visible_count;
+  int has_footer;
   int selected;
   int total;
   char **items;
@@ -451,6 +452,7 @@ static void show_candidate_window(void)
   int page_size;
   int list_id;
   int visible_max;
+  int footer_rows;
   int col;
   int i;
 
@@ -480,21 +482,26 @@ static void show_candidate_window(void)
     selected = UNDEFINED;
   }
   layout.selected = selected;
-  if (g_opt.ddskk) {
-    uim_asprintf(&layout.footer, "[%s %d]", get_candidate_nokori_str(),
-                 layout.total - page_first - layout.visible_count);
-  } else {
-    /* Pad to the page's largest number so the footer width stays fixed on 9 -> 10 */
-    int index_width = decimal_width(page_first + page_candidate_count);
-
-    if (selected == UNDEFINED) {
-      uim_asprintf(&layout.footer, "%*s / %d", index_width, "-", layout.total);
+  layout.has_footer = get_candidate_window_has_footer();
+  footer_rows = layout.has_footer ? WINDOW_FOOTER_ROWS : 0;
+  max_text_width = 0;
+  if (layout.has_footer) {
+    if (g_opt.ddskk) {
+      uim_asprintf(&layout.footer, "[%s %d]", get_candidate_nokori_str(),
+                   layout.total - page_first - layout.visible_count);
     } else {
-      uim_asprintf(&layout.footer, "%*d / %d", index_width,
-                   page_first + selected + 1, layout.total);
+      /* Pad to the page's largest number so the footer width stays fixed on 9 -> 10 */
+      int index_width = decimal_width(page_first + page_candidate_count);
+
+      if (selected == UNDEFINED) {
+        uim_asprintf(&layout.footer, "%*s / %d", index_width, "-", layout.total);
+      } else {
+        uim_asprintf(&layout.footer, "%*d / %d", index_width,
+                     page_first + selected + 1, layout.total);
+      }
     }
+    max_text_width = strwidth(layout.footer);
   }
-  max_text_width = strwidth(layout.footer);
 
   layout.items = uim_malloc(sizeof(char *) * layout.visible_count);
   memset(layout.items, 0, sizeof(char *) * layout.visible_count);
@@ -515,9 +522,9 @@ static void show_candidate_window(void)
                            g_win->ws_col);
   /* Reserve a full page of height so the position does not move on a shorter
      last page */
-  layout.place_height = visible_max + WINDOW_FOOTER_ROWS + WINDOW_BORDER_ROWS;
+  layout.place_height = visible_max + footer_rows + WINDOW_BORDER_ROWS;
   layout.width = min(max_text_width + WINDOW_FRAME_COLS, layout.place_width);
-  layout.height = layout.visible_count + WINDOW_FOOTER_ROWS + WINDOW_BORDER_ROWS;
+  layout.height = layout.visible_count + footer_rows + WINDOW_BORDER_ROWS;
 
   /* Try below the preedit, then above it, then beside the cursor */
   col = get_candidate_window_base_col(&anchor);
@@ -711,7 +718,8 @@ static int render_candidate_window(const struct candidate_window_layout *layout)
       goto output_error;
     }
   }
-  if (!render_candidate_window_line(row + layout->visible_count,
+  if (layout->has_footer &&
+      !render_candidate_window_line(row + layout->visible_count,
                                     layout->col, layout->width,
                                     layout->footer, UPreeditAttr_None)) {
     goto output_error;
