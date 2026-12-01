@@ -390,13 +390,6 @@
 /qt4/chardict/uim-chardict-qt4.pro
 /qt4/chardict/*.o
 
-# /qt4/edittest/
-/qt4/edittest/Makefile
-/qt4/edittest/Makefile.in
-/qt4/edittest/Makefile.qmake
-/qt4/edittest/edittest
-/qt4/edittest/*.o
-
 # /qt4/immodule/
 /qt4/immodule/Makefile
 /qt4/immodule/Makefile.in
@@ -473,14 +466,6 @@
 /qt5/chardict/uim-chardict-qt5.pro
 /qt5/chardict/*.o
 
-# /qt5/edittest/
-/qt5/edittest/.qmake.stash
-/qt5/edittest/Makefile
-/qt5/edittest/Makefile.in
-/qt5/edittest/Makefile.qmake
-/qt5/edittest/edittest
-/qt5/edittest/*.o
-
 # /qt5/immodule/
 /qt5/immodule/.qmake.stash
 /qt5/immodule/Makefile
@@ -528,8 +513,6 @@
 /qt6/candwin/Makefile.in
 # /qt6/chardict/
 /qt6/chardict/Makefile.in
-# /qt6/edittest/
-/qt6/edittest/Makefile.in
 # /qt6/immodule/
 /qt6/immodule/Makefile.in
 # /qt6/pref/

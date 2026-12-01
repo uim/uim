@@ -2034,7 +2034,6 @@ AC_CONFIG_FILES([Makefile
                  qt4/candwin/uim-candwin-qt4.pro
                  qt4/chardict/Makefile
                  qt4/chardict/uim-chardict-qt4.pro
-                 qt4/edittest/Makefile
                  qt4/immodule/quiminputcontextplugin.pro
                  qt4/immodule/Makefile
                  qt4/pref/uim-pref-qt4.pro
@@ -2051,7 +2050,6 @@ AC_CONFIG_FILES([Makefile
                  qt5/candwin/uim-candwin-qt5.pro
                  qt5/chardict/Makefile
                  qt5/chardict/uim-chardict-qt5.pro
-                 qt5/edittest/Makefile
                  qt5/immodule/quimplatforminputcontextplugin.pro
                  qt5/immodule/Makefile
                  qt5/pref/uim-pref-qt5.pro
@@ -2065,7 +2063,6 @@ AC_CONFIG_FILES([Makefile
                  qt6/candwin/uim-candwin-qt6.pro
                  qt6/chardict/Makefile
                  qt6/chardict/uim-chardict-qt6.pro
-                 qt6/edittest/Makefile
                  qt6/immodule/quimplatforminputcontextplugin.pro
                  qt6/immodule/Makefile
                  qt6/pref/uim-pref-qt6.pro
@@ -2146,8 +2143,6 @@ if test "x$with_qt4_immodule" = xyes; then
   ${QMAKE4} -o ${ac_abs_top_builddir}/qt4/immodule/Makefile.qmake \
     ${qt4_qt3support_option} \
     ${ac_abs_top_builddir}/qt4/immodule/quiminputcontextplugin.pro
-  ${QMAKE4} -o ${ac_abs_top_builddir}/qt4/edittest/Makefile.qmake \
-    ${ac_abs_top_srcdir}/qt4/edittest/edittest.pro
   set +e
 fi
 
@@ -2184,8 +2179,6 @@ if test "x$with_qt5_immodule" = xyes; then
   set -e
   ${QMAKE5} -o ${ac_abs_top_builddir}/qt5/immodule/Makefile.qmake \
     ${ac_abs_top_builddir}/qt5/immodule/quimplatforminputcontextplugin.pro
-  ${QMAKE5} -o ${ac_abs_top_builddir}/qt5/edittest/Makefile.qmake \
-    ${ac_abs_top_srcdir}/qt4/edittest/edittest.pro
   set +e
 fi
 
@@ -2213,8 +2206,6 @@ if test "x$with_qt6_immodule" = xyes; then
   set -e
   ${QMAKE6} -o ${ac_abs_top_builddir}/qt6/immodule/Makefile.qmake \
     ${ac_abs_top_builddir}/qt6/immodule/quimplatforminputcontextplugin.pro
-  ${QMAKE6} -o ${ac_abs_top_builddir}/qt6/edittest/Makefile.qmake \
-    ${ac_abs_top_srcdir}/qt4/edittest/edittest.pro
   set +e
 fi
 
