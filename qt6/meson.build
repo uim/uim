@@ -17,5 +17,6 @@ qt6_override_options = ['cpp_std=c++17']
 subdir('candwin')
 subdir('chardict')
 subdir('immodule')
+subdir('pref')
 subdir('switcher')
 subdir('toolbar')
