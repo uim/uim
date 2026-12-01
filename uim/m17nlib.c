@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -180,16 +180,47 @@ register_callbacks(void)
 }
 #endif
 
+static void
+release_m17nlib(void)
+{
+  int i;
+
+  for (i = 0; i < nr_input_contexts; i++) {
+    if (ic_array[i].mic)
+      minput_destroy_ic(ic_array[i].mic);
+  }
+  free(ic_array);
+  ic_array = NULL;
+  nr_input_contexts = 0;
+
+  for (i = 0; i < nr_input_methods; i++) {
+    if (im_array[i].im)
+      minput_close_im(im_array[i].im);
+    free(im_array[i].lang);
+    free(im_array[i].name);
+  }
+  free(im_array);
+  im_array = NULL;
+  nr_input_methods = 0;
+
+  if (converter) {
+    mconv_free_converter(converter);
+    converter = NULL;
+  }
+  if (m17nlib_ok) {
+    M17N_FINI();
+    m17nlib_ok = 0;
+  }
+}
+
 static uim_lisp
 init_m17nlib()
 {
   MPlist *imlist, *elm;
 
+  /* This may be called again when m17nlib.scm is loaded again. */
+  release_m17nlib();
   M17N_INIT();
-  nr_input_methods = 0;
-  nr_input_contexts = 0;
-  im_array = NULL;
-  ic_array = NULL;
 
   imlist = mdatabase_list(msymbol("input-method"), Mnil, Mnil, Mnil);
 
@@ -874,14 +905,5 @@ uim_plugin_instance_init(void)
 void
 uim_plugin_instance_quit(void)
 {
-  if (converter) {
-    mconv_free_converter(converter);
-    converter = NULL;
-  }
-  if (m17nlib_ok) {
-    M17N_FINI();
-    m17nlib_ok = 0;
-    free(im_array);
-    free(ic_array);
-  }
+  release_m17nlib();
 }
