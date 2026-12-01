@@ -590,6 +590,8 @@ if ibus.found()
   subdir('ibus')
 endif
 if build_qt6
+  # The character palette of Qt uses bushu.t.
+  subdir('data')
   subdir('qt6')
 endif
 if build_mozc
