@@ -90,6 +90,10 @@ option('pref',
        type: 'feature',
        value: 'auto',
        description: 'build a graphical utility to edit user settings')
+option('qt5',
+       type: 'feature',
+       value: 'auto',
+       description: 'build the Qt 5 immodule and its candidate window')
 option('qt6',
        type: 'feature',
        value: 'auto',
