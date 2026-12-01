@@ -72,7 +72,7 @@ jobs:
             sanitize: address
             # The tests take about 3 times longer with AddressSanitizer.
             timeout-minutes: 30
-            timeout-multiplier: 2
+            timeout-multiplier: 3
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.timeout-minutes }}
     steps:
