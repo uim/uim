@@ -2885,10 +2885,23 @@ find_comp_array_entry(const char *head, const char *key)
   return ca;
 }
 
+static void
+free_comp_array(struct skk_comp_array *ca)
+{
+  int i;
+
+  for (i = 0; i < ca->nr_comps; i++) {
+    free(ca->comps[i]);
+  }
+  free(ca->comps);
+  free(ca->head);
+  free(ca->suffixes);
+  free(ca);
+}
+
 static uim_lisp
 skk_clear_completions(uim_lisp head_, uim_lisp numeric_conv_)
 {
-  int i;
   struct skk_comp_array *ca, *ca_prev;
   const char *hs;
   char *rs = NULL;
@@ -2911,24 +2924,16 @@ skk_clear_completions(uim_lisp head_, uim_lisp numeric_conv_)
     ca->refcount--;
 
   if (ca && ca->refcount == 0) {
-    for (i = 0; i < ca->nr_comps; i++) {
-      free(ca->comps[i]);
-    }
-    free(ca->comps);
-    free(ca->head);
-    free(ca->suffixes);
-
     if (ca == skk_comp) {
       skk_comp = ca->next;
-      free(ca);
     } else {
       ca_prev = skk_comp;
       while (ca_prev->next != ca) {
 	ca_prev = ca_prev->next;
       }
       ca_prev->next = ca->next;
-      free(ca);
     }
+    free_comp_array(ca);
   }
 
   return uim_scm_t();
@@ -4536,6 +4541,13 @@ uim_plugin_instance_init(void)
 void
 uim_plugin_instance_quit(void)
 {
+  struct skk_comp_array *ca;
+
+  while (skk_comp) {
+    ca = skk_comp;
+    skk_comp = ca->next;
+    free_comp_array(ca);
+  }
   release_skk_converters();
 }
 
