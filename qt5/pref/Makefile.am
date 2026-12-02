@@ -16,4 +16,6 @@ endif
 
 FORCE:
 
-EXTRA_DIST =  uim-pref-qt5.pro.in
+EXTRA_DIST =					\
+	meson.build				\
+	uim-pref-qt5.pro.in
