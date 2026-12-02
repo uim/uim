@@ -2016,7 +2016,6 @@ AC_CONFIG_FILES([Makefile
                  qt3/immodule/Makefile
                  qt3/pref/Makefile
                  qt3/switcher/Makefile
-                 qt3/test/Makefile
                  qt3/toolbar/Makefile
                  qt3/toolbar/uimapplet.desktop
                  tqt/Makefile
@@ -2025,7 +2024,6 @@ AC_CONFIG_FILES([Makefile
                  tqt/immodule/Makefile
                  tqt/pref/Makefile
                  tqt/switcher/Makefile
-                 tqt/test/Makefile
                  tqt/toolbar/Makefile
                  tqt/toolbar/uimapplet.desktop
                  qt4/Makefile

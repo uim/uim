@@ -348,13 +348,6 @@
 /qt3/switcher/*.moc
 /qt3/switcher/*.o
 
-# /qt3/test/
-/qt3/test/.deps/
-/qt3/test/Makefile
-/qt3/test/Makefile.in
-/qt3/test/qedittest
-/qt3/test/*.o
-
 # /qt3/toolbar/
 /qt3/toolbar/.deps/
 /qt3/toolbar/.libs/
@@ -598,13 +591,6 @@
 /tqt/switcher/uim-im-switcher-tqt
 /tqt/switcher/*.moc
 /tqt/switcher/*.o
-
-# /tqt/test/
-/tqt/test/.deps/
-/tqt/test/Makefile
-/tqt/test/Makefile.in
-/tqt/test/qedittest
-/tqt/test/*.o
 
 # /tqt/toolbar/
 /tqt/toolbar/.deps/
