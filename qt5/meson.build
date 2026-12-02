@@ -15,3 +15,4 @@ qt5_link_with = [libuim_x_util, libuim, libuim_scm, libreplace]
 subdir('candwin')
 subdir('immodule')
 subdir('switcher')
+subdir('toolbar')
