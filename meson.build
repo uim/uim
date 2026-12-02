@@ -147,6 +147,17 @@ if build_qt5
     required: qt5_option)
 endif
 
+# The widget for KDE Plasma 5 is a QML package with a Qt Quick plugin
+# of Qt 5.
+kde5_applet_option = get_option('kde5_applet').require(
+  build_qt5,
+  error_message: 'Qt 5 is needed')
+qt5_quick = dependency('qt5',
+                       method: 'config-tool',
+                       modules: ['Core', 'Gui', 'Qml', 'Quick'],
+                       required: kde5_applet_option)
+build_kde5_applet = qt5_quick.found()
+
 # The immodule uses X11 for the Compose file and key handling as the
 # one for GTK 3 does. Qt older than 6.4 needs Qt5Compat, which isn't
 # supported here.
@@ -653,6 +664,7 @@ summary({
           'GTK 3': gtk3.found(),
           'GTK 4': gtk4.found(),
           'IBus': ibus.found(),
+          'KDE 5 applet': build_kde5_applet,
           'libvterm': libvterm.found(),
           'Mozc': build_mozc,
           'NLS': intl.found(),

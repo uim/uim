@@ -3,6 +3,7 @@ SUBDIRS =					\
 
 EXTRA_DIST =					\
 	CMakeLists.txt				\
+	meson.build				\
 	plasmoid
 
 if QT5

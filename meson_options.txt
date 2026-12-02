@@ -58,6 +58,10 @@ option('ibus',
        type: 'feature',
        value: 'auto',
        description: 'build ibus-engine-uim')
+option('kde5_applet',
+       type: 'feature',
+       value: 'auto',
+       description: 'build the uim widget for KDE Plasma 5')
 option('libedit',
        type: 'feature',
        value: 'auto',

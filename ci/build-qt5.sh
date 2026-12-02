@@ -2,8 +2,8 @@
 
 set -eu
 
-# Builds the Qt 5 immodule and helpers with Autotools, and the immodule
-# and its candidate window with Meson.
+# Builds the Qt 5 immodule, its helpers and the KDE Plasma 5 widget with
+# Autotools and Meson.
 
 echo "::group::Autotools: configure"
 set -x
@@ -31,4 +31,5 @@ echo "::endgroup::"
 cd -
 
 /source/ci/build-meson.sh \
+  -Dkde5_applet=enabled \
   -Dqt5=enabled
