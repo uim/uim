@@ -646,6 +646,41 @@ if intl.found()
   subdir('po')
 endif
 
+# uim.desktop launches uim-pref of the default toolkit. The order is
+# the same as --enable-default-toolkit=auto of Autotools.
+if build_pref
+  default_pref_toolkit = 'gtk3'
+elif build_qt6
+  default_pref_toolkit = 'qt6'
+elif build_qt5
+  default_pref_toolkit = 'qt5'
+else
+  default_pref_toolkit = ''
+endif
+if default_pref_toolkit != ''
+  uim_desktop_in = configure_file(
+    input: 'uim.desktop.in.in',
+    output: 'uim.desktop.in',
+    configuration: {
+      'default_toolkit': default_pref_toolkit,
+      'uim_pixmapsdir': prefix / uim_pixmapsdir,
+    })
+  msgfmt = find_program('msgfmt', required: false)
+  if intl.found() and msgfmt.found()
+    import('i18n').merge_file(input: uim_desktop_in,
+                              output: 'uim.desktop',
+                              type: 'desktop',
+                              po_dir: 'po',
+                              install: true,
+                              install_dir: datadir / 'applications')
+  else
+    configure_file(input: uim_desktop_in,
+                   output: 'uim.desktop',
+                   copy: true,
+                   install_dir: datadir / 'applications')
+  endif
+endif
+
 pkgconfig = import('pkgconfig')
 pkgconfig.generate(libraries: [libuim_scm, libuim],
                    name: meson.project_name(),
