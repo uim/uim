@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -63,7 +63,6 @@ inline static QString _FU8( const char string[] )
     return QString::fromUtf8(string);
 }
 
-static const int DEBUG_KEY_EDIT = 0;
 static QString unicodeKeyToSymStr( QChar c );
 
 CustomCheckBox::CustomCheckBox( struct uim_custom *c, QWidget *parent )
