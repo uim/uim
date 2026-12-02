@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -134,9 +134,12 @@ void BushuViewWidget::readDict()
         QString line;
         while ( !stream.atEnd() )
         {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
             QString bushuName
                 = stream.readLine().split( ' ', QString::SkipEmptyParts ) [ 0 ];
+#elif QT_VERSION < 0x060000
+            QString bushuName
+                = stream.readLine().split( ' ', Qt::SkipEmptyParts ) [ 0 ];
 #elif QT_VERSION < 0x060400
             QString bushuName
                 = codec->toUnicode(stream.readLine().toLatin1()).split( ' ', Qt::SkipEmptyParts ) [ 0 ];
@@ -181,9 +184,12 @@ void BushuViewWidget::slotBushuSelected()
         // search selected bushu line by line
         while ( !stream.atEnd() )
         {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
             QStringList chars
                 = stream.readLine().split( ' ', QString::SkipEmptyParts );
+#elif QT_VERSION < 0x060000
+            QStringList chars
+                = stream.readLine().split( ' ', Qt::SkipEmptyParts );
 #elif QT_VERSION < 0x060400
             QStringList chars
                 = codec->toUnicode(stream.readLine().toLatin1()).split( ' ', Qt::SkipEmptyParts );

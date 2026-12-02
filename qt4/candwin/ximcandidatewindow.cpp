@@ -162,7 +162,7 @@ void XimCandidateWindow::activateCand(const QStringList &list)
     if (!list[2].isEmpty()
         && list[2].startsWith(QLatin1String("display_limit")))
     {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
         const QStringList l = list[2].split('=', QString::SkipEmptyParts);
 #else
         const QStringList l = list[2].split('=', Qt::SkipEmptyParts);
@@ -324,7 +324,7 @@ void XimCandidateWindow::setPageCandidates(const QStringList &list)
     if (!list[2].isEmpty()
         && list[2].startsWith(QLatin1String("page")))
     {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
         const QStringList l = list[2].split('=', QString::SkipEmptyParts);
 #else
         const QStringList l = list[2].split('=', Qt::SkipEmptyParts);
