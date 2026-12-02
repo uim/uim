@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -46,12 +46,8 @@
 # include <QtGui/QHBoxLayout>
 #else
 # include <QtWidgets/QApplication>
-# if QT_VERSION < 0x060000
-#  include <QtWidgets/QDesktopWidget>
-# else
-#  include <QScreen>
-#  include <QGuiApplication>
-# endif
+# include <QScreen>
+# include <QGuiApplication>
 # include <QtWidgets/QHBoxLayout>
 #endif
 
@@ -92,7 +88,7 @@ UimStandaloneToolbar::UimStandaloneToolbar( QWidget *parent )
 
     // Move
     int panelHeight = 64; // FIXME!
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050000
     int screenwidth = QApplication::desktop()->screenGeometry().width();
     int screenheight = QApplication::desktop()->screenGeometry().height();
 #else

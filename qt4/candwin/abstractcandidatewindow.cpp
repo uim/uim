@@ -1,6 +1,6 @@
 /*
 
-  copyright (c) 2010-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2010-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -40,12 +40,8 @@
 # include <QtGui/QLabel>
 #else
 # include <QtWidgets/QApplication>
-# if QT_VERSION < 0x060000
-#  include <QtWidgets/QDesktopWidget>
-# else
-#  include <QScreen>
-#  include <QGuiApplication>
-# endif
+# include <QScreen>
+# include <QGuiApplication>
 # include <QtWidgets/QLabel>
 #endif
 
@@ -171,7 +167,7 @@ void AbstractCandidateWindow::layoutWindow(int x, int y, int h)
     int destX = x;
     int destY = y + h;
 
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050000
     int screenW = QApplication::desktop()->screenGeometry().width();
     int screenH = QApplication::desktop()->screenGeometry().height();
 #else

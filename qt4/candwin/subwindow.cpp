@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -41,12 +41,8 @@ SUCH DAMAGE.
 # include <QtGui/QVBoxLayout>
 #else
 # include <QtWidgets/QApplication>
-# if QT_VERSION < 0x060000
-#  include <QtWidgets/QDesktopWidget>
-# else
-#  include <QScreen>
-#  include <QGuiApplication>
-# endif
+# include <QScreen>
+# include <QGuiApplication>
 # include <QtWidgets/QTextBrowser>
 # include <QtWidgets/QVBoxLayout>
 #endif
@@ -119,7 +115,7 @@ void SubWindow::timerDone()
 
 void SubWindow::layoutWindow(const QRect &rect, bool isVertical)
 {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050000
     const QRect screenRect = QApplication::desktop()->screenGeometry();
 #else
     const QRect screenRect = QGuiApplication::primaryScreen()->geometry();
