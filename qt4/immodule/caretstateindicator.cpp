@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2010-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2010-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -133,7 +133,7 @@ void CaretStateIndicator::updateLabels(const QString &str)
     }
     QWidget *widget = QApplication::focusWidget();
     if (widget) {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050000
         QRect rect = widget->inputMethodQuery(Qt::ImMicroFocus).toRect();
 #else
         QRect rect = widget->inputMethodQuery(Qt::ImCursorRectangle).toRect();

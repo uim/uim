@@ -1,6 +1,6 @@
 /*
 
-  copyright (c) 2012-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2012-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -573,7 +573,7 @@ bool CandidateWindowProxy::eventFilter(QObject *obj, QEvent *event)
         if (event->type() == QEvent::Move) {
             QWidget *widget = QApplication::focusWidget();
             if (widget) {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050000
                 QRect rect
                     = widget->inputMethodQuery(Qt::ImMicroFocus).toRect();
 #else
