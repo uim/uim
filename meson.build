@@ -612,12 +612,14 @@ endif
 if ibus.found()
   subdir('ibus')
 endif
+if build_qt5 or build_qt6
+  # The character palettes of Qt use bushu.t.
+  subdir('data')
+endif
 if build_qt5
   subdir('qt5')
 endif
 if build_qt6
-  # The character palette of Qt uses bushu.t.
-  subdir('data')
   subdir('qt6')
 endif
 if build_mozc
