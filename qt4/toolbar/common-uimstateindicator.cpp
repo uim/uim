@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -142,7 +142,7 @@ void UimStateIndicator::checkHelperConnection()
 }
 void UimStateIndicator::parseHelperStr( const QString& str )
 {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
     const QStringList lines = str.split( '\n', QString::SkipEmptyParts );
 #else
     const QStringList lines = str.split( '\n', Qt::SkipEmptyParts );
@@ -185,7 +185,7 @@ void UimStateIndicator::propListUpdate( const QStringList& lines )
 #endif
     foreach ( const QString &line, lines )
     {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
         const QStringList fields = line.split( '\t', QString::SkipEmptyParts );
 #else
         const QStringList fields = line.split( '\t', Qt::SkipEmptyParts );
@@ -294,7 +294,7 @@ void UimStateIndicator::slotStdinActivated()
     char *s;
     while ( ( s = uim_helper_get_message() ) )
     {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
         const QStringList lines = QString( s ).split( '\n',
             QString::SkipEmptyParts );
 #else
@@ -305,7 +305,7 @@ void UimStateIndicator::slotStdinActivated()
             && lines[ 1 ].startsWith( QLatin1String( "charset" ) ) )
         {
             /* get charset */
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
             QString charset = lines[ 1 ].split( '=',
                 QString::SkipEmptyParts ) [ 1 ];
 #else

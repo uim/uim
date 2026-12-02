@@ -60,14 +60,14 @@ QString get_messages(int fd)
 
 QList<QStringList> parse_messages(const QString &message)
 {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
     QStringList messageList = message.split("\f\f", QString::SkipEmptyParts);
 #else
     QStringList messageList = message.split("\f\f", Qt::SkipEmptyParts);
 #endif
     QList<QStringList> result;
     for (int i = 0, j = messageList.count(); i < j; i++)
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
         result.append(messageList[i].split('\f', QString::SkipEmptyParts));
 #else
         result.append(messageList[i].split('\f', Qt::SkipEmptyParts));

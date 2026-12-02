@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -99,7 +99,7 @@ int main( int argc, char *argv[] )
         QString arg( argv[ i ] );
         if ( !arg.isEmpty() && arg.startsWith( QLatin1String( "-mode=" ) ) )
         {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
             QStringList list = arg.split( '=', QString::SkipEmptyParts );
 #else
             QStringList list = arg.split( '=', Qt::SkipEmptyParts );

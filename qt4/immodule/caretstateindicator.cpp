@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2010-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2010-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -100,7 +100,7 @@ void CaretStateIndicator::update(const QString &str)
 void CaretStateIndicator::updateLabels(const QString &str)
 {
     if (!str.isEmpty()) {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
         QStringList lines = str.split('\n', QString::SkipEmptyParts);
 #else
         QStringList lines = str.split('\n', Qt::SkipEmptyParts);

@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -279,7 +279,7 @@ void UimImSwitcher::slotStdinActivated()
     char *s;
     while ( ( s = uim_helper_get_message() ) )
     {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
         const QStringList lines = QString( s ).split( '\n',
             QString::SkipEmptyParts );
 #else
@@ -290,7 +290,7 @@ void UimImSwitcher::slotStdinActivated()
             && lines[ 1 ].startsWith( QLatin1String( "charset" ) ) )
         {
             /* get charset */
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
             const QString charset
                 = lines[ 1 ].split( '=', QString::SkipEmptyParts ) [ 1 ];
 #else
@@ -333,7 +333,7 @@ void UimImSwitcher::parseHelperStrImList( const QString &message )
     listview->setRowCount( 0 );
     listview->clearContents();
 
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050e00
     const QStringList lines = message.split( '\n', QString::SkipEmptyParts );
 #else
     const QStringList lines = message.split( '\n', Qt::SkipEmptyParts );
