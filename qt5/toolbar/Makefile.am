@@ -16,4 +16,6 @@ endif
 
 FORCE:
 
-EXTRA_DIST =  uim-toolbar-qt5.pro.in
+EXTRA_DIST =					\
+	meson.build				\
+	uim-toolbar-qt5.pro.in
