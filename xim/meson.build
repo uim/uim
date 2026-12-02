@@ -1,8 +1,14 @@
 # The sources include config.h only when HAVE_CONFIG_H is defined as
 # Autotools does.
 xim_cpp_args = ['-DHAVE_CONFIG_H']
+# uim-xim launches uim-candwin-* of the default toolkit. The order is
+# the same as --enable-default-toolkit=auto of Autotools.
 if gtk3.found()
   xim_cpp_args += ['-DUSE_GTK3_CANDWIN']
+elif build_qt6
+  xim_cpp_args += ['-DUSE_QT6_CANDWIN']
+elif build_qt5
+  xim_cpp_args += ['-DUSE_QT5_CANDWIN']
 endif
 executable('uim-xim',
            'canddisp.cpp',
