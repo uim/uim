@@ -71,7 +71,11 @@
 # undef KeyRelease
 # undef None
 #endif
-#include "quiminputcontext_with_slave.h"
+#if QT_VERSION < 0x050000
+# include "quiminputcontext.h"
+#else
+# include "quimplatforminputcontext.h"
+#endif
 
 #define UIM_QT_LIST_SUBIM_AS_QTIM 0
 
