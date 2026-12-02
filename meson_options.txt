@@ -97,11 +97,11 @@ option('pref',
 option('qt5',
        type: 'feature',
        value: 'auto',
-       description: 'build the Qt 5 immodule and its candidate window')
+       description: 'build the Qt 5 immodule and helpers')
 option('qt6',
        type: 'feature',
        value: 'auto',
-       description: 'build the Qt 6 immodule and its candidate window')
+       description: 'build the Qt 6 immodule and helpers')
 option('rime',
        type: 'feature',
        value: 'auto',
