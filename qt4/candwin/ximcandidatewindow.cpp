@@ -50,12 +50,8 @@
 # include <QtGui/QVBoxLayout>
 #else
 # include <QtWidgets/QApplication>
-# if QT_VERSION < 0x060000
-#  include <QtWidgets/QDesktopWidget>
-# else
-#  include <QScreen>
-#  include <QGuiApplication>
-# endif
+# include <QScreen>
+# include <QGuiApplication>
 # include <QtWidgets/QHeaderView>
 # include <QtWidgets/QLabel>
 # include <QtWidgets/QTableWidget>
@@ -233,7 +229,7 @@ void XimCandidateWindow::moveCand(const QStringList &list)
     const int topwin_y = list[2].toInt();
     const int cw_wi = width();
     const int cw_he = height();
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050000
     const int sc_wi = QApplication::desktop()->screenGeometry().width();
     const int sc_he = QApplication::desktop()->screenGeometry().height();
 #else
