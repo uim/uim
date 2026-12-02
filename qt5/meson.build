@@ -12,6 +12,9 @@ qt5_include_directories = [
 ]
 qt5_link_with = [libuim_x_util, libuim, libuim_scm, libreplace]
 
+if build_kde5_applet
+  subdir('applet')
+endif
 subdir('candwin')
 subdir('chardict')
 subdir('immodule')

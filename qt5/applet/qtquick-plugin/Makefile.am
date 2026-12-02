@@ -1,5 +1,6 @@
 EXTRA_DIST =					\
 	CMakeLists.txt				\
+	meson.build				\
 	plugin.cpp				\
 	plugin.h				\
 	qmldir					\
