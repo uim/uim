@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -292,7 +292,7 @@ void QUimHelperManager::sendImList()
     for ( it = info.begin(); it != info.end(); ++it )
     {
         QString leafstr;
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050000
         leafstr.sprintf( "%s\t%s\t%s\t",
                          ( *it ).name.toUtf8().data(),
                          uim_get_language_name_from_locale( ( *it ).lang.toUtf8().data() ),
@@ -319,7 +319,7 @@ void QUimHelperManager::send_im_change_whole_desktop( const char *name )
 {
     QString msg;
 
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050000
     msg.sprintf("im_change_whole_desktop\n%s\n", name);
 #else
     msg = QString("im_change_whole_desktop\n%1\n").arg(QString::fromLatin1(name));
