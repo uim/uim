@@ -1010,196 +1010,6 @@ AC_ARG_ENABLE(debug,
 AM_CONDITIONAL(DEBUG, test "x$enable_debug" = xyes)
 
 dnl ****************************
-dnl *** Check for Qt Library ***
-dnl ****************************
-AC_ARG_WITH(qt,
-  AC_HELP_STRING([--with-qt],
-    [build Qt3 helper applications]),
-  [],
-  [with_qt=no])
-
-if test "x$with_qt" = xyes; then
-  # minimum version
-  QT_VERSION=3.2.0
-  QT_VERSION_NUM=0x030200
-
-  # GUESS $QTDIR
-  if test ! -d "$QTDIR"; then
-    QTDIR="/usr/lib/qt3"
-  fi
-  if test ! -d "$QTDIR"; then
-    QTDIR="/usr/lib/qt"
-  fi
-  if test ! -d "$QTDIR"; then
-    QTDIR="/usr"
-  fi
-  AC_MSG_CHECKING(for Qt3 library dir)
-  if test ! -d "$QTDIR"; then
-    AC_MSG_RESULT(no)
-  else
-    AC_MSG_RESULT($QTDIR)
-  fi
-
-  # GUESS $QTINCDIR from $QTDIR
-  QTINCDIR="$QTDIR/include/qt"
-  if test ! -d "$QTINCDIR"; then
-    QTINCDIR="$QTDIR/include/X11/qt"
-  fi
-  if test ! -d "$QTINCDIR"; then
-    QTINCDIR="$QTDIR/include/qt3"
-  fi
-  if test ! -d "$QTINCDIR"; then
-    QTINCDIR="$QTDIR/include"
-  fi
-  # GUESS $QTINCDIR independently
-  if test ! -d "$QTINCDIR"; then
-    QTINCDIR="/usr/include/X11/qt"
-  fi
-  if test ! -d "$QTINCDIR"; then
-    QTINCDIR="/usr/include/qt3"
-  fi
-  if test ! -d "$QTINCDIR"; then
-    QTINCDIR="/usr/include/qt"
-  fi
-  if test ! -d "$QTINCDIR"; then
-    QTINCDIR="/usr/include"
-  fi
-
-  # GUESS $QTLIBDIR
-  QTLIBDIR="$QTDIR/lib64"
-  if test ! -d "$QTLIBDIR"; then
-    QTLIBDIR="$QTDIR/lib"
-  fi
-  if test ! -d "$QTLIBDIR"; then
-    QTLIBDIR="/usr/lib/qt3"
-  fi
-  if test ! -d "$QTLIBDIR"; then
-    QTLIBDIR="/usr/lib/qt"
-  fi
-  if test ! -d "$QTLIBDIR"; then
-    QTLIBDIR="/usr/lib"
-  fi
-
-  # Check For MOC
-  if test -x "$QTDIR/bin/moc"; then
-    HOST_MOC="$QTDIR/bin/moc"
-  else
-    AC_CHECK_PROGS(HOST_MOC, moc-qt3 moc, "")
-  fi
-  if test -z "$HOST_MOC"; then
-    AC_MSG_ERROR([no acceptable moc( meta object compiler ) found])
-  fi
-  MOC=$HOST_MOC
-
-  # Check For UIC
-  if test -x "$QTDIR/bin/uic"; then
-    HOST_UIC="$QTDIR/bin/uic"
-  else
-    AC_CHECK_PROGS(HOST_UIC, uic-qt3 uic, "")
-  fi
-  if test -z "$HOST_UIC"; then
-    AC_MSG_ERROR([no acceptable uic( user interface compiler ) found])
-  fi
-  UIC=$HOST_UIC
-
-  # GUESS plugins dir for immodule installation
-  AC_MSG_CHECKING(for qt-immodule plugins dir)
-  if test ! -d "$QTDIR/plugins"; then
-    AC_MSG_RESULT(no)
-  else
-    QT_PLUGINSDIR=$QTDIR/plugins
-    AC_MSG_RESULT($QT_PLUGINSDIR)
-    AC_SUBST(QT_PLUGINSDIR)
-  fi
-
-  # Process for compiler & linker flags
-  QT_CXXFLAGS="-I${QTINCDIR} -DQT_GENUINE_STR -DQT_NO_STL"
-  if test "x$enable_debug" = xno; then
-    QT_CXXFLAGS="$QT_CXXFLAGS -DQT_NO_DEBUG -DNO_DEBUG"
-  fi
-  _SAVE_LDFLAGS=$LDFLAGS
-  QT_LDFLAGS=-L${QTLIBDIR}
-  LDFLAGS="$LDFLAGS $QT_LDFLAGS"
-  AC_LANG_SAVE
-  AC_LANG_CPLUSPLUS
-  AC_CHECK_LIB(qt, main, QT_LIB=-lqt,
-      AC_CHECK_LIB(qt-mt, main, QT_LIB=-lqt-mt,
-          AC_MSG_ERROR([Cannot find QT libraries.])))
-
-  if test "$QT_LIB" = "-lqt-mt"; then
-    QT_CXXFLAGS="$QT_CXXFLAGS -DQT_THREAD_SUPPORT"
-  fi
-
-  LDFLAGS=$_SAVE_LDFLAGS
-  QT_LIBS="$X_LIBS $QT_LDFLAGS $QT_LIB -lXext -lX11"
-
-  _SAVE_CXXFLAGS=$CXXFLAGS
-  _SAVE_LIBS=$LIBS
-
-  CXXFLAGS="$CXXFLAGS $QT_CXXFLAGS"
-  LIBS="$LIBS $QT_LIBS"
-
-  AC_MSG_CHECKING(Qt - version >= $QT_VERSION)
-  AC_TRY_COMPILE([#include <qglobal.h>],
-  [
-      #if (QT_VERSION < $QT_VERSION_NUM)
-          #error  "QT_VERSION too old"
-      #endif
-  ],result=yes,result=no)
-
-  AC_MSG_RESULT("$result")
-  if test "x$result" = xno; then
-    with_qt=no
-    AC_MSG_WARN([Qt Helper requires at least version $QT_VERSION of Qt])
-  fi
-  CXXFLAGS=$_SAVE_CXXFLAGS
-  LIBS=$_SAVE_LIBS
-
-  AC_LANG_RESTORE
-
-  UIM_QT_LDFLAGS=$QT_LIBS
-  UIM_QT_CXXFLAGS=$QT_CXXFLAGS
-
-  AC_SUBST(MOC)
-  AC_SUBST(UIC)
-  AC_SUBST(UIM_QT_CXXFLAGS)
-  AC_SUBST(UIM_QT_LDFLAGS)
-fi
-
-AC_PATH_PROG(KDE_CONFIG, [kde-config], [no])
-if test "x$with_qt" = xyes; then
-  if test "x$KDE_CONFIG" != xno; then
-    KDE_ICONDIR=`$KDE_CONFIG --expandvars --install icon`
-  fi
-  if test -z "$KDE_ICONDIR"; then
-    KDE_ICONDIR="$prefix/share/icons"
-  fi
-  AC_DEFINE_UNQUOTED(KDE_ICONDIR, "$KDE_ICONDIR", [kde icon directory])
-fi
-
-AM_CONDITIONAL(QT, test "x$with_qt" = xyes)
-
-AC_ARG_WITH(qt-immodule,
-  AC_HELP_STRING([--with-qt-immodule],
-    [build Qt3-immodule extension]),
-  [],
-  [with_qt_immodule=no])
-
-if test "x$with_qt_immodule" = xyes; then
-  AC_MSG_CHECKING(for qt-immodule patch)
-  # Check for immodule for Qt patch
-  if test ! -f $QTINCDIR/qinputcontext.h \
-      || test ! -f $QTINCDIR/qinputcontextplugin.h; then
-    AC_MSG_RESULT(no)
-    with_qt_immodule=no
-  else
-    AC_MSG_RESULT(yes)
-  fi
-fi
-
-AM_CONDITIONAL(QT_IMMODULE, test "x$with_qt_immodule" = xyes)
-
-dnl ****************************
 dnl *** Check for TQt Library ***
 dnl ****************************
 AC_ARG_WITH(tqt,
@@ -1363,7 +1173,7 @@ AM_CONDITIONAL(QT6_IMMODULE, test "x$with_qt6_immodule" = xyes)
 
 AC_ARG_ENABLE(default-toolkit,
   AC_HELP_STRING([--enable-default-toolkit],
-    [determine default toolkit (gtk3, gtk4, qt, tqt, qt4, qt5 or qt6) @<:@default=auto@:>@]),
+    [determine default toolkit (gtk3, gtk4, tqt, qt4, qt5 or qt6) @<:@default=auto@:>@]),
   [],
   [enable_default_toolkit=auto])
 
@@ -1383,8 +1193,6 @@ if test "x$enable_default_toolkit" = xauto; then
     default_toolkit=qt4
   elif test "x$with_tqt" = xyes; then
     default_toolkit=tqt
-  elif test "x$with_qt" = xyes; then
-    default_toolkit=qt
   fi
 elif test "x$enable_default_toolkit" = xgtk3 && \
      test "x$with_gtk3" = xyes; then
@@ -1392,9 +1200,6 @@ elif test "x$enable_default_toolkit" = xgtk3 && \
 elif test "x$enable_default_toolkit" = xgtk4 && \
      test "x$with_gtk4" = xyes; then
   default_toolkit=gtk4
-elif test "x$enable_default_toolkit" = xqt && \
-     test "x$with_qt" = xyes; then
-  default_toolkit=qt
 elif test "x$enable_default_toolkit" = xtqt && \
      test "x$with_tqt" = xyes; then
   default_toolkit=tqt
@@ -1411,7 +1216,6 @@ fi
 
 AM_CONDITIONAL(DEFAULT_TOOLKIT_GTK3, test "x$default_toolkit" = xgtk3)
 AM_CONDITIONAL(DEFAULT_TOOLKIT_GTK4, test "x$default_toolkit" = xgtk4)
-AM_CONDITIONAL(DEFAULT_TOOLKIT_QT,  test "x$default_toolkit" = xqt)
 AM_CONDITIONAL(DEFAULT_TOOLKIT_TQT, test "x$default_toolkit" = xtqt)
 AM_CONDITIONAL(DEFAULT_TOOLKIT_QT4, test "x$default_toolkit" = xqt4)
 AM_CONDITIONAL(DEFAULT_TOOLKIT_QT5, test "x$default_toolkit" = xqt5)
@@ -1627,51 +1431,6 @@ AM_CONDITIONAL(NEED_STRSEP_C, test $ac_cv_func_strsep = no)
 AM_CONDITIONAL(GCC, test "x$ac_cv_c_compiler_gnu" = xyes)
 AM_CONDITIONAL(GXX, test "x$ac_cv_cxx_compiler_gnu" = xyes)
 
-dnl **********************************
-dnl *** test for KDE3 applet.. XXX ***
-dnl **********************************
-AC_ARG_ENABLE(kde-applet,
-  AC_HELP_STRING([--disable-kde-applet],
-    [do not build uim applet for KDE3 panel]),
-  [],
-  [enable_kde_applet=yes])
-
-if test "x$enable_kde_applet" != xno; then
-  if test "x$with_qt" = xyes; then
-    if test "x$KDE_CONFIG" != xno; then
-      KDE_PREFIX=`kde-config --prefix`
-      KDE_LIB_DIR=`kde-config --expandvars --install lib`
-      KDE_DATA_DIR=`kde-config --expandvars --install data`
-
-      saved_cppflags="${CPPFLAGS}"
-      CPPFLAGS="-I${KDE_PREFIX}/include/kde ${CPPFLAGS} ${QT_CXXFLAGS}"
-      AC_LANG_PUSH(C++)
-      AC_CHECK_HEADER([${KDE_PREFIX}/include/kde/kpanelapplet.h],
-        [enable_kde_applet=yes KDE_INCLUDE_DIR="${KDE_PREFIX}/include/kde"],
-        [enable_kde_applet=no])
-      if test "x$enable_kde_applet" = xno; then
-        CPPFLAGS="-I${KDE_PREFIX}/include ${saved_cppflags} ${QT_CXXFLAGS}"
-        AC_CHECK_HEADER([${KDE_PREFIX}/include/kglobal.h],
-          [enable_kde_applet=yes KDE_INCLUDE_DIR="${KDE_PREFIX}/include"],
-          [enable_kde_applet=no])
-      fi
-      CPPFLAGS="${saved_cppflags}"
-      AC_LANG_POP(C++)
-    else
-      enable_kde_applet=no
-    fi
-  else
-    enable_kde_applet=no
-  fi
-fi
-
-AC_SUBST(KDE_PREFIX)
-AC_SUBST(KDE_LIB_DIR)
-AC_SUBST(KDE_DATA_DIR)
-AC_SUBST(KDE_INCLUDE_DIR)
-
-AM_CONDITIONAL(KDE_APPLET, test "x$enable_kde_applet" = xyes)
-
 dnl ****************************
 dnl *** test for TDE applet. ***
 dnl ****************************
@@ -1783,9 +1542,6 @@ if test "x$enable_pref" != xno; then
   if test x"$default_toolkit" = xgtk3 && \
        test x"$with_gtk3" = xyes; then
     enable_pref=yes
-  elif test x"$default_toolkit" = xqt && \
-       test x"$with_qt" = xyes; then
-    enable_pref=yes
   elif test x"$default_toolkit" = xtqt && \
        test x"$with_tqt" = xyes; then
     enable_pref=yes
@@ -1806,7 +1562,7 @@ fi
 
 AM_CONDITIONAL(PREF, test x"$enable_pref" = xyes)
 
-AM_CONDITIONAL([CHARDICT], [test "x$with_qt" = xyes || test "x$with_tqt" = xyes || test "x$with_qt4" = xyes || test "x$with_qt5" = xyes || test "x$with_qt6" = xyes])
+AM_CONDITIONAL([CHARDICT], [test "x$with_tqt" = xyes || test "x$with_qt4" = xyes || test "x$with_qt5" = xyes || test "x$with_qt6" = xyes])
 
 AC_ARG_ENABLE(anthy-static,
   AC_HELP_STRING([--enable-anthy-static],
@@ -2010,14 +1766,6 @@ AC_CONFIG_FILES([Makefile
                  gtk3/toolbar/Makefile
                  gtk4/Makefile
                  gtk4/immodule/Makefile
-                 qt3/Makefile
-                 qt3/candwin/Makefile
-                 qt3/chardict/Makefile
-                 qt3/immodule/Makefile
-                 qt3/pref/Makefile
-                 qt3/switcher/Makefile
-                 qt3/toolbar/Makefile
-                 qt3/toolbar/uimapplet.desktop
                  tqt/Makefile
                  tqt/candwin/Makefile
                  tqt/chardict/Makefile
@@ -2225,8 +1973,6 @@ Configure Result :
    GTK4            : ${with_gtk4}
    Wayland IM      : ${with_wayland}
    IBus engine     : ${with_ibus}
-   Qt3             : ${with_qt}
-   Qt3 immodule    : ${with_qt_immodule}
    TQt             : ${with_tqt}
    TQt immodule    : ${with_tqt_immodule}
    Qt4             : ${with_qt4}
@@ -2236,7 +1982,6 @@ Configure Result :
    Qt5 immodule    : ${with_qt5_immodule}
    Qt6             : ${with_qt6}
    Qt6 immodule    : ${with_qt6_immodule}
-   KDE3 Applet     : ${enable_kde_applet}
    KDE4 Applet     : ${enable_kde4_applet}
    KDE5 Applet     : ${enable_kde5_applet}
    TDE Applet      : ${enable_tde_applet}
