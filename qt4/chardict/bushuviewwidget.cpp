@@ -37,7 +37,6 @@ SUCH DAMAGE.
 #include <config.h>
 
 #include <QtCore/QFile>
-#include <QtCore/QSettings>
 #if QT_VERSION < 0x060000
 # include <QtCore/QTextCodec>
 #elif QT_VERSION < 0x060400
@@ -72,13 +71,6 @@ BushuViewWidget::BushuViewWidget( QWidget *parent )
 {
     setupWidgets();
     readDict();
-
-    readConfig();
-}
-
-BushuViewWidget::~BushuViewWidget()
-{
-    writeConfig();
 }
 
 void BushuViewWidget::setupWidgets()
@@ -206,40 +198,6 @@ void BushuViewWidget::slotBushuSelected()
             }
         }
         file.close();
-    }
-}
-
-void BushuViewWidget::writeConfig()
-{
-    QSettings settings;
-
-    // splitter
-    QString str;
-#if QT_VERSION < 0x060000
-    QTextStream out( &str );
-    out << *m_mainSplitter;
-#else
-    str = QString::fromLatin1(m_mainSplitter->saveState());
-#endif
-    settings.setValue( "/uim-kdehelper/chardict/bushuview/splitter", str );
-}
-
-void BushuViewWidget::readConfig()
-{
-    QSettings settings;
-    QString str;
-
-    // splitter
-    str = settings.value(
-        "/uim-kdehelper/chardict/bushuview/splitter" ).toString();
-    if ( !str.isEmpty() )
-    {
-#if QT_VERSION < 0x060000
-        QTextStream in( &str );
-        in >> *m_mainSplitter;
-#else
-        m_mainSplitter->restoreState(str.toLatin1());
-#endif
     }
 }
 

@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -49,16 +49,12 @@ class BushuViewWidget : public CharDictViewBase
 
 public:
     explicit BushuViewWidget( QWidget *parent = 0 );
-    ~BushuViewWidget();
 
     void setCharFont( const QFont &font );
 
 protected:
     void setupWidgets();
     void readDict();
-
-    void writeConfig();
-    void readConfig();
 
 protected slots:
     void slotBushuSelected();
