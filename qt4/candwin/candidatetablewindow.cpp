@@ -1,6 +1,6 @@
 /*
 
-  copyright (c) 2010-2013 uim Project https://github.com/uim/uim
+  copyright (c) 2010-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -155,14 +155,18 @@ void CandidateTableWindow::slotCandidateClicked(int index)
     fflush(stdout);
 }
 
-static char *initTableInternal()
+static void *convertToCString(uim_lisp str)
+{
+    return uim_scm_c_str(str);
+}
+
+static void *initTableInternal(void *)
 {
     uim_lisp list = uim_scm_symbol_value("uim-candwin-prog-layout");
     if (!list || !uim_scm_listp(list))
         return DEFAULT_TABLE;
     size_t len = 0;
-    void **array = uim_scm_list2array(list, &len,
-        reinterpret_cast<void *(*)(uim_lisp)>(uim_scm_c_str));
+    void **array = uim_scm_list2array(list, &len, convertToCString);
     if (!array || len <= 0) {
         free(array);
         return DEFAULT_TABLE;
@@ -187,9 +191,7 @@ static char *initTableInternal()
 
 void CandidateTableWindow::initTable()
 {
-    uim_gc_gate_func_ptr func_body
-        = reinterpret_cast<uim_gc_gate_func_ptr>(initTableInternal);
-    void *ret = uim_scm_call_with_gc_ready_stack(func_body, 0);
+    void *ret = uim_scm_call_with_gc_ready_stack(initTableInternal, 0);
     table = static_cast<char *>(ret);
 }
 
