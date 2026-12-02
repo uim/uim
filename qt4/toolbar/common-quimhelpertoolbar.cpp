@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -36,6 +36,7 @@
 #include <config.h>
 
 #include <QtCore/QProcess>
+#include <QtCore/QStringList>
 #include <QtGui/QContextMenuEvent>
 #if QT_VERSION < 0x050000
 # include <QtGui/QHBoxLayout>
@@ -62,7 +63,9 @@
 
 static void launchHelperApplication( const QString &command )
 {
-    if ( !command.isEmpty() && !QProcess::startDetached( command ) ) {
+    // command is a program name without arguments.
+    if ( !command.isEmpty()
+         && !QProcess::startDetached( command, QStringList() ) ) {
         QMessageBox::warning( 0, "uim",
             _( "Cannot launch '%1'." ).arg( command ) );
     }
