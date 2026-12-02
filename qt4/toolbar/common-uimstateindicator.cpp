@@ -185,15 +185,14 @@ void UimStateIndicator::propListUpdate( const QStringList& lines )
 #endif
     foreach ( const QString &line, lines )
     {
-#if QT_VERSION < 0x050e00
-        const QStringList fields = line.split( '\t', QString::SkipEmptyParts );
-#else
-        const QStringList fields = line.split( '\t', Qt::SkipEmptyParts );
-#endif
+        // Don't skip empty fields. For example, the description of an
+        // input method may be empty.
+        const QStringList fields = line.split( '\t' );
 
         if ( !fields.isEmpty() && !fields[ 0 ].isEmpty() )
         {
-            if ( fields[ 0 ].startsWith( QLatin1String( "branch" ) ) )
+            if ( fields[ 0 ].startsWith( QLatin1String( "branch" ) )
+                    && fields.count() > 2 )
             {
                 if ( fallbackButton )
                 {
@@ -248,9 +247,9 @@ void UimStateIndicator::propListUpdate( const QStringList& lines )
             else if ( fields[ 0 ].startsWith( QLatin1String( "leaf" ) ) )
             {
                 if ( popupMenu
+                        && fields.count() > 5
                         && !fields[ 1 ].isEmpty()
                         && !fields[ 3 ].isEmpty()
-                        && !fields[ 4 ].isEmpty()
                         && !fields[ 5 ].isEmpty() )
                 {
                     QAction *action = popupMenu->insertHelperItem(
