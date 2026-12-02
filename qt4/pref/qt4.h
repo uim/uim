@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -68,7 +68,6 @@ protected:
     void createMainWidgets();
     void createGroupWidgets();
 
-    void confirmChange();
     void confirmQuit();
     
 protected slots:
