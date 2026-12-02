@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -260,17 +260,6 @@ void UimPrefDialog::slotItemSelectionChanged()
         return;
     QTreeWidgetItem *item = items[ 0 ];
 
-    /*
-     * Don't confirm on each change in slot selection according to
-     * [Anthy-dev 1795].
-     * Dec 09 2005 ekato
-     */
-#if 0
-    /* confirm if save the change */
-    if( m_isValueChanged )    
-        confirmChange();
-#endif
-    
     /* switch group widget */
     QString grpname = item->text( 0 );
     static_cast<GroupPageWidget *>(m_groupWidgetsDict[grpname])->setupWidgets();
@@ -287,43 +276,22 @@ void UimPrefDialog::slotCustomValueChanged()
     m_applyButton->setEnabled( true );
 }
 
-void UimPrefDialog::confirmChange()
-{
-    int result = QMessageBox::question( this,
-                                        _("Save Confirm"),
-                                        _("The value was changed.\nSave?"),
-                                        _("OK"),
-                                        _("Cancel") );
-    switch(result)
-    {
-    case 0:
-        slotApply();
-        break;
-    case 1:
-        m_isValueChanged = false;
-        break;
-    }
-}
-
 void UimPrefDialog::confirmQuit()
 {
-    int result = QMessageBox::question( this,
-                                        _("Quit Confirm"),
-                                        _("Some value(s) have been changed.\n"
-                                          "Do you really quit this program?"),
-                                        _("Yes"),
-                                        _("No"),
-                                        "", 1, -1);
-    switch(result)
-    {
-    case 0:
+    QMessageBox box( QMessageBox::Question,
+                     _("Quit Confirm"),
+                     _("Some value(s) have been changed.\n"
+                       "Do you really quit this program?"),
+                     QMessageBox::NoButton,
+                     this );
+    QPushButton *yesButton = box.addButton( _("Yes"),
+                                            QMessageBox::ActionRole );
+    QPushButton *noButton = box.addButton( _("No"),
+                                           QMessageBox::ActionRole );
+    box.setDefaultButton( noButton );
+    box.exec();
+    if ( box.clickedButton() == yesButton )
         reject();
-        break;
-    case 1:
-        break;
-    default:
-        break;
-    }
 }
 
 void UimPrefDialog::slotSetDefault()
