@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -68,20 +68,6 @@
 #else
 #include <quimplatforminputcontext.h>
 #endif
-
-static const char COMPOSE_FILE[] = "Compose";
-static const char COMPOSE_DIR_FILE[] = "X11/locale/compose.dir";
-static const char XLOCALE_DIR[] = "X11/locale";
-static const char FALLBACK_XLIB_DIR[] = "/usr/X11R6/lib";
-#define XLC_BUFSIZE        256
-static inline bool iscomment(char ch)
-{
-    return ch == '#' || ch == '\0';
-}
-
-
-static int parse_line(char *line, char **argv, int argsize);
-static unsigned int KeySymToUcs4(KeySym keysym);
 
 #if QT_VERSION < 0x050000
 Compose::Compose(DefTree *top, QUimInputContext *ic)
@@ -285,6 +271,19 @@ void Compose::reset()
     m_context = m_top;
     m_composed = 0;
 }
+
+#if defined(Q_WS_X11)
+static const char COMPOSE_DIR_FILE[] = "X11/locale/compose.dir";
+static const char XLOCALE_DIR[] = "X11/locale";
+static const char FALLBACK_XLIB_DIR[] = "/usr/X11R6/lib";
+#define XLC_BUFSIZE        256
+static inline bool iscomment(char ch)
+{
+    return ch == '#' || ch == '\0';
+}
+
+static int parse_line(char *line, char **argv, int argsize);
+static unsigned int KeySymToUcs4(KeySym keysym);
 
 static int
 nextch(FILE *fp, int *lastch)
@@ -532,7 +531,6 @@ modmask(char *name)
     return(mask);
 }
 
-#if defined(Q_WS_X11)
 int
 QUimInputContext::TransFileName(char *transname, const char *name, size_t len)
 {
@@ -984,7 +982,6 @@ int QUimInputContext::get_compose_filename(char *filename, size_t len)
 
     return 1;
 }
-#endif
 
 static int
 parse_line(char *line, char **argv, int argsize)
@@ -1328,6 +1325,7 @@ KeySymToUcs4(KeySym keysym)
     else 
         return 0;
 }
+#endif
 
 /*
  * Local variables:
