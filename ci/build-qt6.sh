@@ -2,8 +2,7 @@
 
 set -eu
 
-# Builds the Qt 6 immodule and helpers with Autotools, and the immodule
-# and its candidate window with Meson.
+# Builds the Qt 6 immodule and helpers with Autotools and Meson.
 
 echo "::group::Autotools: configure"
 set -x
