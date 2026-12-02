@@ -17,6 +17,7 @@ endif
 FORCE:
 
 EXTRA_DIST =					\
+	meson.build				\
 	quimplatforminputcontext.cpp		\
 	quimplatforminputcontext.h		\
 	quimplatforminputcontextplugin.pro.in	\

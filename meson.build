@@ -125,6 +125,29 @@ gtk3 = dependency('gtk+-3.0',
 gtk4 = dependency('gtk4', required: get_option('gtk4'))
 
 # The immodule uses X11 for the Compose file and key handling as the
+# one for GTK 3 does. It also uses QX11Info of X11Extras for the display.
+qt5_option = get_option('qt5').require(x11.found(),
+                                       error_message: 'X11 is needed')
+# The private headers are for QPlatformInputContext. Only qmake knows
+# where Qt loads its plugins from.
+qt5 = dependency('qt5',
+                 method: 'config-tool',
+                 modules: ['Core', 'Gui', 'Widgets', 'X11Extras'],
+                 private_headers: true,
+                 required: qt5_option)
+build_qt5 = (qt5.found() and
+             add_languages('cpp', native: false, required: qt5_option))
+if build_qt5
+  # private_headers only adds the include directories of the private
+  # headers. It doesn't check that they exist: they are in a separated
+  # package such as qtbase5-private-dev on Debian.
+  build_qt5 = meson.get_compiler('cpp').has_header(
+    'qpa/qplatforminputcontextplugin_p.h',
+    dependencies: qt5,
+    required: qt5_option)
+endif
+
+# The immodule uses X11 for the Compose file and key handling as the
 # one for GTK 3 does. Qt older than 6.4 needs Qt5Compat, which isn't
 # supported here.
 qt6_option = get_option('qt6').require(x11.found(),
@@ -589,6 +612,9 @@ endif
 if ibus.found()
   subdir('ibus')
 endif
+if build_qt5
+  subdir('qt5')
+endif
 if build_qt6
   # The character palette of Qt uses bushu.t.
   subdir('data')
@@ -630,6 +656,7 @@ summary({
           'NLS': intl.found(),
           'Notify': get_option('notify'),
           'Pref': build_pref,
+          'Qt 5': build_qt5,
           'Qt 6': build_qt6,
           'SKK': get_option('skk'),
           'SNI': gio.found(),
