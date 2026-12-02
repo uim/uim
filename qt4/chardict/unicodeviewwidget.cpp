@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -34,8 +34,6 @@ SUCH DAMAGE.
 #include "chargridview.h"
 #include "qtgettext.h"
 
-#include <QtCore/QSettings>
-#include <QtCore/QTextStream>
 #if QT_VERSION < 0x050000
 # include <QtGui/QFrame>
 # include <QtGui/QHBoxLayout>
@@ -303,13 +301,6 @@ UnicodeViewWidget::UnicodeViewWidget( QWidget *parent )
     uBlockMap.clear();
 
     setupWidgets();
-
-    readConfig();
-}
-
-UnicodeViewWidget::~UnicodeViewWidget()
-{
-    writeConfig();
 }
 
 void UnicodeViewWidget::setupWidgets()
@@ -384,39 +375,6 @@ void UnicodeViewWidget::slotUnicodeBlockSelected()
     }
 
     m_charGridView->setCharacters( charList );
-}
-
-void UnicodeViewWidget::writeConfig()
-{
-    QSettings settings;
-
-    // splitter
-    QString str;
-#if QT_VERSION < 0x060000
-    QTextStream out( &str );
-    out << *m_mainSplitter;
-#else
-    str = QString::fromLatin1(m_mainSplitter->saveState());
-#endif
-    settings.setValue( "/uim-kdehelper/chardict/unicodeview/splitter", str );
-}
-void UnicodeViewWidget::readConfig()
-{
-    QSettings settings;
-    QString str;
-
-    // splitter
-    str = settings.value(
-        "/uim-kdehelper/chardict/unicodeview/splitter" ).toString();
-    if ( !str.isEmpty() )
-    {
-#if QT_VERSION < 0x060000
-        QTextStream in( &str );
-        in >> *m_mainSplitter;
-#else
-        m_mainSplitter->restoreState(str.toLatin1());
-#endif
-    }
 }
 
 void UnicodeViewWidget::setCharFont( const QFont &font )

@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -51,15 +51,11 @@ class UnicodeViewWidget : public CharDictViewBase
 
 public:
     explicit UnicodeViewWidget( QWidget *parent = 0 );
-    ~UnicodeViewWidget();
 
     void setCharFont( const QFont &font );
 
 protected:
     void setupWidgets();
-
-    void writeConfig();
-    void readConfig();
 
 protected slots:
     void slotUnicodeBlockSelected();
