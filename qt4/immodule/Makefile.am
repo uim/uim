@@ -17,9 +17,7 @@ endif
 FORCE:
 
 EXTRA_DIST = INDENT \
-	     quiminputcontextplugin.pro.in \
-	     quiminputcontext_with_slave.h \
-	     quiminputcontext_with_slave.cpp
+	     quiminputcontextplugin.pro.in
 
 EXTRA_DIST += candidatewindowproxy.h \
               caretstateindicator.h \
