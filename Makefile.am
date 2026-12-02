@@ -1,7 +1,7 @@
 ACLOCAL_AMFLAGS = -I m4.generated -I m4
 
 SUBDIRS = m4 doc replace subprojects/sigscheme uim scm test \
-          gtk3 gtk4 qt3 tqt qt4 qt5 qt6 notify
+          gtk3 gtk4 tqt qt4 qt5 qt6 notify
 SUBDIRS += xim wayland ibus sni fep emacs pixmaps examples byeoru-data data
 if MOZC
   SUBDIRS += mozc

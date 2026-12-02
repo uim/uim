@@ -54,14 +54,6 @@ Supplementary explanation (only for help and not legal):
     modify, distribute and sell uim-toolbar-gtk-systray under the
     terms of LGPL *only*.
 
-  * qt/pref-kseparator.{cpp,h} come from kdeui, so you can use,
-    modify, distribute and sell uim-pref-qt under the terms of LGPL
-    *only*.
-
-  * qt/chardict/chardict-kseparator.{cpp,h} are come from kdeui, so
-    you can use, modify, distribute and sell uim-chardict-qt under
-    the terms of LGPL *only*.
-
   * pixmaps/*.{svg,png} are also licensed under the 3-clause BSD
     license, but has different copyright holders. See
     pixmaps/{COPYING.BSDL,README,AUTHORS} for further information.
