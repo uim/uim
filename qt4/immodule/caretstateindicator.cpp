@@ -133,7 +133,7 @@ void CaretStateIndicator::updateLabels(const QString &str)
     }
     QWidget *widget = QApplication::focusWidget();
     if (widget) {
-#if QT_VERSION < 0x060000
+#if QT_VERSION < 0x050000
         QRect rect = widget->inputMethodQuery(Qt::ImMicroFocus).toRect();
 #else
         QRect rect = widget->inputMethodQuery(Qt::ImCursorRectangle).toRect();

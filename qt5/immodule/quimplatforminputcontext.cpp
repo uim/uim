@@ -546,11 +546,7 @@ void QUimPlatformInputContext::update()
 // In the coordinates of the widget.
 QRect QUimPlatformInputContext::microFocus(QWidget *w)
 {
-#if QT_VERSION < 0x060000
-    return w->inputMethodQuery(Qt::ImMicroFocus).toRect();
-#else
     return w->inputMethodQuery(Qt::ImCursorRectangle).toRect();
-#endif
 }
 
 // callbacks for uim
