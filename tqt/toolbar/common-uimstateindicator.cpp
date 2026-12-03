@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -239,7 +239,7 @@ void UimStateIndicator::slotStdinActivated( int /*socket*/ )
     while ( ( s = uim_helper_get_message() ) )
     {
         const TQStringList lines = TQStringList::split( "\n", TQString( s ) );
-        if ( !lines.isEmpty() && !lines[ 1 ].isEmpty() && lines[ 1 ].startsWith( "charset" ) )
+        if ( lines.count() > 1 && lines[ 1 ].startsWith( "charset" ) )
         {
             /* get charset */
             TQString charset = TQStringList::split( "=", lines[ 1 ] ) [ 1 ];
