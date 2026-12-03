@@ -660,16 +660,14 @@ void QUimPlatformInputContext::switch_app_global_im_cb(void *ptr,
     const char *name)
 {
     QUimPlatformInputContext *ic = static_cast<QUimPlatformInputContext*>(ptr);
-    if (ic->proxy != NULL)
-	    ic->switch_app_global_im(name);
+    ic->switch_app_global_im(name);
 }
 
 void QUimPlatformInputContext::switch_system_global_im_cb(void *ptr,
     const char *name)
 {
     QUimPlatformInputContext *ic = static_cast<QUimPlatformInputContext*>(ptr);
-    if (ic->proxy != NULL)
-	    ic->switch_system_global_im(name);
+    ic->switch_system_global_im(name);
 }
 
 #if UIM_QT_USE_DELAY
