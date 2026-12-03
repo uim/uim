@@ -64,8 +64,8 @@ QUimHelperManager *QUimPlatformInputContext::m_helperManager = 0;
 static int unicodeToUKey(ushort c);
 
 QUimPlatformInputContext::QUimPlatformInputContext(const char *imname)
-: candwinIsActive(false), m_isAnimating(false), m_preeditStartX(0),
-  m_uc(0)
+: m_textUtil(nullptr), candwinIsActive(false), m_candwin_assert(false),
+  m_isAnimating(false), m_preeditStartX(0), m_uc(nullptr), proxy(nullptr)
 {
 #ifdef ENABLE_DEBUG
     qDebug("QUimPlatformInputContext()");
@@ -80,7 +80,6 @@ QUimPlatformInputContext::QUimPlatformInputContext(const char *imname)
     if (imname)
         m_uc = createUimContext(imname);
 
-      proxy = NULL;
 //    if (candwinIsActive)
 //	    createCandidateWindow();
 
