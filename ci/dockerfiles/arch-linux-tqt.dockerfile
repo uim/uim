@@ -15,14 +15,21 @@ RUN \
     libedit \
     librsvg \
     make \
+    meson \
     ncurses \
+    ninja \
     perl \
     pkgconf \
     ruby \
+    ruby-test-unit \
     sudo \
     tde-tdelibs \
     tde-tqtinterface \
     tzdata
+
+# tqt-mt.pc, which has the plugin directory of TQt, is installed into
+# the directory of TQt.
+ENV PKG_CONFIG_PATH=/opt/trinity/tqt3/lib/pkgconfig
 
 RUN \
   useradd --user-group --create-home uim
