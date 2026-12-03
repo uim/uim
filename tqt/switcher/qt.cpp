@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -257,7 +257,7 @@ void UimImSwitcher::slotStdinActivated( int /*socket*/ )
     while ( ( s = uim_helper_get_message() ) )
     {
         const TQStringList lines = TQStringList::split( "\n", TQString( s ) );
-        if ( !lines.isEmpty() && !lines[ 1 ].isEmpty() && lines[ 1 ].startsWith( "charset" ) )
+        if ( lines.count() > 1 && lines[ 1 ].startsWith( "charset" ) )
         {
             /* get charset */
             const TQString charset = TQStringList::split( "=", lines[ 1 ] ) [ 1 ];
@@ -294,7 +294,7 @@ void UimImSwitcher::parseHelperStrImList( const TQString &message )
     {
         const TQStringList iminfoList = TQStringList::split( "\t", lines[ i ], true );
 
-        if ( !iminfoList.isEmpty()
+        if ( iminfoList.count() > 2
                 && !iminfoList[ 0 ].isEmpty()
 		// Language of IM with any locale is set as "".
                 // && !iminfoList[ 1 ].isEmpty()
@@ -311,7 +311,7 @@ void UimImSwitcher::parseHelperStrImList( const TQString &message )
             // add new item to listview
             TQListViewItem * item = new TQListViewItem( listview, iminfoList[ 0 ], lang, short_desc );
 
-            if ( !iminfoList[ 3 ].isEmpty() && TQString::compare( iminfoList[ 3 ], "selected" ) == 0 )
+            if ( iminfoList.count() > 3 && iminfoList[ 3 ] == "selected" )
                 listview->setSelected( item, true );
         }
     }

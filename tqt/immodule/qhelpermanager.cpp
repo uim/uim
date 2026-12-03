@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -107,7 +107,8 @@ void QUimHelperManager::parseHelperStr( const TQString &str )
         else if ( str.startsWith( "prop_activate" ) )
         {
             TQStringList lines = TQStringList::split( "\n", str );
-            uim_prop_activate( focusedInputContext->uimContext(), lines[ 1 ].local8Bit() );
+            if ( lines.count() > 1 )
+                uim_prop_activate( focusedInputContext->uimContext(), lines[ 1 ].local8Bit() );
         }
         else if ( str.startsWith( "im_list_get" ) )
         {
@@ -116,7 +117,7 @@ void QUimHelperManager::parseHelperStr( const TQString &str )
         else if ( str.startsWith( "commit_string" ) )
         {
             TQStringList lines = TQStringList::split( "\n", str );
-            if ( !lines.isEmpty() && !lines[ 1 ].isEmpty() ) {
+            if ( lines.count() > 1 ) {
                 TQString commit_str = TQString::null;
 
                 if ( lines[ 1 ].startsWith( "charset" ) ) {
@@ -125,7 +126,7 @@ void QUimHelperManager::parseHelperStr( const TQString &str )
 
                     /* convert to unicode */
                     TQTextCodec *codec = TQTextCodec::codecForName( charset.local8Bit() );
-                    if ( codec && !lines[ 2 ].isEmpty() )
+                    if ( codec && lines.count() > 2 )
                         commit_str = codec->toUnicode( lines[ 2 ].local8Bit() );
                 } else {
                     commit_str = lines[ 1 ];
@@ -155,8 +156,7 @@ void QUimHelperManager::parseHelperStr( const TQString &str )
         // for custom api
         QUimInputContext * cc;
         TQStringList list = TQStringList::split( "\n", str );
-        if ( !list.isEmpty() && !list[ 0 ].isEmpty() &&
-                !list[ 1 ].isEmpty() && !list[ 2 ].isEmpty() )
+        if ( list.count() > 2 )
         {
             for ( cc = contextList.first(); cc; cc = contextList.next() )
             {
@@ -179,6 +179,8 @@ void QUimHelperManager::parseHelperStrImChange( const TQString &str )
 {
     QUimInputContext * cc;
     TQStringList list = TQStringList::split( "\n", str );
+    if ( list.count() < 2 )
+        return;
     TQString im_name = list[ 1 ];
     TQString im_name_sym = "'" + im_name;
 
