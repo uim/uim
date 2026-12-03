@@ -137,11 +137,14 @@ void UimStateIndicator::propListUpdate( const TQStringList& lines )
     const TQStringList::ConstIterator end = lines.end();
     for ( ; it != end; ++it )
     {
-        const TQStringList fields = TQStringList::split( "\t", ( *it ) );
+        // Don't skip empty fields. For example, the description of an
+        // input method may be empty.
+        const TQStringList fields = TQStringList::split( "\t", ( *it ), true );
 
         if ( !fields.isEmpty() && !fields[ 0 ].isEmpty() )
         {
-            if ( fields[ 0 ].startsWith( "branch" ) )
+            if ( fields[ 0 ].startsWith( "branch" )
+                    && fields.count() > 2 )
             {
                 if ( fallbackButton )
                 {
@@ -176,7 +179,8 @@ void UimStateIndicator::propListUpdate( const TQStringList& lines )
                 } else {
                     button->setText( fields[ 2 ] );
                 }
-                TQToolTip::add( button, fields[ 3 ] );
+                if ( fields.count() > 3 )
+                    TQToolTip::add( button, fields[ 3 ] );
 
                 // create popup
                 popupMenu = new QHelperPopupMenu( button );
@@ -193,14 +197,14 @@ void UimStateIndicator::propListUpdate( const TQStringList& lines )
             else if ( fields[ 0 ].startsWith( "leaf" ) )
             {
                 if ( popupMenu
+                        && fields.count() > 5
                         && !fields[ 1 ].isEmpty()
                         && !fields[ 3 ].isEmpty()
-                        && !fields[ 4 ].isEmpty()
                         && !fields[ 5 ].isEmpty() )
                 {
                     int id = popupMenu->insertHelperItem( fields[1], fields[ 3 ], fields[ 4 ], fields[ 5 ] );
                     // check the item which is now used
-                    if ( !fields[ 6 ].isEmpty() && fields[ 6 ] == "*" )
+                    if ( fields.count() > 6 && fields[ 6 ] == "*" )
                         popupMenu->setItemChecked( id, true );
                 }
             }
