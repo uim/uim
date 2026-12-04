@@ -55,7 +55,6 @@ AC_PATH_PROGS(MD5, md5 md5sum)
 AC_PATH_PROGS(SHA1, sha1 sha1sum)
 AC_PATH_PROGS(SHA256, sha256 sha256sum)
 AC_PATH_PROGS(SED, sed gsed)
-AX_PATH_QMAKE4
 AX_PATH_QMAKE5
 AX_PATH_QMAKE6
 PKG_PROG_PKG_CONFIG
@@ -1075,53 +1074,6 @@ AC_ARG_WITH(tqt-immodule,
 AM_CONDITIONAL(TQT_IMMODULE, test "x$with_tqt_immodule" = xyes)
 
 dnl *****************************
-dnl *** Check for Qt4 Library ***
-dnl *****************************
-AC_ARG_WITH(qt4,
-  AC_HELP_STRING([--with-qt4],
-    [build Qt4 helper applications]),
-  [],
-  [with_qt4=no])
-
-AM_CONDITIONAL(QT4, test "x$with_qt4" = xyes)
-
-AC_ARG_WITH(qt4-immodule,
-  AC_HELP_STRING([--with-qt4-immodule],
-    [build Qt4-immodule extension]),
-  [],
-  [with_qt4_immodule=no])
-
-AM_CONDITIONAL(QT4_IMMODULE, test "x$with_qt4_immodule" = xyes)
-
-if test "x$with_qt4" = xyes || test "x$with_qt4_immodule" = xyes; then
-  if test -z "$QMAKE4"; then
-    AC_MSG_ERROR([no qmake for Qt4 found])
-  fi
-fi
-
-dnl *****************************************
-dnl *** test for Qt3Support module in Qt4 ***
-dnl *****************************************
-AC_ARG_ENABLE(qt4-qt3support,
-  AC_HELP_STRING([--disable-qt4-qt3support],
-    [disable support for Qt3Support module in Qt4]),
-  [],
-  [enable_qt4_qt3support=yes])
-
-if test "x$enable_qt4_qt3support" != xno; then
-  if test "x$with_qt4_immodule" = xyes; then
-    if test -f `${QMAKE4} -query QT_INSTALL_LIBS`/libQt3Support.so; then
-      enable_qt4_qt3support=yes
-    else
-      enable_qt4_qt3support=no
-      AC_MSG_WARN([No Qt3Support found])
-    fi
-  else
-    enable_qt4_qt3support=no
-  fi
-fi
-
-dnl *****************************
 dnl *** Check for Qt5 Library ***
 dnl *****************************
 AC_ARG_WITH(qt5,
@@ -1173,7 +1125,7 @@ AM_CONDITIONAL(QT6_IMMODULE, test "x$with_qt6_immodule" = xyes)
 
 AC_ARG_ENABLE(default-toolkit,
   AC_HELP_STRING([--enable-default-toolkit],
-    [determine default toolkit (gtk3, gtk4, tqt, qt4, qt5 or qt6) @<:@default=auto@:>@]),
+    [determine default toolkit (gtk3, gtk4, tqt, qt5 or qt6) @<:@default=auto@:>@]),
   [],
   [enable_default_toolkit=auto])
 
@@ -1189,8 +1141,6 @@ if test "x$enable_default_toolkit" = xauto; then
     default_toolkit=qt6
   elif test "x$with_qt5" = xyes; then
     default_toolkit=qt5
-  elif test "x$with_qt4" = xyes; then
-    default_toolkit=qt4
   elif test "x$with_tqt" = xyes; then
     default_toolkit=tqt
   fi
@@ -1203,9 +1153,6 @@ elif test "x$enable_default_toolkit" = xgtk4 && \
 elif test "x$enable_default_toolkit" = xtqt && \
      test "x$with_tqt" = xyes; then
   default_toolkit=tqt
-elif test "x$enable_default_toolkit" = xqt4 && \
-     test "x$with_qt4" = xyes; then
-  default_toolkit=qt4
 elif test "x$enable_default_toolkit" = xqt5 && \
      test "x$with_qt5" = xyes; then
   default_toolkit=qt5
@@ -1217,7 +1164,6 @@ fi
 AM_CONDITIONAL(DEFAULT_TOOLKIT_GTK3, test "x$default_toolkit" = xgtk3)
 AM_CONDITIONAL(DEFAULT_TOOLKIT_GTK4, test "x$default_toolkit" = xgtk4)
 AM_CONDITIONAL(DEFAULT_TOOLKIT_TQT, test "x$default_toolkit" = xtqt)
-AM_CONDITIONAL(DEFAULT_TOOLKIT_QT4, test "x$default_toolkit" = xqt4)
 AM_CONDITIONAL(DEFAULT_TOOLKIT_QT5, test "x$default_toolkit" = xqt5)
 AM_CONDITIONAL(DEFAULT_TOOLKIT_QT6, test "x$default_toolkit" = xqt6)
 AC_SUBST(default_toolkit)
@@ -1471,29 +1417,10 @@ AC_SUBST(TDE_INCLUDE_DIR)
 
 AM_CONDITIONAL(TDE_APPLET, test "x$enable_tde_applet" = xyes)
 
-dnl ****************************
-dnl *** test for KDE4 applet ***
-dnl ****************************
-AC_ARG_ENABLE(kde4-applet,
-  AC_HELP_STRING([--disable-kde4-applet],
-    [do not build uim KDE4 Plasma widget]),
-  [],
-  [enable_kde4_applet=yes])
-
-if test "x$enable_kde4_applet" != xno; then
-  if test "x$with_qt4" != xyes; then
-    enable_kde4_applet=no
-  fi
-fi
-
 AC_PATH_PROG(CMAKE, [cmake], [no])
-if test "x$enable_kde4_applet" = xyes && test "x$CMAKE" = xno; then
-  AC_MSG_WARN([no CMake found])
-  enable_kde4_applet=no
-fi
 
 AC_PATH_PROG(KDE4_CONFIG, [kde4-config], [no])
-if test "x$with_qt4" = xyes || test "x$with_qt5" = xyes || test "x$with_qt6"; then
+if test "x$with_qt5" = xyes || test "x$with_qt6" = xyes; then
   if test "x$KDE4_CONFIG" != xno; then
     KDE4_ICONDIR=`$KDE4_CONFIG --expandvars --install icon`
   fi
@@ -1502,13 +1429,6 @@ if test "x$with_qt4" = xyes || test "x$with_qt5" = xyes || test "x$with_qt6"; th
   fi
   AC_DEFINE_UNQUOTED(KDE4_ICONDIR, "$KDE4_ICONDIR", [kde4 icon directory])
 fi
-
-if test "x$enable_kde4_applet" = xyes && test "x$KDE4_CONFIG" = xno; then
-  AC_MSG_WARN([no kde4-config found])
-  enable_kde4_applet=no
-fi
-
-AM_CONDITIONAL(KDE4_APPLET, test "x$enable_kde4_applet" = xyes)
 
 dnl ****************************
 dnl *** test for KDE5 applet ***
@@ -1545,9 +1465,6 @@ if test "x$enable_pref" != xno; then
   elif test x"$default_toolkit" = xtqt && \
        test x"$with_tqt" = xyes; then
     enable_pref=yes
-  elif test x"$default_toolkit" = xqt4 && \
-       test x"$with_qt4" = xyes; then
-    enable_pref=yes
   elif test x"$default_toolkit" = xqt5 && \
        test x"$with_qt5" = xyes; then
     enable_pref=yes
@@ -1562,7 +1479,7 @@ fi
 
 AM_CONDITIONAL(PREF, test x"$enable_pref" = xyes)
 
-AM_CONDITIONAL([CHARDICT], [test "x$with_tqt" = xyes || test "x$with_qt4" = xyes || test "x$with_qt5" = xyes || test "x$with_qt6" = xyes])
+AM_CONDITIONAL([CHARDICT], [test "x$with_tqt" = xyes || test "x$with_qt5" = xyes || test "x$with_qt6" = xyes])
 
 AC_ARG_ENABLE(anthy-static,
   AC_HELP_STRING([--enable-anthy-static],
@@ -1777,17 +1694,10 @@ AC_CONFIG_FILES([Makefile
                  qt4/Makefile
                  qt4/common.pro
                  qt4/candwin/Makefile
-                 qt4/candwin/uim-candwin-qt4.pro
                  qt4/chardict/Makefile
-                 qt4/chardict/uim-chardict-qt4.pro
-                 qt4/immodule/quiminputcontextplugin.pro
                  qt4/immodule/Makefile
-                 qt4/pref/uim-pref-qt4.pro
                  qt4/pref/Makefile
-                 qt4/switcher/uim-im-switcher-qt4.pro
                  qt4/switcher/Makefile
-                 qt4/toolbar/plasma-applet-uim.desktop
-                 qt4/toolbar/uim-toolbar-qt4.pro
                  qt4/toolbar/Makefile
                  qt5/Makefile
                  qt5/applet/Makefile
@@ -1849,47 +1759,6 @@ if test "x$CMAKE" != xno; then
   cmake_option="-DCMAKE_BUILD_TYPE=${cmake_build_type}"
   cmake_option="${cmake_option} -DCMAKE_INSTALL_PREFIX=${prefix}"
   cmake_option="${cmake_option} -DCMAKE_SKIP_RPATH=true"
-fi
-
-if test "x$with_qt4" = xyes; then
-  if test "x$with_qt4_immodule" = xyes; then
-    qt4_immodule_option="DEFINES+=QT4_IMMODULE"
-  fi
-  set -e
-  # Generate Makefiles for Qt4 by qmake
-  ${QMAKE4} -o ${ac_abs_top_builddir}/qt4/candwin/Makefile.qmake \
-    ${ac_abs_top_builddir}/qt4/candwin/uim-candwin-qt4.pro
-  ${QMAKE4} -o ${ac_abs_top_builddir}/qt4/chardict/Makefile.qmake \
-    ${ac_abs_top_builddir}/qt4/chardict/uim-chardict-qt4.pro
-  ${QMAKE4} -o ${ac_abs_top_builddir}/qt4/pref/Makefile.qmake \
-    ${qt4_immodule_option} \
-    ${ac_abs_top_builddir}/qt4/pref/uim-pref-qt4.pro
-  ${QMAKE4} -o ${ac_abs_top_builddir}/qt4/switcher/Makefile.qmake \
-    ${ac_abs_top_builddir}/qt4/switcher/uim-im-switcher-qt4.pro
-  ${QMAKE4} -o ${ac_abs_top_builddir}/qt4/toolbar/Makefile.qmake \
-    ${ac_abs_top_builddir}/qt4/toolbar/uim-toolbar-qt4.pro
-
-  # Generate a Makefile for KDE4 applet by cmake
-  if test "x$enable_kde4_applet" = xyes; then
-    mkdir -p ${ac_abs_top_builddir}/qt4/toolbar/build
-    cd ${ac_abs_top_builddir}/qt4/toolbar/build
-    # FIXME: move CMAKE_CXX_FLAGS into cmake_option
-    ${CMAKE} -DCMAKE_CXX_FLAGS="${CXXFLAGS} ${X_CFLAGS}" \
-      ${cmake_option} ${ac_abs_top_srcdir}/qt4/toolbar
-    cd -
-  fi
-  set +e
-fi
-
-if test "x$with_qt4_immodule" = xyes; then
-  if test "x$enable_qt4_qt3support" = xyes; then
-    qt4_qt3support_option="QT+=qt3support DEFINES+=ENABLE_QT4_QT3SUPPORT"
-  fi
-  set -e
-  ${QMAKE4} -o ${ac_abs_top_builddir}/qt4/immodule/Makefile.qmake \
-    ${qt4_qt3support_option} \
-    ${ac_abs_top_builddir}/qt4/immodule/quiminputcontextplugin.pro
-  set +e
 fi
 
 # Generate Makefiles for Qt5 by CMake and qmake
@@ -1975,14 +1844,10 @@ Configure Result :
    IBus engine     : ${with_ibus}
    TQt             : ${with_tqt}
    TQt immodule    : ${with_tqt_immodule}
-   Qt4             : ${with_qt4}
-   Qt4 immodule    : ${with_qt4_immodule}
-   Qt4 Qt3Support  : ${enable_qt4_qt3support}
    Qt5             : ${with_qt5}
    Qt5 immodule    : ${with_qt5_immodule}
    Qt6             : ${with_qt6}
    Qt6 immodule    : ${with_qt6_immodule}
-   KDE4 Applet     : ${enable_kde4_applet}
    KDE5 Applet     : ${enable_kde5_applet}
    TDE Applet      : ${enable_tde_applet}
    FEP             : ${enable_fep}

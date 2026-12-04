@@ -39,7 +39,7 @@ Key-bindings
 
     The side is known only with a bridge that tells it: the GTK 3,
     GTK 4, Qt 5 and Qt 6 immodules, uim-xim, uim-wayland and
-    ibus-engine-uim. The others such as the Qt 4 immodule pass a
+    ibus-engine-uim. The others such as the TQt immodule pass a
     modifier key without a side, which Shift_L_key and Shift_R_key
     don't match.
 
