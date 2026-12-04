@@ -1,3 +1,3 @@
 SUBDIRS = candwin chardict immodule pref switcher toolbar
 
-EXTRA_DIST = qtgettext.h
+EXTRA_DIST = meson.build qtgettext.h

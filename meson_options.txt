@@ -122,6 +122,10 @@ option('tests',
        type: 'feature',
        value: 'auto',
        description: 'enable tests (enabled: fail when a program that the tests of an enabled component need is missing)')
+option('tqt',
+       type: 'feature',
+       value: 'auto',
+       description: 'build the TQt immodule')
 option('wayland',
        type: 'feature',
        value: 'auto',

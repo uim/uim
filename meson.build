@@ -183,6 +183,22 @@ if build_qt6
     required: qt6_option)
 endif
 
+# TQt is the Qt 3 maintained by the Trinity Desktop Environment. The
+# immodule uses X11 for the Compose file and key handling as the one for
+# GTK 3 does.
+tqt_option = get_option('tqt').require(x11.found(),
+                                       error_message: 'X11 is needed')
+tqt = dependency('tqt', required: tqt_option)
+build_tqt = (tqt.found() and
+             add_languages('cpp', native: false, required: tqt_option))
+if build_tqt
+  # Only tqt-mt knows where TQt loads its plugins from.
+  tqt_mt = dependency('tqt-mt', required: tqt_option)
+  tqmoc = find_program(tqt.get_variable(pkgconfig: 'moc_executable'),
+                       required: tqt_option)
+  build_tqt = tqt_mt.found() and tqmoc.found()
+endif
+
 ibus = dependency('ibus-1.0', version: '>=1.5.0', required: get_option('ibus'))
 
 gio = dependency('gio-2.0', required: get_option('sni'))
@@ -633,6 +649,9 @@ endif
 if build_qt6
   subdir('qt6')
 endif
+if build_tqt
+  subdir('tqt')
+endif
 if build_mozc
   subdir('mozc')
 endif
@@ -707,6 +726,7 @@ summary({
           'Pref': build_pref,
           'Qt 5': build_qt5,
           'Qt 6': build_qt6,
+          'TQt': build_tqt,
           'SKK': get_option('skk'),
           'SNI': gio.found(),
           'Wayland': build_wayland,
