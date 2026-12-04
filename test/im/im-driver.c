@@ -50,6 +50,8 @@
  *                  window does when it's clicked.
  *   text TEXT      Make TEXT the text before the cursor that the input
  *                  method acquires. It's empty at first.
+ *   selection TEXT Make TEXT the selected text that the input method
+ *                  acquires and deletes. Nothing is selected at first.
  *   custom NAME VALUE
  *                  Set the custom NAME to VALUE such as "\"luna_pinyin\""
  *                  as uim-custom-cli does.
@@ -62,6 +64,8 @@
  *   deactivate
  *   mode[ ID]...   The indication ID of each widget such as the
  *                  input mode: what a toolbar shows.
+ *   delete AREA TEXT
+ *                  The input method deleted TEXT of AREA: "selection".
  *   pass press|release
  *                  The input method didn't consume the key, so that
  *                  the application gets it.
@@ -81,6 +85,8 @@
 static uim_context uc;
 /* The text before the cursor in the primary text area. */
 static char text_before_cursor[256];
+/* The selected text. Empty means nothing is selected. */
+static char selection[256];
 
 static void
 commit_cb(void *ptr, const char *str)
@@ -170,6 +176,11 @@ static const struct {
 } keys[] = {
   {"space", ' '},
   {"escape", UKey_Escape},
+  {"backspace", UKey_Backspace},
+  {"tab", UKey_Tab},
+  {"home", UKey_Home},
+  {"end", UKey_End},
+  {"up", UKey_Up},
   {"left", UKey_Left},
   {"return", UKey_Return},
   {"right", UKey_Right},
@@ -179,6 +190,7 @@ static const struct {
   {"shift_l", UKey_Shift_L},
   {"shift_r", UKey_Shift_R},
   {"alt_r", UKey_Alt_R},
+  {"zenkaku_hankaku", UKey_Zenkaku_Hankaku},
   {"f4", UKey_F4},
   {"f6", UKey_F6},
   {"f7", UKey_F7},
@@ -223,16 +235,35 @@ parse_key(const char *name, int *key, int *state)
   return 0;
 }
 
-/* Only the text before the cursor in the primary text area is
- * available. */
+/* Only the text before the cursor in the primary text area and the
+ * whole selection are available. */
 static int
 text_acquire_cb(void *ptr, enum UTextArea text_id, enum UTextOrigin origin,
                 int former_len, int latter_len, char **former, char **latter)
 {
+  if (text_id == UTextArea_Selection && origin == UTextOrigin_Beginning) {
+    if (selection[0] == '\0')
+      return -1;
+    *former = NULL;
+    *latter = strdup(selection);
+    return 0;
+  }
   if (text_id != UTextArea_Primary || origin != UTextOrigin_Cursor)
     return -1;
   *former = strdup(text_before_cursor);
   *latter = NULL;
+  return 0;
+}
+
+/* Only the selection can be deleted. */
+static int
+text_delete_cb(void *ptr, enum UTextArea text_id, enum UTextOrigin origin,
+               int former_len, int latter_len)
+{
+  if (text_id != UTextArea_Selection || selection[0] == '\0')
+    return -1;
+  printf("delete\tselection\t%s\n", selection);
+  selection[0] = '\0';
   return 0;
 }
 
@@ -270,8 +301,7 @@ main(int argc, char **argv)
                                 candidate_shift_page_cb,
                                 candidate_deactivate_cb);
   uim_set_prop_list_update_cb(uc, prop_list_update_cb);
-  /* The text can't be deleted. */
-  uim_set_text_acquisition_cb(uc, text_acquire_cb, NULL);
+  uim_set_text_acquisition_cb(uc, text_acquire_cb, text_delete_cb);
   printf("ready\n");
 
   while (fgets(line, sizeof(line), stdin)) {
@@ -304,6 +334,8 @@ main(int argc, char **argv)
       uim_prop_update_custom(uc, argument, value);
     } else if (strcmp(line, "text") == 0) {
       snprintf(text_before_cursor, sizeof(text_before_cursor), "%s", argument);
+    } else if (strcmp(line, "selection") == 0) {
+      snprintf(selection, sizeof(selection), "%s", argument);
     } else {
       fprintf(stderr, "invalid command: %s %s\n", line, argument);
       break;
