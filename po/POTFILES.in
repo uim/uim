@@ -15,13 +15,13 @@ gtk3/toolbar/common-gtk.c
 gtk3/toolbar/standalone-gtk.c
 ibus/property.c
 qt/chardict/bushuviewwidget.cpp
-qt/chardict/qt4.cpp
+qt/chardict/qt.cpp
 qt/chardict/unicodeviewwidget.cpp
 qt/pref/customwidgets.cpp
-qt/pref/qt4.cpp
+qt/pref/qt.cpp
 qt/pref/keyeditformbase.cpp
 qt/pref/olisteditformbase.cpp
-qt/switcher/qt4.cpp
+qt/switcher/qt.cpp
 qt/toolbar/common-quimhelpertoolbar.cpp
 scm/action.scm
 scm/annotation-custom.scm

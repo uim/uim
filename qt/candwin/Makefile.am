@@ -5,7 +5,7 @@ EXTRA_DIST = abstractcandidatewindow.h \
 	     candidatetablewindow.cpp \
 	     candidatewindow.h \
 	     candidatewindow.cpp \
-	     qt4.cpp \
+	     qt.cpp \
 	     subwindow.h \
 	     subwindow.cpp \
 	     util.h \

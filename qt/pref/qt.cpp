@@ -32,7 +32,7 @@
 */
 #include <config.h>
 
-#include "qt4.h"
+#include "qt.h"
 #include "customwidgets.h"
 
 #include <QtCore/QFile>

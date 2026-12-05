@@ -1,10 +1,10 @@
 qt6_switcher_source_dir = '..' / '..' / 'qt' / 'switcher'
 qt6_switcher_moc = qt6_module.compile_moc(
-  headers: qt6_switcher_source_dir / 'qt4.h',
+  headers: qt6_switcher_source_dir / 'qt.h',
   dependencies: qt6,
   include_directories: qt6_include_directories)
 executable('uim-im-switcher-qt6',
-           qt6_switcher_source_dir / 'qt4.cpp',
+           qt6_switcher_source_dir / 'qt.cpp',
            qt6_switcher_moc,
            dependencies: [qt6, intl],
            include_directories: qt6_include_directories,

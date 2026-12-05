@@ -33,7 +33,7 @@ SUCH DAMAGE.
 #ifndef UIM_QT4_CHARDICT_UNICODE_VIEW_WIDGET_H
 #define UIM_QT4_CHARDICT_UNICODE_VIEW_WIDGET_H
 
-#include "qt4.h"
+#include "qt.h"
 
 #include <QtCore/QMap>
 
