@@ -1763,9 +1763,6 @@ fi
 
 # Generate Makefiles for Qt5 by CMake and qmake
 if test "x$with_qt5" = xyes; then
-  if test "x$with_qt5_immodule" = xyes; then
-    qt5_immodule_option="DEFINES+=QT5_IMMODULE"
-  fi
   set -e
   # Generate a Makefile for KDE5 applet by cmake
   if test "x$enable_kde5_applet" = xyes; then
@@ -1781,7 +1778,6 @@ if test "x$with_qt5" = xyes; then
   ${QMAKE5} -o ${ac_abs_top_builddir}/qt5/chardict/Makefile.qmake \
     ${ac_abs_top_builddir}/qt5/chardict/uim-chardict-qt5.pro
   ${QMAKE5} -o ${ac_abs_top_builddir}/qt5/pref/Makefile.qmake \
-    ${qt5_immodule_option} \
     ${ac_abs_top_builddir}/qt5/pref/uim-pref-qt5.pro
   ${QMAKE5} -o ${ac_abs_top_builddir}/qt5/switcher/Makefile.qmake \
     ${ac_abs_top_builddir}/qt5/switcher/uim-im-switcher-qt5.pro
@@ -1799,16 +1795,12 @@ fi
 
 # Generate Makefiles for Qt6 by CMake and qmake
 if test "x$with_qt6" = xyes; then
-  if test "x$with_qt6_immodule" = xyes; then
-    qt6_immodule_option="DEFINES+=QT6_IMMODULE"
-  fi
   set -e
   ${QMAKE6} -o ${ac_abs_top_builddir}/qt6/candwin/Makefile.qmake \
     ${ac_abs_top_builddir}/qt6/candwin/uim-candwin-qt6.pro
   ${QMAKE6} -o ${ac_abs_top_builddir}/qt6/chardict/Makefile.qmake \
     ${ac_abs_top_builddir}/qt6/chardict/uim-chardict-qt6.pro
   ${QMAKE6} -o ${ac_abs_top_builddir}/qt6/pref/Makefile.qmake \
-    ${qt6_immodule_option} \
     ${ac_abs_top_builddir}/qt6/pref/uim-pref-qt6.pro
   ${QMAKE6} -o ${ac_abs_top_builddir}/qt6/switcher/Makefile.qmake \
     ${ac_abs_top_builddir}/qt6/switcher/uim-im-switcher-qt6.pro
