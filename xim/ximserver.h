@@ -30,7 +30,6 @@
   SUCH DAMAGE.
 */
 
-// -*- C++ -*-
 #ifndef UIM_XIM_XIMSERVER_H
 #define UIM_XIM_XIMSERVER_H
 

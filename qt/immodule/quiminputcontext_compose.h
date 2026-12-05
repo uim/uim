@@ -30,8 +30,6 @@
   SUCH DAMAGE.
 */
 
-// -*- C++ -*-
-
 #pragma once
 
 #include <X11/X.h>
