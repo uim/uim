@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -36,15 +36,9 @@ SUCH DAMAGE.
 
 #include <QtGui/QFontMetrics>
 #include <QtGui/QMoveEvent>
-#if QT_VERSION < 0x050000
-# include <QtGui/QHeaderView>
-# include <QtGui/QLabel>
-# include <QtGui/QVBoxLayout>
-#else
-# include <QtWidgets/QHeaderView>
-# include <QtWidgets/QLabel>
-# include <QtWidgets/QVBoxLayout>
-#endif
+#include <QtWidgets/QHeaderView>
+#include <QtWidgets/QLabel>
+#include <QtWidgets/QVBoxLayout>
 
 #include <uim/uim-scm.h>
 
@@ -72,21 +66,12 @@ CandidateWindow::CandidateWindow(QWidget *parent, bool vertical)
         cList->setColumnCount(hasAnnotation ? 4 : 3);
     else
         cList->setRowCount(2);
-#if QT_VERSION < 0x050000
-    cList->horizontalHeader()->setResizeMode(QHeaderView::ResizeToContents);
-#else
     cList->horizontalHeader()->setSectionResizeMode(
         QHeaderView::ResizeToContents);
-#endif
     cList->horizontalHeader()->setStretchLastSection(true);
     if (!isVertical) {
-#if QT_VERSION < 0x050000
-        cList->verticalHeader()
-            ->setResizeMode(QHeaderView::ResizeToContents);
-#else
         cList->verticalHeader()
             ->setSectionResizeMode(QHeaderView::ResizeToContents);
-#endif
         cList->verticalHeader()->setStretchLastSection(true);
     }
     cList->horizontalHeader()->hide();

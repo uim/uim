@@ -34,18 +34,11 @@ SUCH DAMAGE.
 
 #include <QtCore/QPoint>
 #include <QtCore/QRect>
-#if QT_VERSION < 0x050000
-# include <QtGui/QApplication>
-# include <QtGui/QDesktopWidget>
-# include <QtGui/QTextBrowser>
-# include <QtGui/QVBoxLayout>
-#else
-# include <QtWidgets/QApplication>
-# include <QScreen>
-# include <QGuiApplication>
-# include <QtWidgets/QTextBrowser>
-# include <QtWidgets/QVBoxLayout>
-#endif
+#include <QtWidgets/QApplication>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QtWidgets/QTextBrowser>
+#include <QtWidgets/QVBoxLayout>
 
 
 const Qt::WindowFlags subwindowFlag = (Qt::Window
@@ -115,11 +108,7 @@ void SubWindow::timerDone()
 
 void SubWindow::layoutWindow(const QRect &rect, bool isVertical)
 {
-#if QT_VERSION < 0x050000
-    const QRect screenRect = QApplication::desktop()->screenGeometry();
-#else
     const QRect screenRect = QGuiApplication::primaryScreen()->geometry();
-#endif
 
     const int w = width();
     const int candX = rect.x();

@@ -34,11 +34,7 @@ SUCH DAMAGE.
 #pragma once
 
 #include <QtCore/QTimer>
-#if QT_VERSION < 0x050000
-# include <QtGui/QFrame>
-#else
-# include <QtWidgets/QFrame>
-#endif
+#include <QtWidgets/QFrame>
 
 class QTextBrowser;
 

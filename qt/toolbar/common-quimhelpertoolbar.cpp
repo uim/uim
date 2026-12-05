@@ -38,27 +38,18 @@
 #include <QtCore/QProcess>
 #include <QtCore/QStringList>
 #include <QtGui/QContextMenuEvent>
-#if QT_VERSION < 0x050000
-# include <QtGui/QHBoxLayout>
-# include <QtGui/QMenu>
-# include <QtGui/QMessageBox>
-# include <QtGui/QToolButton>
-#else
-# include <QtWidgets/QHBoxLayout>
-# include <QtWidgets/QMenu>
-# include <QtWidgets/QMessageBox>
-# include <QtWidgets/QToolButton>
-#endif
+#include <QtWidgets/QHBoxLayout>
+#include <QtWidgets/QMenu>
+#include <QtWidgets/QMessageBox>
+#include <QtWidgets/QToolButton>
 
 #include "uim/uim-scm.h"
 #include "qtgettext.h"
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 #define UIM_ADD_QT_VERSION(command) command "-qt6"
-#elif QT_VERSION >= QT_VERSION_CHECK(5, 0, 0)
-#define UIM_ADD_QT_VERSION(command) command "-qt5"
 #else
-#define UIM_ADD_QT_VERSION(command) command "-qt4"
+#define UIM_ADD_QT_VERSION(command) command "-qt5"
 #endif
 
 static void launchHelperApplication( const QString &command )

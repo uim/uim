@@ -40,16 +40,10 @@
 #include <QtGui/QCursor>
 #include <QtGui/QMouseEvent>
 #include <QtGui/QPainter>
-#if QT_VERSION < 0x050000
-# include <QtGui/QApplication>
-# include <QtGui/QDesktopWidget>
-# include <QtGui/QHBoxLayout>
-#else
-# include <QtWidgets/QApplication>
-# include <QScreen>
-# include <QGuiApplication>
-# include <QtWidgets/QHBoxLayout>
-#endif
+#include <QtWidgets/QApplication>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QtWidgets/QHBoxLayout>
 
 #include <clocale>
 
@@ -88,13 +82,8 @@ UimStandaloneToolbar::UimStandaloneToolbar( QWidget *parent )
 
     // Move
     int panelHeight = 64; // FIXME!
-#if QT_VERSION < 0x050000
-    int screenwidth = QApplication::desktop()->screenGeometry().width();
-    int screenheight = QApplication::desktop()->screenGeometry().height();
-#else
     int screenwidth = QGuiApplication::primaryScreen()->geometry().width();
     int screenheight = QGuiApplication::primaryScreen()->geometry().height();
-#endif
     QPoint p( screenwidth - panelHeight - toolbar->width() - handler->width(),
             screenheight - height() - panelHeight );
     move( p );
@@ -200,13 +189,8 @@ void UimToolbarDraggingHandler::paintEvent( QPaintEvent *e )
     QPainter painter( this );
     int w = width();
     int h = height();
-#if QT_VERSION < 0x050000
-    qDrawShadeLine( &painter, w / 2, TOOLBAR_MARGIN_SIZE,
-        w / 2, h - TOOLBAR_MARGIN_SIZE, palette() );
-#else
     painter.drawLine( w / 2, TOOLBAR_MARGIN_SIZE,
         w / 2, h - TOOLBAR_MARGIN_SIZE );
-#endif
 }
 
 int main( int argc, char *argv[] )

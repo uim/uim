@@ -38,25 +38,14 @@
 #include "qtgettext.h"
 
 #include <QtCore/QPointer>
-#if QT_VERSION < 0x050000
-# include <QtGui/QFileDialog>
-# include <QtGui/QHeaderView>
-# include <QtGui/QLabel>
-# include <QtGui/QPushButton>
-# include <QtGui/QTableWidget>
-# include <QtGui/QTreeWidget>
-# include <QtGui/QTreeWidgetItem>
-# include <QtGui/QVBoxLayout>
-#else
-# include <QtWidgets/QFileDialog>
-# include <QtWidgets/QHeaderView>
-# include <QtWidgets/QLabel>
-# include <QtWidgets/QPushButton>
-# include <QtWidgets/QTableWidget>
-# include <QtWidgets/QTreeWidget>
-# include <QtWidgets/QTreeWidgetItem>
-# include <QtWidgets/QVBoxLayout>
-#endif
+#include <QtWidgets/QFileDialog>
+#include <QtWidgets/QHeaderView>
+#include <QtWidgets/QLabel>
+#include <QtWidgets/QPushButton>
+#include <QtWidgets/QTableWidget>
+#include <QtWidgets/QTreeWidget>
+#include <QtWidgets/QTreeWidgetItem>
+#include <QtWidgets/QVBoxLayout>
 
 inline static QString _FU8( const char string[] ) 
 {
@@ -1319,11 +1308,7 @@ TableEditForm::TableEditForm( QWidget *parent )
     verticalHeader->setDefaultSectionSize( 
             QFontMetrics( m_table->font() ).height() + 2 );
     QHeaderView *horizontalHeader = m_table->horizontalHeader();
-#if QT_VERSION < 0x050000
-    horizontalHeader->setResizeMode( QHeaderView::ResizeToContents );
-#else
     horizontalHeader->setSectionResizeMode( QHeaderView::ResizeToContents );
-#endif
     horizontalHeader->setStretchLastSection( true );
     connect( m_table, SIGNAL( itemSelectionChanged() ),
             this, SLOT( slotItemSelectionChanged() ) );

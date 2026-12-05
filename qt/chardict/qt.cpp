@@ -36,38 +36,20 @@ SUCH DAMAGE.
 
 #include <QtCore/QSettings>
 #include <QtGui/QFont>
-#if QT_VERSION < 0x050000
-# include <QtGui/QApplication>
-# include <QtGui/QComboBox>
-# include <QtGui/QFontDialog>
-# include <QtGui/QHBoxLayout>
-# include <QtGui/QLabel>
-# include <QtGui/QLineEdit>
-# include <QtGui/QPushButton>
-# include <QtGui/QSizePolicy>
-# include <QtGui/QVBoxLayout>
-# include <QtGui/QStackedWidget>
-#else
-# include <QtWidgets/QApplication>
-# include <QtWidgets/QComboBox>
-# include <QtWidgets/QFontDialog>
-# include <QtWidgets/QHBoxLayout>
-# include <QtWidgets/QLabel>
-# include <QtWidgets/QLineEdit>
-# include <QtWidgets/QPushButton>
-# include <QtWidgets/QSizePolicy>
-# include <QtWidgets/QVBoxLayout>
-# include <QtWidgets/QStackedWidget>
+#include <QtWidgets/QApplication>
+#include <QtWidgets/QComboBox>
+#include <QtWidgets/QFontDialog>
+#include <QtWidgets/QHBoxLayout>
+#include <QtWidgets/QLabel>
+#include <QtWidgets/QLineEdit>
+#include <QtWidgets/QPushButton>
+#include <QtWidgets/QSizePolicy>
+#include <QtWidgets/QVBoxLayout>
+#include <QtWidgets/QStackedWidget>
 
-#endif
 
 #ifdef Q_WS_X11
 
-#if QT_VERSION < 0x040700
-#include <QtGui/QX11Info>
-
-#include <X11/Xutil.h>
-#endif
 
 #endif
 
@@ -128,18 +110,7 @@ KUimCharDict::KUimCharDict( QWidget *parent )
         : QWidget( parent )
 {
 #ifdef Q_WS_X11
-#if QT_VERSION < 0x040700
-    // Don't give input focus to this window.
-    XWMHints *wmhints = XGetWMHints( QX11Info::display(), winId() );
-    if ( !wmhints )
-        wmhints = XAllocWMHints();
-    wmhints->flags = InputHint;
-    wmhints->input = False;
-    XSetWMHints( QX11Info::display(), winId(), wmhints );
-    XFree( wmhints );
-#else
     setAttribute( Qt::WA_X11DoNotAcceptFocus );
-#endif
 #endif
 
     setupWidgets();

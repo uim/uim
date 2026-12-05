@@ -52,9 +52,7 @@
 #else
 # include <QStringDecoder>
 #endif
-#if QT_VERSION >= 0x050000
-# undef Expose
-#endif
+#undef Expose
 #include <QtGui/QKeyEvent>
 
 #include <X11/Xlib.h>
@@ -63,17 +61,9 @@
 
 #include "uim/uim.h"
 
-#if QT_VERSION < 0x050000
-#include "quiminputcontext.h"
-#else
 #include <quimplatforminputcontext.h>
-#endif
 
-#if QT_VERSION < 0x050000
-Compose::Compose(DefTree *top, QUimInputContext *ic)
-#else
 Compose::Compose(DefTree *top, QUimPlatformInputContext *ic)
-#endif
 {
     m_ic = ic;
     m_composed = 0;

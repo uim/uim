@@ -34,11 +34,7 @@ SUCH DAMAGE.
 #pragma once
 
 #include <QtCore/QtGlobal>
-#if QT_VERSION < 0x050000
-# include <QtGui/QTableWidget>
-#else
-# include <QtWidgets/QTableWidget>
-#endif
+#include <QtWidgets/QTableWidget>
 
 class QFont;
 class QMouseEvent;

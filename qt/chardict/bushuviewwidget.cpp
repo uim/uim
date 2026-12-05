@@ -45,23 +45,13 @@ SUCH DAMAGE.
 # include <QStringDecoder>
 #endif
 #include <QtCore/QTextStream>
-#if QT_VERSION < 0x050000
-# include <QtGui/QFrame>
-# include <QtGui/QHBoxLayout>
-# include <QtGui/QLabel>
-# include <QtGui/QListWidget>
-# include <QtGui/QListWidgetItem>
-# include <QtGui/QSplitter>
-# include <QtGui/QVBoxLayout>
-#else
-# include <QtWidgets/QFrame>
-# include <QtWidgets/QHBoxLayout>
-# include <QtWidgets/QLabel>
-# include <QtWidgets/QListWidget>
-# include <QtWidgets/QListWidgetItem>
-# include <QtWidgets/QSplitter>
-# include <QtWidgets/QVBoxLayout>
-#endif
+#include <QtWidgets/QFrame>
+#include <QtWidgets/QHBoxLayout>
+#include <QtWidgets/QLabel>
+#include <QtWidgets/QListWidget>
+#include <QtWidgets/QListWidgetItem>
+#include <QtWidgets/QSplitter>
+#include <QtWidgets/QVBoxLayout>
 
 static const char BUSHUDICT[] = DATADIR "/uim/helperdata/bushu.t";
 static const char BUSHUDICT_ENCODING[] = "EUC-JP";

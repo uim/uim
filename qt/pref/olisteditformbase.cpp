@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2011-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2011-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -32,22 +32,12 @@
 */
 #include "olisteditformbase.h"
 
-#if QT_VERSION < 0x050000
-# include <QtGui/QGridLayout>
-# include <QtGui/QHBoxLayout>
-# include <QtGui/QHeaderView>
-# include <QtGui/QPushButton>
-# include <QtGui/QSpacerItem>
-# include <QtGui/QTreeWidget>
-# include <QtGui/QVBoxLayout>
-#else
-# include <QtWidgets/QGridLayout>
-# include <QtWidgets/QHBoxLayout>
-# include <QtWidgets/QPushButton>
-# include <QtWidgets/QSpacerItem>
-# include <QtWidgets/QTreeWidget>
-# include <QtWidgets/QVBoxLayout>
-#endif
+#include <QtWidgets/QGridLayout>
+#include <QtWidgets/QHBoxLayout>
+#include <QtWidgets/QPushButton>
+#include <QtWidgets/QSpacerItem>
+#include <QtWidgets/QTreeWidget>
+#include <QtWidgets/QVBoxLayout>
 
 #include "qtgettext.h"
 

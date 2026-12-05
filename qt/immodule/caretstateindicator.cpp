@@ -36,15 +36,9 @@
 #include <QtCore/QTimer>
 #include <QtCore/QVariant>
 #include <QtGui/QMoveEvent>
-#if QT_VERSION < 0x050000
-# include <QtGui/QApplication>
-# include <QtGui/QHBoxLayout>
-# include <QtGui/QLabel>
-#else
-# include <QtWidgets/QApplication>
-# include <QtWidgets/QHBoxLayout>
-# include <QtWidgets/QLabel>
-#endif
+#include <QtWidgets/QApplication>
+#include <QtWidgets/QHBoxLayout>
+#include <QtWidgets/QLabel>
 
 #include <uim/uim-scm.h>
 
@@ -133,11 +127,7 @@ void CaretStateIndicator::updateLabels(const QString &str)
     }
     QWidget *widget = QApplication::focusWidget();
     if (widget) {
-#if QT_VERSION < 0x050000
-        QRect rect = widget->inputMethodQuery(Qt::ImMicroFocus).toRect();
-#else
         QRect rect = widget->inputMethodQuery(Qt::ImCursorRectangle).toRect();
-#endif
         move(widget->mapToGlobal(rect.bottomLeft())
             + QPoint(0, CaretStateIndicator::SPACING));
         m_window = widget->window();
