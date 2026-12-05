@@ -1746,6 +1746,10 @@ void done(int exit_value)
   flush_pending_pty_sequence();
   draw_candidate_window_clear();
   vt_quit();
+  /* g_context is NULL when done() is called before init_uim(). */
+  if (g_context) {
+    uim_release_context(g_context);
+  }
   uim_quit();
   quit_helper();
   quit_escseq();
