@@ -17,7 +17,7 @@ HEADERS += @srcdir@/../../qt/candwin/abstractcandidatewindow.h \
 SOURCES += @srcdir@/../../qt/candwin/abstractcandidatewindow.cpp \
            @srcdir@/../../qt/candwin/candidatetablewindow.cpp \
            @srcdir@/../../qt/candwin/candidatewindow.cpp \
-           @srcdir@/../../qt/candwin/qt4.cpp \
+           @srcdir@/../../qt/candwin/qt.cpp \
            @srcdir@/../../qt/candwin/subwindow.cpp \
            @srcdir@/../../qt/candwin/util.cpp \
            @srcdir@/../../qt/candwin/ximcandidatewindow.cpp

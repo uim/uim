@@ -3,7 +3,7 @@ qt6_chardict_moc = qt6_module.compile_moc(
   headers: [
     qt6_chardict_source_dir / 'bushuviewwidget.h',
     qt6_chardict_source_dir / 'chargridview.h',
-    qt6_chardict_source_dir / 'qt4.h',
+    qt6_chardict_source_dir / 'qt.h',
     qt6_chardict_source_dir / 'unicodeviewwidget.h',
   ],
   dependencies: qt6,
@@ -11,7 +11,7 @@ qt6_chardict_moc = qt6_module.compile_moc(
 executable('uim-chardict-qt6',
            qt6_chardict_source_dir / 'bushuviewwidget.cpp',
            qt6_chardict_source_dir / 'chargridview.cpp',
-           qt6_chardict_source_dir / 'qt4.cpp',
+           qt6_chardict_source_dir / 'qt.cpp',
            qt6_chardict_source_dir / 'unicodeviewwidget.cpp',
            qt6_chardict_moc,
            dependencies: [qt6, intl],

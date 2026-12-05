@@ -32,7 +32,7 @@
 */
 #include <config.h>
 
-#include "standalone-qt4.h"
+#include "standalone-qt.h"
 #include "common-quimhelpertoolbar.h"
 #include "common-uimstateindicator.h"
 

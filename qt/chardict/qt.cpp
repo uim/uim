@@ -30,7 +30,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 */
-#include "qt4.h"
+#include "qt.h"
 #include "bushuviewwidget.h"
 #include "unicodeviewwidget.h"
 

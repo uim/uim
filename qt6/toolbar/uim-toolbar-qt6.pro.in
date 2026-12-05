@@ -14,10 +14,10 @@ LIBS += @LIBINTL@
 # Input
 HEADERS += @srcdir@/../../qt/toolbar/common-quimhelpertoolbar.h \
            @srcdir@/../../qt/toolbar/common-uimstateindicator.h \
-           @srcdir@/../../qt/toolbar/standalone-qt4.h
+           @srcdir@/../../qt/toolbar/standalone-qt.h
 SOURCES += @srcdir@/../../qt/toolbar/common-quimhelpertoolbar.cpp \
            @srcdir@/../../qt/toolbar/common-uimstateindicator.cpp \
-           @srcdir@/../../qt/toolbar/standalone-qt4.cpp
+           @srcdir@/../../qt/toolbar/standalone-qt.cpp
 
 TARGET = uim-toolbar-qt6
 
