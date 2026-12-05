@@ -5,6 +5,6 @@ if get_option('tests').allowed()
   # sexp.c of the bridge is portable, so that it's tested on the build
   # machine.
   test('wineime-sexp',
-       executable('test-wineime-sexp', 'test-sexp.c', 'sexp.c')
+       executable('test-wineime-sexp', 'test-sexp.c', 'sexp.c'),
        suite: 'wineime')
 endif
