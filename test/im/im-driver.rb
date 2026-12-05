@@ -60,6 +60,8 @@ class IMDriver
   # nil while the candidate window isn't shown.
   attr_reader :candidates
   attr_reader :candidate_index
+  # [[area, text], ...] for each text that the input method deleted.
+  attr_reader :deletions
 
   # SCHEME is evaluated before the input method starts, to configure
   # it. ENV is added to the environment of im-driver.
@@ -73,6 +75,7 @@ class IMDriver
     @modes = []
     @candidates = nil
     @candidate_index = nil
+    @deletions = []
   end
 
   def start
@@ -128,6 +131,11 @@ class IMDriver
     run("text #{text}")
   end
 
+  # Selects TEXT, which the input method acquires and deletes.
+  def selection=(text)
+    run("selection #{text}")
+  end
+
   private
   def run(command)
     @io.puts(command)
@@ -160,6 +168,8 @@ class IMDriver
       when "deactivate"
         @candidates = nil
         @candidate_index = nil
+      when "delete"
+        @deletions << values
       else
         raise("unknown output from im-driver: #{line.inspect}")
       end
