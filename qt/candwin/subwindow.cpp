@@ -45,7 +45,7 @@ const Qt::WindowFlags subwindowFlag = (Qt::Window
                                         | Qt::WindowStaysOnTopHint
                                         | Qt::FramelessWindowHint
                                         | Qt::Tool
-#if defined(Q_WS_X11) || defined(Q_OS_UNIX)
+#ifdef Q_OS_UNIX
                                         | Qt::X11BypassWindowManagerHint
 #endif
                                 );
