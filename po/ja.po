@@ -6324,6 +6324,18 @@ msgid ""
 "completion-key."
 msgstr "予測変換はskk-commit-with-conv-completion-keyで確定できる。"
 
+#: scm/skk-custom.scm:560
+msgid "Include an exact match in dynamic completion"
+msgstr "動的補完で入力と同じ単語を含める"
+
+#: scm/skk-custom.scm:561
+msgid ""
+"When on, a word equal to the input is also a completion candidate. When off, "
+"it is a candidate only if no longer word is found."
+msgstr ""
+"オンにすると、入力と同じ単語も補完候補になります。オフのときは、入力より長い"
+"単語が見つからない場合にだけ補完候補になります。"
+
 #: scm/skk-custom.scm:545
 msgid "Use UNIX look command for completion"
 msgstr "アルファベット変換時の補完にlookコマンドを使用"

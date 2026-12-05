@@ -554,6 +554,12 @@
   (N_ "Show the predicted conversion of dynamic completion")
   (N_ "The predicted conversion can be committed with skk-commit-with-conv-completion-key."))
 
+(define-custom 'skk-dcomp-include-exact-match? #f
+  '(skk-advanced)
+  '(boolean)
+  (N_ "Include an exact match in dynamic completion")
+  (N_ "When on, a word equal to the input is also a completion candidate. When off, it is a candidate only if no longer word is found."))
+
 (define-custom 'skk-use-look? #f
   '(skk-advanced)
   '(boolean)

@@ -2979,25 +2979,33 @@ restore_numeric(const char *s, uim_lisp numlst_)
  * Returns the most recently used cached word, or else the look word, whose
  * head is confirmed followed by one of suffixes. numlst_ is the numeric
  * replacement of confirmed, which is non-null only with numeric conversion.
+ * Without skk-dcomp-include-exact-match?, a word equal to confirmed is returned
+ * only when no other word is found.
  */
 static uim_lisp
 search_dcomp_word(dic_info *skk_dic, const char *confirmed, uim_lisp suffixes_,
                   uim_lisp numlst_, uim_lisp use_look_)
 {
-  struct skk_line *sl;
+  struct skk_line *sl, *exact_sl = NULL;
   uim_lisp suffixes;
   size_t clen = strlen(confirmed);
+  int include_exact =
+    uim_scm_symbol_value_bool("skk-dcomp-include-exact-match?");
 
   for (sl = skk_dic->head.next; sl; sl = sl->next) {
     if (sl->okuri_head != '\0' || !(sl->state & SKK_LINE_USE_FOR_COMPLETION))
       continue;
+    if (!include_exact && !exact_sl && clen > 0 &&
+        !strcmp(sl->head, confirmed))
+      exact_sl = sl;
     for (suffixes = suffixes_; !NULLP(suffixes); suffixes = CDR(suffixes)) {
       const char *suffix = REFER_C_STR(CAR(suffixes));
       size_t slen = strlen(suffix);
 
-      /* the exact match of confirmed is excluded only without suffix */
+      /* the exact match of confirmed is excluded only without suffix,
+       * unless skk-dcomp-include-exact-match? is on */
       if (clen + slen != 0 && strlen(sl->head) >= clen + slen &&
-          (slen > 0 || strlen(sl->head) > clen) &&
+          (include_exact || slen > 0 || strlen(sl->head) > clen) &&
           !strncmp(sl->head, confirmed, clen) &&
           !strncmp(sl->head + clen, suffix, slen)) {
         if (NULLP(numlst_))
@@ -3012,6 +3020,11 @@ search_dcomp_word(dic_info *skk_dic, const char *confirmed, uim_lisp suffixes_,
 
     if (TRUEP(look_))
       return look_;
+  }
+  if (exact_sl) {
+    if (NULLP(numlst_))
+      return MAKE_STR(exact_sl->head);
+    return restore_numeric(exact_sl->head, numlst_);
   }
   return uim_scm_f();
 }
