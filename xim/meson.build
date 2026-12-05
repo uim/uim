@@ -9,6 +9,8 @@ elif build_qt6
   xim_cpp_args += ['-DUSE_QT6_CANDWIN']
 elif build_qt5
   xim_cpp_args += ['-DUSE_QT5_CANDWIN']
+elif build_tqt
+  xim_cpp_args += ['-DUSE_TQT_CANDWIN']
 endif
 executable('uim-xim',
            'canddisp.cpp',

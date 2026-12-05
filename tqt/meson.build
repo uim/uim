@@ -5,7 +5,12 @@ tqt_moc_generator = generator(tqmoc,
 
 tqt_plugins_dir = tqt_mt.get_variable(pkgconfig: 'pluginsdir')
 
-tqt_include_directories = [uim_include_directories]
+tqt_include_directories = [
+  uim_include_directories,
+  # For qtgettext.h.
+  include_directories('.'),
+]
 tqt_link_with = [libuim, libuim_scm, libreplace]
 
+subdir('candwin')
 subdir('immodule')
