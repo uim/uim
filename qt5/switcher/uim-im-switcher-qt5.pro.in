@@ -1,14 +1,14 @@
-include(../../qt4/common.pro)
+include(../../qt/common.pro)
 
 TEMPLATE = app
 
 # to include qtgettext.h
-INCLUDEPATH += @srcdir@/../../qt4
+INCLUDEPATH += @srcdir@/../../qt
 LIBS += -lreplace -luim -luim-scm -luim-custom @LIBINTL@
 
 # Input
-HEADERS += @srcdir@/../../qt4/switcher/qt4.h
-SOURCES += @srcdir@/../../qt4/switcher/qt4.cpp
+HEADERS += @srcdir@/../../qt/switcher/qt4.h
+SOURCES += @srcdir@/../../qt/switcher/qt4.cpp
 
 TARGET = uim-im-switcher-qt5
 

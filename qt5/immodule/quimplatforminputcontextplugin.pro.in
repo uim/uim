@@ -1,11 +1,11 @@
-include(../../qt4/common.pro)
+include(../../qt/common.pro)
 
 TEMPLATE = lib
 CONFIG += plugin
 
 # to include util.h and for quimplatforminputcontext.cpp
-INCLUDEPATH += @srcdir@/../../qt4/candwin \
-               @srcdir@/../../qt4/immodule \
+INCLUDEPATH += @srcdir@/../../qt/candwin \
+               @srcdir@/../../qt/immodule \
                @srcdir@
 
 LIBS += @X11_LIBS@ -luim-counted-init
@@ -14,26 +14,26 @@ QT += gui-private
 
 # Input
 HEADERS += @srcdir@/quimplatforminputcontext.h \
-           @srcdir@/../../qt4/immodule/candidatewindowproxy.h \
-           @srcdir@/../../qt4/immodule/caretstateindicator.h \
-           @srcdir@/../../qt4/immodule/plugin.h \
-           @srcdir@/../../qt4/immodule/qhelpermanager.h \
-           @srcdir@/../../qt4/immodule/qtextutil.h \
-           @srcdir@/../../qt4/immodule/quiminfomanager.h \
-           @srcdir@/../../qt4/candwin/util.h
+           @srcdir@/../../qt/immodule/candidatewindowproxy.h \
+           @srcdir@/../../qt/immodule/caretstateindicator.h \
+           @srcdir@/../../qt/immodule/plugin.h \
+           @srcdir@/../../qt/immodule/qhelpermanager.h \
+           @srcdir@/../../qt/immodule/qtextutil.h \
+           @srcdir@/../../qt/immodule/quiminfomanager.h \
+           @srcdir@/../../qt/candwin/util.h
 
 SOURCES += @srcdir@/quimplatforminputcontext.cpp \
-           @srcdir@/../../qt4/immodule/candidatewindowproxy.cpp \
-           @srcdir@/../../qt4/immodule/caretstateindicator.cpp \
-           @srcdir@/../../qt4/immodule/plugin.cpp \
-           @srcdir@/../../qt4/immodule/qhelpermanager.cpp \
-           @srcdir@/../../qt4/immodule/qtextutil.cpp \
-           @srcdir@/../../qt4/immodule/quiminfomanager.cpp \
-           @srcdir@/../../qt4/candwin/util.cpp
+           @srcdir@/../../qt/immodule/candidatewindowproxy.cpp \
+           @srcdir@/../../qt/immodule/caretstateindicator.cpp \
+           @srcdir@/../../qt/immodule/plugin.cpp \
+           @srcdir@/../../qt/immodule/qhelpermanager.cpp \
+           @srcdir@/../../qt/immodule/qtextutil.cpp \
+           @srcdir@/../../qt/immodule/quiminfomanager.cpp \
+           @srcdir@/../../qt/candwin/util.cpp
 
 !win32:!embedded:!mac {
-    HEADERS += @srcdir@/../../qt4/immodule/quiminputcontext_compose.h
-    SOURCES += @srcdir@/../../qt4/immodule/quiminputcontext_compose.cpp
+    HEADERS += @srcdir@/../../qt/immodule/quiminputcontext_compose.h
+    SOURCES += @srcdir@/../../qt/immodule/quiminputcontext_compose.cpp
     QT += x11extras
 }
 

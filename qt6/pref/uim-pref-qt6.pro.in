@@ -1,21 +1,21 @@
-include(../../qt4/common.pro)
+include(../../qt/common.pro)
 
 TEMPLATE = app
 CONFIG += c++17
 
 # to include qtgettext.h
-INCLUDEPATH += @srcdir@/../../qt4
+INCLUDEPATH += @srcdir@/../../qt
 LIBS += -luim-custom -luim-counted-init -luim @LIBINTL@
 
 # Input
-HEADERS += @srcdir@/../../qt4/pref/customwidgets.h \
-           @srcdir@/../../qt4/pref/qt4.h \
-           @srcdir@/../../qt4/pref/keyeditformbase.h \
-           @srcdir@/../../qt4/pref/olisteditformbase.h
-SOURCES += @srcdir@/../../qt4/pref/customwidgets.cpp \
-           @srcdir@/../../qt4/pref/qt4.cpp \
-           @srcdir@/../../qt4/pref/keyeditformbase.cpp \
-           @srcdir@/../../qt4/pref/olisteditformbase.cpp
+HEADERS += @srcdir@/../../qt/pref/customwidgets.h \
+           @srcdir@/../../qt/pref/qt4.h \
+           @srcdir@/../../qt/pref/keyeditformbase.h \
+           @srcdir@/../../qt/pref/olisteditformbase.h
+SOURCES += @srcdir@/../../qt/pref/customwidgets.cpp \
+           @srcdir@/../../qt/pref/qt4.cpp \
+           @srcdir@/../../qt/pref/keyeditformbase.cpp \
+           @srcdir@/../../qt/pref/olisteditformbase.cpp
 
 TARGET = uim-pref-qt6
 

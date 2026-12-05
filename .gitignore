@@ -296,34 +296,34 @@
 /po/remove-potcdate.sin
 /po/uim.pot
 
-# /qt4/
-/qt4/Makefile.in
-/qt4/Makefile
-/qt4/common.pro
+# /qt/
+/qt/Makefile.in
+/qt/Makefile
+/qt/common.pro
 
-# /qt4/candwin/
-/qt4/candwin/Makefile
-/qt4/candwin/Makefile.in
+# /qt/candwin/
+/qt/candwin/Makefile
+/qt/candwin/Makefile.in
 
-# /qt4/chardict/
-/qt4/chardict/Makefile
-/qt4/chardict/Makefile.in
+# /qt/chardict/
+/qt/chardict/Makefile
+/qt/chardict/Makefile.in
 
-# /qt4/immodule/
-/qt4/immodule/Makefile
-/qt4/immodule/Makefile.in
+# /qt/immodule/
+/qt/immodule/Makefile
+/qt/immodule/Makefile.in
 
-# /qt4/pref/
-/qt4/pref/Makefile
-/qt4/pref/Makefile.in
+# /qt/pref/
+/qt/pref/Makefile
+/qt/pref/Makefile.in
 
-# /qt4/switcher/
-/qt4/switcher/Makefile
-/qt4/switcher/Makefile.in
+# /qt/switcher/
+/qt/switcher/Makefile
+/qt/switcher/Makefile.in
 
-# /qt4/toolbar/
-/qt4/toolbar/Makefile
-/qt4/toolbar/Makefile.in
+# /qt/toolbar/
+/qt/toolbar/Makefile
+/qt/toolbar/Makefile.in
 
 # /qt5/
 /qt5/Makefile

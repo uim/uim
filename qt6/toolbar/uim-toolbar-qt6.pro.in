@@ -1,10 +1,10 @@
-include(../../qt4/common.pro)
+include(../../qt/common.pro)
 
 TEMPLATE = app
 CONFIG += c++17
 
 # to include qtgettext.h
-INCLUDEPATH += @srcdir@/../../qt4
+INCLUDEPATH += @srcdir@/../../qt
 LIBS += @LIBINTL@
 
 !versionAtLeast(QT_VERSION, 6.4.0) {
@@ -12,12 +12,12 @@ LIBS += @LIBINTL@
 }
 
 # Input
-HEADERS += @srcdir@/../../qt4/toolbar/common-quimhelpertoolbar.h \
-           @srcdir@/../../qt4/toolbar/common-uimstateindicator.h \
-           @srcdir@/../../qt4/toolbar/standalone-qt4.h
-SOURCES += @srcdir@/../../qt4/toolbar/common-quimhelpertoolbar.cpp \
-           @srcdir@/../../qt4/toolbar/common-uimstateindicator.cpp \
-           @srcdir@/../../qt4/toolbar/standalone-qt4.cpp
+HEADERS += @srcdir@/../../qt/toolbar/common-quimhelpertoolbar.h \
+           @srcdir@/../../qt/toolbar/common-uimstateindicator.h \
+           @srcdir@/../../qt/toolbar/standalone-qt4.h
+SOURCES += @srcdir@/../../qt/toolbar/common-quimhelpertoolbar.cpp \
+           @srcdir@/../../qt/toolbar/common-uimstateindicator.cpp \
+           @srcdir@/../../qt/toolbar/standalone-qt4.cpp
 
 TARGET = uim-toolbar-qt6
 
