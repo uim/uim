@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -30,7 +30,6 @@
   SUCH DAMAGE.
 */
 
-// -*- C++ -*-
 //
 // dispatcher of Xlib events for window.
 //
