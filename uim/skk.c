@@ -2980,7 +2980,7 @@ restore_numeric(const char *s, uim_lisp numlst_)
  * head is confirmed followed by one of suffixes. numlst_ is the numeric
  * replacement of confirmed, which is non-null only with numeric conversion.
  * Without skk-dcomp-include-exact-match?, a word equal to confirmed is returned
- * only when no other word is found.
+ * only when no other word is found and no romaji is pending after confirmed.
  */
 static uim_lisp
 search_dcomp_word(dic_info *skk_dic, const char *confirmed, uim_lisp suffixes_,
@@ -2991,6 +2991,8 @@ search_dcomp_word(dic_info *skk_dic, const char *confirmed, uim_lisp suffixes_,
   size_t clen = strlen(confirmed);
   int include_exact =
     uim_scm_symbol_value_bool("skk-dcomp-include-exact-match?");
+  /* whether some suffix is non-empty, that is, romaji is pending after confirmed */
+  int pending_romaji = 0;
 
   for (sl = skk_dic->head.next; sl; sl = sl->next) {
     if (sl->okuri_head != '\0' || !(sl->state & SKK_LINE_USE_FOR_COMPLETION))
@@ -3002,6 +3004,8 @@ search_dcomp_word(dic_info *skk_dic, const char *confirmed, uim_lisp suffixes_,
       const char *suffix = REFER_C_STR(CAR(suffixes));
       size_t slen = strlen(suffix);
 
+      if (slen > 0)
+        pending_romaji = 1;
       /* the exact match of confirmed is excluded only without suffix,
        * unless skk-dcomp-include-exact-match? is on */
       if (clen + slen != 0 && strlen(sl->head) >= clen + slen &&
@@ -3021,7 +3025,7 @@ search_dcomp_word(dic_info *skk_dic, const char *confirmed, uim_lisp suffixes_,
     if (TRUEP(look_))
       return look_;
   }
-  if (exact_sl) {
+  if (exact_sl && !pending_romaji) {
     if (NULLP(numlst_))
       return MAKE_STR(exact_sl->head);
     return restore_numeric(exact_sl->head, numlst_);

@@ -885,6 +885,17 @@ class SKKTest < Test::Unit::TestCase
                          ],
                          preedit)
           end
+
+          def test_no_fallback_with_pending_kana
+            commit_kana("sanka")
+            @driver.type("Sankan")
+            assert_equal([
+                           [UNDERLINE, "▽"],
+                           [UNDERLINE, "さんか"],
+                           [UNDERLINE, "n"],
+                         ],
+                         preedit)
+          end
         end
 
         sub_test_case("skk-dcomp-include-exact-match?: #t") do
