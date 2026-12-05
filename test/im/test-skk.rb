@@ -800,7 +800,11 @@ class SKKTest < Test::Unit::TestCase
       def test_typed_completely
         commit_kana("kisetsu")
         @driver.type("Kisetu")
-        assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "きせつ"]],
+        assert_equal([
+                       [UNDERLINE, "▽"],
+                       [UNDERLINE, "きせつ"],
+                       [UNDERLINE, "=>季節"],
+                     ],
                      preedit)
       end
 
@@ -856,6 +860,93 @@ class SKKTest < Test::Unit::TestCase
                        ],
                        preedit)
         end
+
+        sub_test_case("skk-dcomp-include-exact-match?: #f") do
+          def test_exact_match
+            commit_kana("sankann")
+            commit_kana("sanka")
+            @driver.type("Sanka")
+            assert_equal([
+                           [UNDERLINE, "▽"],
+                           [UNDERLINE, "さんか"],
+                           [UNDERLINE, "ん"],
+                           [UNDERLINE, "=>参観"],
+                         ],
+                         preedit)
+          end
+
+          def test_fallback
+            commit_kana("sanka")
+            @driver.type("Sanka")
+            assert_equal([
+                           [UNDERLINE, "▽"],
+                           [UNDERLINE, "さんか"],
+                           [UNDERLINE, "=>参加"],
+                         ],
+                         preedit)
+          end
+
+          def test_no_fallback_with_pending_kana
+            commit_kana("sanka")
+            @driver.type("Sankan")
+            assert_equal([
+                           [UNDERLINE, "▽"],
+                           [UNDERLINE, "さんか"],
+                           [UNDERLINE, "n"],
+                         ],
+                         preedit)
+          end
+        end
+
+        sub_test_case("skk-dcomp-include-exact-match?: #t") do
+          def scheme
+            super + <<~SCHEME
+              (set! skk-dcomp-include-exact-match? #t)
+            SCHEME
+          end
+
+          def test_exact_match
+            commit_kana("sankann")
+            commit_kana("sanka")
+            @driver.type("Sanka")
+            assert_equal([
+                           [UNDERLINE, "▽"],
+                           [UNDERLINE, "さんか"],
+                           [UNDERLINE, "=>参加"],
+                         ],
+                         preedit)
+          end
+
+          def test_next
+            commit_kana("sankann")
+            commit_kana("sanka")
+            @driver.type("Sanka")
+            @driver.press("C-i")
+            assert_equal([
+                           [UNDERLINE, "▽"],
+                           [UNDERLINE, "さんかん"],
+                         ],
+                         preedit)
+          end
+
+          def test_conversion
+            commit_kana("sankann")
+            commit_kana("sanka")
+            @driver.type("Sanka")
+            @driver.press("A-space")
+            assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "参加"]],
+                         preedit)
+          end
+
+          def test_commit
+            commit_kana("sankann")
+            commit_kana("sanka")
+            @driver.type("Sanka")
+            @driver.press("C-A-j")
+            assert_equal([["参観", "参加", "参加"], []],
+                         [@driver.commits, preedit])
+          end
+        end
       end
     end
 
@@ -909,7 +1000,7 @@ class SKKTest < Test::Unit::TestCase
       def test_typed_completely
         commit_kana("kisetsu")
         @driver.type("Kisetu")
-        assert_nil(@driver.candidates)
+        assert_equal(["季節"], @driver.candidates)
       end
 
       def test_conversion
