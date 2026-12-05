@@ -562,3 +562,7 @@
 /ibus/test/*.log
 /ibus/test/*.trs
 /ibus/test-suite.log
+
+# /wineime/
+/wineime/Makefile.in
+/wineime/Makefile
