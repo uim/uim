@@ -572,8 +572,6 @@ config_data.set_quoted('LOCALEDIR', prefix / localedir)
 config_data.set_quoted('GNOMELOCALEDIR', prefix / localedir)
 config_data.set_quoted('GNOME3LOCALEDIR', prefix / localedir)
 config_data.set_quoted('UIM_PIXMAPSDIR', prefix / uim_pixmapsdir)
-# The toolbars of Qt use the icons of Oxygen in this.
-config_data.set_quoted('KDE4_ICONDIR', prefix / datadir / 'icons')
 if build_tqt
   # The toolbar of TQt uses the icons of Crystal SVG in this.
   tde_icon_dir = ''
