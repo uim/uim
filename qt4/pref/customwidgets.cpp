@@ -930,7 +930,9 @@ void KeyGrabDialog::keyPressEvent( QKeyEvent *e )
 {
     pressed_keyval = e->key();
     pressed_keystate = e->modifiers();
-    pressed_unichar = e->text().at(0);
+    // Keys such as F1 and Henkan have no text.
+    const QString text = e->text();
+    pressed_unichar = text.isEmpty() ? QChar() : text.at(0);
 }
 
 void KeyGrabDialog::keyReleaseEvent( QKeyEvent *e )
