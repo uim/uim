@@ -198,6 +198,13 @@ if build_tqt
                        required: tqt_option)
   build_tqt = tqt_mt.found() and tqmoc.found()
 endif
+if build_tqt
+  # TDE is usually in /opt/trinity as Autotools assumes.
+  tde_dir = fs.is_dir('/opt/trinity') ? '/opt/trinity' : prefix
+  tde_config = find_program('tde-config',
+                            dirs: [tde_dir / 'bin'],
+                            required: false)
+endif
 
 ibus = dependency('ibus-1.0', version: '>=1.5.0', required: get_option('ibus'))
 
@@ -567,6 +574,19 @@ config_data.set_quoted('GNOME3LOCALEDIR', prefix / localedir)
 config_data.set_quoted('UIM_PIXMAPSDIR', prefix / uim_pixmapsdir)
 # The toolbars of Qt use the icons of Oxygen in this.
 config_data.set_quoted('KDE4_ICONDIR', prefix / datadir / 'icons')
+if build_tqt
+  # The toolbar of TQt uses the icons of Crystal SVG in this.
+  tde_icon_dir = ''
+  if tde_config.found()
+    tde_icon_dir = run_command(tde_config,
+                               '--expandvars', '--install', 'icon',
+                               check: false).stdout().strip()
+  endif
+  if tde_icon_dir == ''
+    tde_icon_dir = tde_dir / 'share' / 'icons'
+  endif
+  config_data.set_quoted('TDE_ICONDIR', tde_icon_dir)
+endif
 
 if anthy_utf8_capable
   config_data.set('LIBANTHY_UTF8_CAPABLE', 1)
