@@ -1,5 +1,4 @@
-About uim
-=========
+# uim
 
 uim is a multilingual input method library and environment.
 
@@ -9,8 +8,6 @@ for users of desktop and embedded platforms.
 
 See https://github.com/uim/uim for further details.
 
-
-Acknowledgements
-----------------
+## Acknowledgements
 
 Part of this software had been funded by IPA (https://www.ipa.go.jp/)
