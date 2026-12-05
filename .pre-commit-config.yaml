@@ -33,4 +33,4 @@ repos:
     hooks:
       - id: clang-format
         files: >-
-          ^(gtk4|sni)/
+          ^(gtk4|sni|wineime)/

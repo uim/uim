@@ -630,6 +630,7 @@ uim_build_tree_env = {
 subdir('replace')
 subdir('uim')
 subdir('scm')
+subdir('wineime')
 if get_option('notify')
   subdir('notify')
 endif
