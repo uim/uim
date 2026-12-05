@@ -16,7 +16,7 @@ EXTRA_DIST = .editorconfig Rakefile autogen.sh setup.sh \
 
 # The license files and the documents are installed into docdir with
 # their paths in the source as Meson does.
-dist_doc_DATA = COPYING NEWS.md README
+dist_doc_DATA = COPYING NEWS.md README.md
 
 pkgconfigdir = $(libdir)/pkgconfig
 pkgconfig_DATA = uim.pc

@@ -681,7 +681,7 @@ endif
 if get_option('tests').allowed()
   subdir('test')
 endif
-install_data('NEWS.md', 'README', install_dir: docdir, install_tag: 'doc')
+install_data('NEWS.md', 'README.md', install_dir: docdir, install_tag: 'doc')
 subdir('doc')
 subdir('pixmaps')
 subdir('byeoru-data')
