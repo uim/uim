@@ -304,66 +304,26 @@
 # /qt4/candwin/
 /qt4/candwin/Makefile
 /qt4/candwin/Makefile.in
-/qt4/candwin/Makefile.qmake
-/qt4/candwin/moc_*.cpp
-/qt4/candwin/uim-candwin-qt4
-/qt4/candwin/uim-candwin-qt4.pro
-/qt4/candwin/*.o
 
 # /qt4/chardict/
 /qt4/chardict/Makefile
 /qt4/chardict/Makefile.in
-/qt4/chardict/Makefile.qmake
-/qt4/chardict/moc_*.cpp
-/qt4/chardict/uim-chardict-qt4
-/qt4/chardict/uim-chardict-qt4.pro
-/qt4/chardict/*.o
 
 # /qt4/immodule/
 /qt4/immodule/Makefile
 /qt4/immodule/Makefile.in
-/qt4/immodule/Makefile.qmake
-/qt4/immodule/libuiminputcontextplugin.so
-/qt4/immodule/moc_*.cpp
-/qt4/immodule/quiminputcontextplugin.pro
-/qt4/immodule/*.o
 
 # /qt4/pref/
 /qt4/pref/Makefile
 /qt4/pref/Makefile.in
-/qt4/pref/Makefile.qmake
-/qt4/pref/moc_*.cpp
-/qt4/pref/ui_*.h
-/qt4/pref/uim-pref-qt4
-/qt4/pref/uim-pref-qt4.pro
-/qt4/pref/*.o
 
 # /qt4/switcher/
 /qt4/switcher/Makefile
 /qt4/switcher/Makefile.in
-/qt4/switcher/Makefile.qmake
-/qt4/switcher/moc_*.cpp
-/qt4/switcher/uim-im-switcher-qt4
-/qt4/switcher/uim-im-switcher-qt4.pro
-/qt4/switcher/*.o
 
 # /qt4/toolbar/
-/qt4/toolbar/CMakeCache.txt
-/qt4/toolbar/CMakeFiles/
-/qt4/toolbar/CMakeTmp/
-/qt4/toolbar/CTestTestfile.cmake
 /qt4/toolbar/Makefile
 /qt4/toolbar/Makefile.in
-/qt4/toolbar/Makefile.qmake
-/qt4/toolbar/build
-/qt4/toolbar/cmake_install.cmake
-/qt4/toolbar/cmake_uninstall.cmake
-/qt4/toolbar/moc_*.cpp
-/qt4/toolbar/plasma-applet-uim.desktop
-/qt4/toolbar/uim-toolbar-qt4
-/qt4/toolbar/uim-toolbar-qt4.pro
-/qt4/toolbar/*.o
-/qt4/toolbar/*.files
 
 # /qt5/
 /qt5/Makefile

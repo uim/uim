@@ -55,8 +55,8 @@ only the candidates of "pì" such as 屁.
 Shift switches Rime between the Chinese mode and the ASCII mode by
 default. `rime` is still on in the ASCII mode: the keys are processed
 by Rime. Left Shift and Right Shift can have different actions as the
-settings of Rime say. The Qt 3, TQt and Qt 4 immodules don't tell the
-side, so both of them are Left Shift with them.
+settings of Rime say. The TQt immodule doesn't tell the side, so both
+of them are Left Shift with it.
 
 The input mode of the toolbar shows "A" in the ASCII mode. It can also
 be used to switch the modes.

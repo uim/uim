@@ -22,7 +22,6 @@ echo "::group::configure"
 set -x
 ~/source/configure \
   --enable-dict \
-  --enable-kde4-applet \
   --enable-maintainer-mode \
   --enable-openssl \
   --prefix=/tmp/local \

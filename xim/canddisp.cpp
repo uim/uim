@@ -55,8 +55,6 @@
 #define CANDWIN_PROG_PREFIX	(UIM_LIBEXECDIR "/uim-candwin")
 #if defined(USE_TQT_CANDWIN)
   #define CANDWIN_PROG_SUFFIX	"-tqt"
-#elif defined(USE_QT4_CANDWIN)
-  #define CANDWIN_PROG_SUFFIX	"-qt4"
 #elif defined(USE_QT5_CANDWIN)
   #define CANDWIN_PROG_SUFFIX	"-qt5"
 #elif defined(USE_QT6_CANDWIN)
