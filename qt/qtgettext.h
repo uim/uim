@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -30,8 +30,8 @@
  SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_QTGETTEXT_H
-#define UIM_QT4_QTGETTEXT_H
+
+#pragma once
 
 #include <config.h>
 #include "uim/gettext.h"
@@ -68,5 +68,3 @@
 #endif /* ENABLE_NLS */
 
 #define NC_(Context,String) N_(String)
-
-#endif /* Not def: UIM_QT4_QTGETTEXT_H */

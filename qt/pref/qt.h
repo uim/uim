@@ -30,8 +30,8 @@
  SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_PREF_QT_H
-#define UIM_QT4_PREF_QT_H
+
+#pragma once
 
 #include <QtCore/QHash>
 #include <QtCore/QList>
@@ -141,5 +141,3 @@ protected:
     QString m_group_sym;
     bool m_widget_created;
 };
-
-#endif /* Not def: UIM_QT4_PREF_QT_H */

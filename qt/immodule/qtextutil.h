@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2006-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2006-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -30,8 +30,8 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_IMMODULE_QTEXTUTIL_H
-#define UIM_QT4_IMMODULE_QTEXTUTIL_H
+
+#pragma once
 
 #include <QObject>
 
@@ -129,5 +129,3 @@ private:
 #endif
     bool mPreeditSaved;
 };
-
-#endif

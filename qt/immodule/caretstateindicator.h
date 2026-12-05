@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2010-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2010-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -29,8 +29,8 @@
   OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
   SUCH DAMAGE.
 */
-#ifndef UIM_QT4_CARET_STATE_INDICATOR_H
-#define UIM_QT4_CARET_STATE_INDICATOR_H
+
+#pragma once
 
 #include <QtCore/QtGlobal>
 #if QT_VERSION < 0x050000
@@ -62,5 +62,3 @@ class CaretStateIndicator : public QWidget {
         QTimer *m_timer;
         QWidget *m_window;
 };
-
-#endif

@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2011-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2011-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -30,8 +30,8 @@
  SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_PREF_OLISTEDITFORMBASE_H
-#define UIM_QT4_PREF_OLISTEDITFORMBASE_H
+
+#pragma once
 
 #include <QtCore/QtGlobal>
 #if QT_VERSION < 0x050000
@@ -53,5 +53,3 @@ class OListEditFormBase : public QDialog
         QPushButton *m_upButton;
         QPushButton *m_downButton;
 };
-
-#endif // UIM_QT4_PREF_OLISTEDITFORMBASE_H

@@ -1,7 +1,7 @@
 /*
 
   Copyright (c) 2004-2005 Kazuki Ohta <mover@hct.zaq.ne.jp>
-  Copyright (c) 2005-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2005-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -31,8 +31,8 @@
   SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_IMMODULE_PLUGIN_H
-#define UIM_QT4_IMMODULE_PLUGIN_H
+
+#pragma once
 
 #include <QtCore/QtGlobal>
 #if QT_VERSION < 0x050000
@@ -88,5 +88,3 @@ protected:
     static QUimInfoManager *infoManager;
     bool uimReady;
 };
-
-#endif /* Not def: UIM_QT4_IMMODULE_PLUGIN_H */

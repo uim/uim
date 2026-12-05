@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -30,8 +30,8 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_IMMODULE_SUBWINDOW_H
-#define UIM_QT4_IMMODULE_SUBWINDOW_H
+
+#pragma once
 
 #include <QtCore/QTimer>
 #if QT_VERSION < 0x050000
@@ -72,5 +72,3 @@ protected:
 
     QTimer *m_hookTimer;
 };
-
-#endif /* Not def: UIM_QT4_IMMODULE_SUBWINDOW_H */

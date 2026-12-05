@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2011-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2011-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -30,8 +30,8 @@
  SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_PREF_KEYEDITFORMBASE_H
-#define UIM_QT4_PREF_KEYEDITFORMBASE_H
+
+#pragma once
 
 #include <QtCore/QtGlobal>
 #if QT_VERSION < 0x050000
@@ -54,5 +54,3 @@ class KeyEditFormBase : public QDialog
         QPushButton *m_removeButton;
         QPushButton *m_editButton;
 };
-
-#endif // UIM_QT4_PREF_KEYEDITFORMBASE_H

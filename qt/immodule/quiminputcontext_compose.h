@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -31,8 +31,8 @@
 */
 
 // -*- C++ -*-
-#ifndef UIM_QT4_IMMODULE_QUIMINPUTCONTEXT_COMPOSE_H
-#define UIM_QT4_IMMODULE_QUIMINPUTCONTEXT_COMPOSE_H
+
+#pragma once
 
 #include <X11/X.h>
 #undef Above
@@ -88,7 +88,6 @@ private:
     DefTree *m_composed;
 };
 
-#endif
 /*
  * Local variables:
  *  c-indent-level: 4

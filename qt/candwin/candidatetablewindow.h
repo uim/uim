@@ -1,6 +1,6 @@
 /*
 
-  copyright (c) 2010-2013 uim Project https://github.com/uim/uim
+  copyright (c) 2010-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -30,8 +30,8 @@
   SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_IMMODULE_CANDIDATE_TABLE_WINDOW_H
-#define UIM_QT4_IMMODULE_CANDIDATE_TABLE_WINDOW_H
+
+#pragma once
 
 #include <QtCore/QtGlobal>
 #if QT_VERSION < 0x050000
@@ -103,5 +103,3 @@ class KeyButton : public QPushButton
     private:
         int m_index;
 };
-
-#endif /* Not def: UIM_QT4_IMMODULE_CANDIDATE_TABLE_WINDOW_H */
