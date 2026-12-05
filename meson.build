@@ -205,6 +205,52 @@ if build_tqt
                             dirs: [tde_dir / 'bin'],
                             required: false)
 endif
+# The applet for the TDE panel uses the headers and the libraries of
+# TDE in the directories that tde-config knows.
+tde_applet_option = get_option('tde_applet').require(
+  build_tqt,
+  error_message: 'TQt is needed')
+build_tde_applet = false
+if build_tqt and tde_applet_option.allowed()
+  tde_applet_option = tde_applet_option.require(
+    tde_config.found(),
+    error_message: 'tde-config is needed')
+endif
+if build_tqt and tde_applet_option.allowed()
+  tde_install_dirs = {}
+  tde_install_dirs_found = true
+  foreach type : ['include', 'lib', 'data']
+    tde_install_dir = run_command(tde_config,
+                                  '--expandvars', '--install', type,
+                                  check: false)
+    if tde_install_dir.returncode() == 0
+      tde_install_dirs += {type: tde_install_dir.stdout().strip()}
+    endif
+    if tde_install_dirs.get(type, '') == ''
+      tde_install_dirs_found = false
+    endif
+  endforeach
+  tde_applet_option = tde_applet_option.require(
+    tde_install_dirs_found,
+    error_message: 'tde-config doesn\'t know the directories of TDE')
+endif
+if build_tqt and tde_applet_option.allowed()
+  tde_cpp = meson.get_compiler('cpp')
+  tde_libraries = []
+  foreach name : ['tdeui', 'tdecore']
+    tde_libraries += tde_cpp.find_library(name,
+                                          dirs: [tde_install_dirs['lib']],
+                                          required: tde_applet_option)
+  endforeach
+  tde = declare_dependency(
+    compile_args: ['-I' + tde_install_dirs['include']],
+    dependencies: tde_libraries)
+  build_tde_applet = (tde_libraries[0].found() and
+                      tde_libraries[1].found() and
+                      tde_cpp.has_header('kpanelapplet.h',
+                                         dependencies: [tqt, tde],
+                                         required: tde_applet_option))
+endif
 
 ibus = dependency('ibus-1.0', version: '>=1.5.0', required: get_option('ibus'))
 
@@ -748,6 +794,7 @@ summary({
           'Qt 5': build_qt5,
           'Qt 6': build_qt6,
           'TQt': build_tqt,
+          'TDE applet': build_tde_applet,
           'SKK': get_option('skk'),
           'SNI': gio.found(),
           'Wayland': build_wayland,

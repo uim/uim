@@ -118,6 +118,10 @@ option('sqlite3',
        type: 'feature',
        value: 'auto',
        description: 'build a plugin for SQLite3')
+option('tde_applet',
+       type: 'feature',
+       value: 'auto',
+       description: 'build the uim applet for the TDE panel')
 option('tests',
        type: 'feature',
        value: 'auto',
