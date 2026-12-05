@@ -1,0 +1,16 @@
+# uim_panelapplet.la - a libtool library file
+#
+# The TDE panel needs this to load the applet. libtool generates the
+# same one for Autotools but Meson doesn't.
+dlname='uim_panelapplet.so'
+library_names='uim_panelapplet.so uim_panelapplet.so uim_panelapplet.so'
+old_library=''
+dependency_libs=''
+current=0
+age=0
+revision=0
+installed=yes
+shouldnotlink=yes
+dlopen=''
+dlpreopen=''
+libdir='@libdir@'

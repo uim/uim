@@ -1,4 +1,4 @@
-EXTRA_DIST = uimapplet.desktop.in meson.build
+EXTRA_DIST = uimapplet.desktop.in meson.build uim_panelapplet.la.in
 
 if TQT
 AM_CPPFLAGS =				\
