@@ -38,6 +38,7 @@
 #include <QtCore/QProcess>
 #include <QtCore/QStringList>
 #include <QtGui/QContextMenuEvent>
+#include <QtGui/QIcon>
 #include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QMenu>
 #include <QtWidgets/QMessageBox>
@@ -62,6 +63,21 @@ static void launchHelperApplication( const QString &command )
     }
 }
 
+// Finds the icon in the icon theme of the desktop. NAMES are tried in
+// order, each also with "-symbolic" for themes such as Adwaita that
+// have only the symbolic ones. The pixmap is null if no icon is found.
+static QPixmap themeIcon( const QStringList &names, const QSize &size )
+{
+    for ( const QString &name : names ) {
+        QIcon icon = QIcon::fromTheme( name );
+        if ( icon.isNull() )
+            icon = QIcon::fromTheme( name + "-symbolic" );
+        if ( !icon.isNull() )
+            return icon.pixmap( size );
+    }
+    return QPixmap();
+}
+
 QUimHelperToolbar::QUimHelperToolbar( QWidget *parent, bool isApplet )
     : QFrame( parent )
 {
@@ -82,22 +98,17 @@ QUimHelperToolbar::QUimHelperToolbar( QWidget *parent, bool isApplet )
         this, SIGNAL( menuRequested( QMenu* ) ) );
 
     const QString ICONDIR = UIM_PIXMAPSDIR;
-    const QString ACTION_ICONDIR = KDE4_ICONDIR "/oxygen/base/16x16/actions";
     const QSize size( ICON_SIZE, ICON_SIZE );
     m_swicon = QPixmap( ICONDIR + "/im_switcher.png" ).scaled(
         size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation );
-    m_preficon = QPixmap( ACTION_ICONDIR + "/configure.png" ).scaled(
-        size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation );
+    m_preficon = themeIcon(
+        QStringList() << "configure" << "preferences-system", size );
     m_dicticon = QPixmap( ICONDIR + "/uim-dict.png" ).scaled(
         size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation );
-    m_padicon = QPixmap( ACTION_ICONDIR + "/format-text-bold.png" ).scaled(
-        size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation );
-    m_handicon = QPixmap( ACTION_ICONDIR + "/document-edit.png" ).scaled(
-        size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation );
-    m_helpicon = QPixmap( ACTION_ICONDIR + "/help-contents.png" ).scaled(
-        size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation );
-    QPixmap exiticon = QPixmap( ACTION_ICONDIR + "/window-close.png" ).scaled(
-        size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation );
+    m_padicon = themeIcon( QStringList() << "format-text-bold", size );
+    m_handicon = themeIcon( QStringList() << "document-edit", size );
+    m_helpicon = themeIcon( QStringList() << "help-contents", size );
+    QPixmap exiticon = themeIcon( QStringList() << "window-close", size );
 
     m_contextMenu = new QMenu( isApplet ? 0 : this );
     m_contextMenu->addAction( m_swicon, _("Switch input method"),

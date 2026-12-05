@@ -1419,17 +1419,6 @@ AM_CONDITIONAL(TDE_APPLET, test "x$enable_tde_applet" = xyes)
 
 AC_PATH_PROG(CMAKE, [cmake], [no])
 
-AC_PATH_PROG(KDE4_CONFIG, [kde4-config], [no])
-if test "x$with_qt5" = xyes || test "x$with_qt6" = xyes; then
-  if test "x$KDE4_CONFIG" != xno; then
-    KDE4_ICONDIR=`$KDE4_CONFIG --expandvars --install icon`
-  fi
-  if test -z "$KDE4_ICONDIR"; then
-    KDE4_ICONDIR="$prefix/share/icons"
-  fi
-  AC_DEFINE_UNQUOTED(KDE4_ICONDIR, "$KDE4_ICONDIR", [kde4 icon directory])
-fi
-
 dnl ****************************
 dnl *** test for KDE5 applet ***
 dnl ****************************
