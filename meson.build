@@ -673,6 +673,8 @@ elif build_qt6
   default_pref_toolkit = 'qt6'
 elif build_qt5
   default_pref_toolkit = 'qt5'
+elif build_tqt
+  default_pref_toolkit = 'tqt'
 else
   default_pref_toolkit = ''
 endif

@@ -15,4 +15,5 @@ tqt_link_with = [libuim, libuim_scm, libreplace]
 subdir('candwin')
 subdir('chardict')
 subdir('immodule')
+subdir('pref')
 subdir('switcher')
