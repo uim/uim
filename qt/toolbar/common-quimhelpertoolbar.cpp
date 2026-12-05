@@ -220,7 +220,7 @@ void QUimHelperToolbar::addExecPrefButton()
 
 void QUimHelperToolbar::slotExecPref()
 {
-    /* exec uim-pref-qt4 */
+    /* exec uim-pref-qt5 or uim-pref-qt6 */
     launchHelperApplication( UIM_ADD_QT_VERSION("uim-pref") );
 }
 

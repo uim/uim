@@ -295,7 +295,7 @@ QSize CandidateWindow::sizeHint() const
 {
     QSize cListSizeHint = cList->sizeHint();
 
-    // According to the Qt4 documentation on the QFrame class,
+    // According to the Qt documentation on the QFrame class,
     // the frame width is 1 pixel.
     int frame = 1 * 2;
     int width = cListSizeHint.width() + frame;
