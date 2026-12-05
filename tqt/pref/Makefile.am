@@ -1,4 +1,4 @@
-EXTRA_DIST = keyeditformbase.ui  olisteditformbase.ui
+EXTRA_DIST = keyeditformbase.ui  olisteditformbase.ui meson.build
 
 if TQT
 AM_CPPFLAGS =				\
