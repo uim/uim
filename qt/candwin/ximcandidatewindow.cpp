@@ -41,22 +41,13 @@
 
 #include <QtCore/QSocketNotifier>
 #include <QtCore/QStringList>
-#if QT_VERSION < 0x050000
-# include <QtGui/QApplication>
-# include <QtGui/QDesktopWidget>
-# include <QtGui/QHeaderView>
-# include <QtGui/QLabel>
-# include <QtGui/QTableWidget>
-# include <QtGui/QVBoxLayout>
-#else
-# include <QtWidgets/QApplication>
-# include <QScreen>
-# include <QGuiApplication>
-# include <QtWidgets/QHeaderView>
-# include <QtWidgets/QLabel>
-# include <QtWidgets/QTableWidget>
-# include <QtWidgets/QVBoxLayout>
-#endif
+#include <QtWidgets/QApplication>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QtWidgets/QHeaderView>
+#include <QtWidgets/QLabel>
+#include <QtWidgets/QTableWidget>
+#include <QtWidgets/QVBoxLayout>
 
 #include <uim/uim.h>
 #include <uim/uim-helper.h>
@@ -92,12 +83,8 @@ XimCandidateWindow::XimCandidateWindow(QWidget *parent)
     cList->setSelectionBehavior(QAbstractItemView::SelectRows);
     // the last column is dummy for adjusting size.
     cList->setColumnCount(3);
-#if QT_VERSION < 0x050000
-    cList->horizontalHeader()->setResizeMode(QHeaderView::ResizeToContents);
-#else
     cList->horizontalHeader()->setSectionResizeMode(
         QHeaderView::ResizeToContents);
-#endif
     cList->horizontalHeader()->setStretchLastSection(true);
     cList->horizontalHeader()->hide();
     cList->verticalHeader()->hide();
@@ -229,13 +216,8 @@ void XimCandidateWindow::moveCand(const QStringList &list)
     const int topwin_y = list[2].toInt();
     const int cw_wi = width();
     const int cw_he = height();
-#if QT_VERSION < 0x050000
-    const int sc_wi = QApplication::desktop()->screenGeometry().width();
-    const int sc_he = QApplication::desktop()->screenGeometry().height();
-#else
     const int sc_wi = QGuiApplication::primaryScreen()->geometry().width();
     const int sc_he = QGuiApplication::primaryScreen()->geometry().height();
-#endif
 
     int x, y;
     if (sc_wi < topwin_x + cw_wi)

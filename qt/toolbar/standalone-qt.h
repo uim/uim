@@ -34,11 +34,7 @@
 #pragma once
 
 #include <QtGui/QMouseEvent>
-#if QT_VERSION < 0x050000
-# include <QtGui/QFrame>
-#else
-# include <QtWidgets/QFrame>
-#endif
+#include <QtWidgets/QFrame>
 
 class QUimHelperToolbar;
 class UimToolbarDraggingHandler;

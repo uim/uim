@@ -37,11 +37,7 @@
 #include <uim/uim-helper.h>
 
 #include <QtGui/QFocusEvent>
-#if QT_VERSION < 0x050000
-# include <QtGui/QDialog>
-#else
-# include <QtWidgets/QDialog>
-#endif
+#include <QtWidgets/QDialog>
 
 class QFocusEvent;
 class QPushButton;

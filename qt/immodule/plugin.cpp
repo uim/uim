@@ -37,22 +37,15 @@
 #include <clocale>
 
 #include <QtCore/QStringList>
-#if QT_VERSION < 0x050000
-# ifdef Q_WS_X11
-#  include <QtGui/QX11Info>
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MAC)
+# if QT_VERSION < 0x060000
+#  include <QtX11Extras/QX11Info>
+# else
+#  include <QtGui/QGuiApplication>
 # endif
-# include <QtGui/QInputContext>
-#else
-# if defined(Q_OS_UNIX) && !defined(Q_OS_MAC)
-#  if QT_VERSION < 0x060000
-#   include <QtX11Extras/QX11Info>
-#  else
-#   include <QtGui/QGuiApplication>
-#  endif
-# endif
-# include <QtCore/qdatastream.h>
-# include <qpa/qplatforminputcontext.h>
 #endif
+#include <QtCore/qdatastream.h>
+#include <qpa/qplatforminputcontext.h>
 
 #include "uim/uim.h"
 #include "uim/uim-scm.h"
@@ -60,22 +53,16 @@
 #include "uim/counted-init.h"
 
 #include "quiminfomanager.h"
-#if QT_VERSION >= 0x050000
-# undef Bool
-# undef CursorShape
-# undef Expose
-# undef FocusIn
-# undef FocusOut
-# undef FontChange
-# undef KeyPress
-# undef KeyRelease
-# undef None
-#endif
-#if QT_VERSION < 0x050000
-# include "quiminputcontext.h"
-#else
-# include "quimplatforminputcontext.h"
-#endif
+#undef Bool
+#undef CursorShape
+#undef Expose
+#undef FocusIn
+#undef FocusOut
+#undef FontChange
+#undef KeyPress
+#undef KeyRelease
+#undef None
+#include "quimplatforminputcontext.h"
 
 #define UIM_QT_LIST_SUBIM_AS_QTIM 0
 
@@ -111,18 +98,12 @@ QStringList UimInputContextPlugin::keys() const
     return createImList();
 }
 
-#if QT_VERSION < 0x050000
-QInputContext *UimInputContextPlugin::create( const QString & key )
-#else
 QPlatformInputContext *UimInputContextPlugin::create( const QString & key, const QStringList & paramList )
-#endif
 {
     if (qgetenv("__UIM_CANDWIN_CALLED") == QByteArray("STARTED"))
 	return NULL;
 
-#if QT_VERSION >= 0x050000
     Q_UNUSED(paramList);
-#endif
     QString imname;
 
 #if UIM_QT_LIST_SUBIM_AS_QTIM
@@ -133,32 +114,12 @@ QPlatformInputContext *UimInputContextPlugin::create( const QString & key, const
     if ( key == "uim" )
         imname = uim_get_default_im_name( setlocale( LC_CTYPE, 0 ) );
 
-#if QT_VERSION < 0x050000
-    QUimInputContext *uic = new QUimInputContext( imname.toUtf8().data() );
-#else
     QUimPlatformInputContext *uic
         = new QUimPlatformInputContext( imname.toUtf8().data() );
-#endif
 
     return uic;
 }
 
-#if QT_VERSION < 0x050000
-QStringList UimInputContextPlugin::languages( const QString & key )
-{
-    return createLanguageList( key );
-}
-
-QString UimInputContextPlugin::displayName( const QString & key )
-{
-    return key;
-}
-
-QString UimInputContextPlugin::description( const QString & key )
-{
-    return displayName( key ) + ": an input method provided via the uim input method framework";
-}
-#endif
 
 QUimInfoManager *
 UimInputContextPlugin::getQUimInfoManager()
@@ -231,39 +192,4 @@ QStringList UimInputContextPlugin::createImList() const
     return lst;
 }
 
-#if QT_VERSION < 0x050000
-QStringList UimInputContextPlugin::createLanguageList( const QString &key ) const
-{
-    if ( key == "uim" )
-        return QStringList() << "ja" << "ko" << "zh" << "*";
 
-#if UIM_QT_LIST_SUBIM_AS_QTIM
-    uim_context tmp_uc = uim_create_context( 0, "UTF-8",
-                         0, 0, uim_iconv, 0 );
-    int nr = uim_get_nr_im( tmp_uc );
-    if ( uimReady )
-    {
-        for ( int i = 0; i < nr; i++ )
-        {
-            // libuim's strings are only valid until its next call.
-            const QString name = QString::fromUtf8( uim_get_im_name( tmp_uc, i ) );
-            const QString lang = QString::fromUtf8( uim_get_im_language( tmp_uc, i ) );
-
-            if ( key == QString( "uim-" ) + name )
-            {
-                // ":" separated languages for future extension
-                QStringList langs = lang.split( ':' );
-                return langs;
-            }
-        }
-    }
-    uim_release_context( tmp_uc );
-#endif
-
-    return QStringList( "" );
-}
-#endif
-
-#if QT_VERSION < 0x050000
-Q_EXPORT_PLUGIN2( uiminputcontextplugin, UimInputContextPlugin )
-#endif

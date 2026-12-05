@@ -38,19 +38,11 @@
 
 #include <QtCore/QList>
 #include <QtGui/QKeyEvent>
-#if QT_VERSION < 0x050000
-# include <QtGui/QCheckBox>
-# include <QtGui/QComboBox>
-# include <QtGui/QFrame>
-# include <QtGui/QLineEdit>
-# include <QtGui/QSpinBox>
-#else
-# include <QtWidgets/QCheckBox>
-# include <QtWidgets/QComboBox>
-# include <QtWidgets/QFrame>
-# include <QtWidgets/QLineEdit>
-# include <QtWidgets/QSpinBox>
-#endif
+#include <QtWidgets/QCheckBox>
+#include <QtWidgets/QComboBox>
+#include <QtWidgets/QFrame>
+#include <QtWidgets/QLineEdit>
+#include <QtWidgets/QSpinBox>
 
 #include "keyeditformbase.h"
 #include "olisteditformbase.h"

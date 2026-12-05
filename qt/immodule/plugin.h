@@ -35,11 +35,7 @@
 #pragma once
 
 #include <QtCore/QtGlobal>
-#if QT_VERSION < 0x050000
-# include <QtGui/QInputContextPlugin>
-#else
-# include <qpa/qplatforminputcontextplugin_p.h>
-#endif
+#include <qpa/qplatforminputcontextplugin_p.h>
 
 #if QT_VERSION < 0x060000
 class QStringList;
@@ -47,32 +43,19 @@ class QStringList;
 
 class QUimInfoManager;
 
-#if QT_VERSION < 0x050000
-class UimInputContextPlugin : public QInputContextPlugin
-#else
 class UimInputContextPlugin : public QPlatformInputContextPlugin
-#endif
 {
     Q_OBJECT
-#if QT_VERSION >= 0x050000
     Q_PLUGIN_METADATA(IID
         QPlatformInputContextFactoryInterface_iid
         FILE "../../qt5/immodule/uim.json")
-#endif
 public:
     UimInputContextPlugin();
     ~UimInputContextPlugin();
 
     QStringList keys() const;
-#if QT_VERSION < 0x050000
-    QInputContext *create( const QString &key );
-    QStringList languages( const QString &key );
-    QString displayName( const QString &key );
-    QString description( const QString &key );
-#else
     QPlatformInputContext *create( const QString &key,
                                    const QStringList &paramList );
-#endif
 
     static QUimInfoManager *getQUimInfoManager();
 
@@ -81,9 +64,6 @@ protected:
     void uimQuit();
 
     QStringList createImList() const;
-#if QT_VERSION < 0x050000
-    QStringList createLanguageList( const QString &key ) const;
-#endif
 
     static QUimInfoManager *infoManager;
     bool uimReady;

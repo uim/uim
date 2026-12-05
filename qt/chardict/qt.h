@@ -34,11 +34,7 @@ SUCH DAMAGE.
 #pragma once
 
 #include <QtCore/QtGlobal>
-#if QT_VERSION < 0x050000
-# include <QtGui/QWidget>
-#else
-# include <QtWidgets/QWidget>
-#endif
+#include <QtWidgets/QWidget>
 
 class QComboBox;
 class QLineEdit;

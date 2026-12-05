@@ -35,11 +35,7 @@
 
 #include <QtCore/QHash>
 #include <QtCore/QList>
-#if QT_VERSION < 0x050000
-# include <QtGui/QDialog>
-#else
-# include <QtWidgets/QDialog>
-#endif
+#include <QtWidgets/QDialog>
 
 #include <uim/uim.h>
 #include <uim/uim-custom.h>

@@ -34,16 +34,10 @@
 
 #include <QtCore/QSocketNotifier>
 #include <QtGui/QMoveEvent>
-#if QT_VERSION < 0x050000
-# include <QtGui/QApplication>
-# include <QtGui/QDesktopWidget>
-# include <QtGui/QLabel>
-#else
-# include <QtWidgets/QApplication>
-# include <QScreen>
-# include <QGuiApplication>
-# include <QtWidgets/QLabel>
-#endif
+#include <QtWidgets/QApplication>
+#include <QScreen>
+#include <QGuiApplication>
+#include <QtWidgets/QLabel>
 
 #include "util.h"
 
@@ -167,13 +161,8 @@ void AbstractCandidateWindow::layoutWindow(int x, int y, int h)
     int destX = x;
     int destY = y + h;
 
-#if QT_VERSION < 0x050000
-    int screenW = QApplication::desktop()->screenGeometry().width();
-    int screenH = QApplication::desktop()->screenGeometry().height();
-#else
     int screenW = QGuiApplication::primaryScreen()->geometry().width();
     int screenH = QGuiApplication::primaryScreen()->geometry().height();
-#endif
 
     if (destX + width() > screenW)
         destX = screenW - width();

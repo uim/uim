@@ -35,17 +35,10 @@
 #include <cstdio>
 
 #include <QtGui/QFontMetrics>
-#if QT_VERSION < 0x050000
-# include <QtGui/QLabel>
-# include <QtGui/QGridLayout>
-# include <QtGui/QStyle>
-# include <QtGui/QVBoxLayout>
-#else
-# include <QtWidgets/QLabel>
-# include <QtWidgets/QGridLayout>
-# include <QtWidgets/QStyle>
-# include <QtWidgets/QVBoxLayout>
-#endif
+#include <QtWidgets/QLabel>
+#include <QtWidgets/QGridLayout>
+#include <QtWidgets/QStyle>
+#include <QtWidgets/QVBoxLayout>
 
 #include <uim/uim-scm.h>
 

@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2006-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2006-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -36,33 +36,16 @@ SUCH DAMAGE.
 #include <cstdlib>
 
 #include <QtGui/QClipboard>
-#if QT_VERSION < 0x050000
-# include <QtGui/QApplication>
-# include <QtGui/QLineEdit>
-# include <QtGui/QTextEdit>
-# ifdef ENABLE_QT4_QT3SUPPORT
-#  include <Qt3Support/Q3TextEdit>
-# endif
-#else
-# include <QtWidgets/QApplication>
-# include <QtWidgets/QLineEdit>
-# include <QtWidgets/QTextEdit>
-#endif
+#include <QtWidgets/QApplication>
+#include <QtWidgets/QLineEdit>
+#include <QtWidgets/QTextEdit>
 
-#if QT_VERSION < 0x050000
-# include "quiminputcontext.h"
-#else
-# include <quimplatforminputcontext.h>
-#endif
+#include <quimplatforminputcontext.h>
 
 QUimTextUtil::QUimTextUtil( QObject *parent )
         : QObject( parent )
 {
-#if QT_VERSION < 0x050000
-    mIc = static_cast<QUimInputContext *>( parent );
-#else
     mIc = static_cast<QUimPlatformInputContext *>( parent );
-#endif
     mPreeditSaved = false;
 }
 
@@ -77,12 +60,8 @@ QUimTextUtil::acquire_text_cb( void *ptr, enum UTextArea text_id,
                                char **former, char **latter )
 {
     int err;
-#if QT_VERSION < 0x050000
-    QUimInputContext *ic = static_cast<QUimInputContext *>( ptr );
-#else
     QUimPlatformInputContext *ic
         = static_cast<QUimPlatformInputContext *>( ptr );
-#endif
     QUimTextUtil *tu = ic->textUtil();
 
     switch ( text_id ) {
@@ -112,12 +91,8 @@ QUimTextUtil::delete_text_cb( void *ptr, enum UTextArea text_id,
                               int former_req_len, int latter_req_len )
 {
     int err;
-#if QT_VERSION < 0x050000
-    QUimInputContext *ic = static_cast<QUimInputContext *>( ptr );
-#else
     QUimPlatformInputContext *ic
         = static_cast<QUimPlatformInputContext *>( ptr );
-#endif
     QUimTextUtil *tu = ic->textUtil();
 
     switch ( text_id ) {
@@ -155,11 +130,6 @@ QUimTextUtil::acquirePrimaryText( enum UTextOrigin origin,
     else if ( qobject_cast<QTextEdit *>( mWidget ) )
         err = acquirePrimaryTextInQTextEdit( origin, former_req_len,
                                              latter_req_len, former, latter );
-#ifdef ENABLE_QT4_QT3SUPPORT
-    else if ( qobject_cast<Q3TextEdit *>( mWidget ) )
-        err = acquirePrimaryTextInQ3TextEdit( origin, former_req_len,
-                                              latter_req_len, former, latter );
-#endif
     else
         // FIXME other widgets?
         err = -1;
@@ -384,167 +354,6 @@ QUimTextUtil::acquirePrimaryTextInQTextEdit( enum UTextOrigin origin,
     return 0;
 }
 
-#ifdef ENABLE_QT4_QT3SUPPORT
-int
-QUimTextUtil::acquirePrimaryTextInQ3TextEdit( enum UTextOrigin origin,
-                                              int former_req_len,
-                                              int latter_req_len,
-                                              char **former, char **latter )
-{
-    Q3TextEdit *edit = static_cast<Q3TextEdit *>( mWidget );
-    QString text;
-
-    int start_para, start_index, end_para, end_index, para, index;
-    int n_para;
-    int preedit_len, preedit_cursor_pos;
-    int sel_start_para, sel_start_index, sel_end_para, sel_end_index;
-    Qt::TextFormat format;
-
-    format = edit->textFormat();
-    edit->setTextFormat( Qt::PlainText );
-
-    edit->getCursorPosition( &para, &index ); // including preedit string
-
-    // keep current selection
-    edit->getSelection( &sel_start_para, &sel_start_index, &sel_end_para,
-                        &sel_end_index, 0 );
-
-    preedit_len = mIc->getPreeditString().length();
-    preedit_cursor_pos = mIc->getPreeditCursorPosition();
-    n_para = edit->paragraphs();
-
-    switch ( origin ) {
-    case UTextOrigin_Cursor:
-        start_index = index - preedit_cursor_pos;
-        start_para = para;
-        end_index = start_index + preedit_len;
-        end_para = para;
-
-        if ( former_req_len >= 0 ) {
-            for ( int i = 0; i < former_req_len; i++ )
-                Q3TextEditPositionBackward( &start_para, &start_index );
-        } else {
-            if ( former_req_len == UTextExtent_Line )
-                start_index = 0;
-            else if ( former_req_len == UTextExtent_Full ) {
-                start_para = 0;
-                start_index = 0;
-            } else {
-                edit->setTextFormat( format );
-                return -1;
-            }
-        }
-        edit->setSelection( start_para, start_index, para, index - preedit_cursor_pos, 0 );
-        *former = strdup( edit->selectedText().toUtf8().data() );
-
-        if ( latter_req_len >= 0 ) {
-            for ( int i = 0; i < latter_req_len; i++ )
-                Q3TextEditPositionForward( &end_para, &end_index );
-        } else {
-            if ( latter_req_len == UTextExtent_Line ) {
-                end_index = edit->paragraphLength( end_para );
-            } else if ( latter_req_len == UTextExtent_Full ) {
-                end_para = n_para - 1;
-                end_index = edit->paragraphLength( end_para );
-            } else {
-                edit->setTextFormat( format );
-                return -1;
-            }
-        }
-        edit->setSelection( para, index - preedit_cursor_pos + preedit_len,
-                            end_para, end_index, 0 );
-        *latter = strdup( edit->selectedText().toUtf8().data() );
-        break;
-
-    case UTextOrigin_Beginning:
-        *former = 0;
-
-        start_para = 0;
-        start_index = 0;
-        end_para = start_para;
-        end_index = start_index;
-
-        if ( latter_req_len >= 0 ) {
-            for ( int i = 0; i < latter_req_len; i++ )
-                Q3TextEditPositionForward( &end_para, &end_index );
-        } else {
-            if ( latter_req_len == UTextExtent_Line )
-                end_index = edit->paragraphLength( end_para );
-            else if ( latter_req_len == UTextExtent_Full ) {
-                end_para = n_para - 1;
-                end_index = edit->paragraphLength( end_para );
-            } else {
-                edit->setTextFormat( format );
-                return -1;
-            }
-        }
-        if ( end_para < para || ( end_para == para && end_index <= ( index - preedit_cursor_pos ) ) ) {
-            edit->setSelection( start_para, start_index, end_para, end_index, 0 );
-            text = edit->selectedText();
-        } else {
-            edit->setSelection( start_para, start_index, para, index - preedit_cursor_pos, 0 );
-            text = edit->selectedText();
-            edit->setSelection( para, index - preedit_cursor_pos + preedit_len, end_para, end_index, 0 );
-            text += edit->selectedText();
-        }
-        *latter = strdup( text.toUtf8().data() );
-        break;
-
-    case UTextOrigin_End:
-
-        end_para = n_para - 1;
-        end_index = edit->paragraphLength( end_para );
-        start_para = end_para;
-        start_index = end_index;
-
-        if ( former_req_len >= 0 ) {
-            for ( int i = 0; i < former_req_len; i++ )
-                Q3TextEditPositionBackward( &start_para, &start_index );
-        } else {
-            if ( former_req_len == UTextExtent_Line )
-                start_index = 0;
-            else if ( former_req_len == UTextExtent_Full ) {
-                start_para = 0;
-                start_index = 0;
-            } else {
-                edit->setTextFormat( format );
-                return -1;
-            }
-        }
-        if ( start_para > para || ( start_para == para && start_index >= ( index - preedit_cursor_pos + preedit_len ) ) ) {
-            edit->setSelection( start_para, start_index, end_para, end_index, 0 );
-            text = edit->selectedText();
-        } else {
-
-            edit->setSelection( start_para, start_index, para, index - preedit_cursor_pos, 0 );
-            text = edit->selectedText();
-
-            edit->setSelection( para, index - preedit_cursor_pos + preedit_len, end_para, end_index, 0 );
-            text += edit->selectedText();
-        }
-        *former = strdup( text.toUtf8().data() );
-        *latter = 0;
-        break;
-
-    case UTextOrigin_Unspecified:
-    default:
-        edit->setTextFormat( format );
-        return -1;
-    }
-
-    if ( sel_start_para != -1 && sel_start_index != -1 && sel_end_para != -1 &&
-         sel_end_index != -1 )
-        edit->setSelection( sel_start_index, sel_start_index, sel_end_para, sel_end_index, 0 );
-    else
-        edit->removeSelection( 0 );
-
-    edit->setCursorPosition( para, index );
-
-    edit->setTextFormat( format );
-    return 0; 
-}
-#endif
-
 int
 QUimTextUtil::acquireSelectionText( enum UTextOrigin origin,
                                     int former_req_len, int latter_req_len,
@@ -563,12 +372,6 @@ QUimTextUtil::acquireSelectionText( enum UTextOrigin origin,
     else if ( qobject_cast<QTextEdit *>( mWidget ) )
         err = acquireSelectionTextInQTextEdit( origin, former_req_len,
                                                latter_req_len, former, latter );
-#ifdef ENABLE_QT4_QT3SUPPORT
-    else if ( qobject_cast<Q3TextEdit *>( mWidget ) )
-        err = acquireSelectionTextInQ3TextEdit( origin, former_req_len,
-                                                latter_req_len, former,
-                                                latter );
-#endif
     else
         // FIXME other widgets?
         err = -1;
@@ -683,80 +486,6 @@ QUimTextUtil::acquireSelectionTextInQTextEdit( enum UTextOrigin origin,
     return 0;
 }
 
-#ifdef ENABLE_QT4_QT3SUPPORT
-int
-QUimTextUtil::acquireSelectionTextInQ3TextEdit( enum UTextOrigin origin,
-                                                int former_req_len,
-                                                int latter_req_len,
-                                                char **former, char **latter )
-{
-    Q3TextEdit *edit = static_cast<Q3TextEdit *>( mWidget );
-    QString text;
-    int len, offset, newline;
-    int start_para, start_index, end_para, end_index;
-    int para, index;
-    bool cursor_at_beginning = false;
-    Qt::TextFormat format;
-
-    if ( ! edit->hasSelectedText() )
-        return -1;
-
-    format = edit->textFormat();
-    edit->setTextFormat( Qt::PlainText );
-
-    edit->getCursorPosition( &para, &index );
-    edit->getSelection(&start_para, &start_index, &end_para, &end_index, 0 );
-
-    if ( para == start_para && index == start_index )
-        cursor_at_beginning = true;
-
-    text = edit->selectedText();
-    len = text.length();
-
-    if ( origin == UTextOrigin_Beginning ||
-         ( origin == UTextOrigin_Cursor && cursor_at_beginning ) ) {
-        *former = 0;
-        offset = 0;
-        if ( latter_req_len >= 0 ) {
-            if ( len > latter_req_len )
-                offset = len - latter_req_len;
-        } else {
-            if (! ( ~latter_req_len & ( ~UTextExtent_Line | ~UTextExtent_Full ) ) ) {
-                edit->setTextFormat( format );
-                return -1;
-            }
-
-            if ( latter_req_len == UTextExtent_Line && ( ( newline = text.indexOf( '\n' ) ) != -1 ) )
-                offset = len - newline;
-        }
-        *latter = strdup( text.left( len - offset ).toUtf8().data() );
-    } else if ( origin == UTextOrigin_End ||
-                ( origin == UTextOrigin_Cursor && !cursor_at_beginning ) ) {
-        offset = 0;
-        if ( former_req_len >= 0 ) {
-            if ( len > former_req_len )
-                offset = len - former_req_len;
-        } else {
-            if (! ( ~former_req_len & ( ~UTextExtent_Line | ~UTextExtent_Full ) ) ) {
-                edit->setTextFormat( format );
-                return -1;
-            }
-
-            if ( former_req_len == UTextExtent_Line && ( ( newline = text.lastIndexOf( '\n' ) ) != -1 ) )
-                offset = newline + 1;
-        }
-        *former = strdup( text.mid( offset, len - offset ).toUtf8().data() );
-        *latter = 0;
-    } else {
-        edit->setTextFormat( format );
-        return -1;
-    }
-
-    edit->setTextFormat( format );
-    return 0;
-}
-#endif
-
 int
 QUimTextUtil::acquireClipboardText( enum UTextOrigin origin,
                                     int former_req_len, int latter_req_len,
@@ -833,11 +562,6 @@ QUimTextUtil::deletePrimaryText( enum UTextOrigin origin, int former_req_len,
     else if ( qobject_cast<QTextEdit *>( mWidget ) )
         err = deletePrimaryTextInQTextEdit( origin, former_req_len,
                                              latter_req_len );
-#ifdef ENABLE_QT4_QT3SUPPORT
-    else if ( qobject_cast<Q3TextEdit *>( mWidget ) )
-        err = deletePrimaryTextInQ3TextEdit( origin, former_req_len,
-                                             latter_req_len );
-#endif
     else
         // FIXME other widgets?
         err = -1;
@@ -1015,116 +739,6 @@ QUimTextUtil::deletePrimaryTextInQTextEdit( enum UTextOrigin origin,
     return 0;
 }
 
-#ifdef ENABLE_QT4_QT3SUPPORT
-int
-QUimTextUtil::deletePrimaryTextInQ3TextEdit( enum UTextOrigin origin,
-                                             int former_req_len,
-                                             int latter_req_len )
-{
-    Q3TextEdit *edit = static_cast<Q3TextEdit *>( mWidget );
-    int start_para, start_index, end_para, end_index, para, index;
-    int n_para;
-
-    savePreedit();
-
-    edit->getCursorPosition( &para, &index );
-    n_para = edit->paragraphs();
-
-    switch ( origin ) {
-    case UTextOrigin_Cursor:
-        start_index = index;
-        start_para = para;
-        end_index = start_index;
-        end_para = para;
-
-        if ( former_req_len >= 0 ) {
-            for ( int i = 0; i < former_req_len; i++ )
-                Q3TextEditPositionBackward( &start_para, &start_index );
-        } else {
-            if ( former_req_len == UTextExtent_Line ) {
-                start_index = 0;
-            } else if ( former_req_len == UTextExtent_Full ) {
-                start_para = 0;
-                start_index = 0;
-            } else {
-                restorePreedit();
-                return -1;
-            }
-        }
-        if ( latter_req_len >= 0 ) {
-            for ( int i = 0; i < latter_req_len; i++ )
-                Q3TextEditPositionForward( &end_para, &end_index );
-        } else {
-            if ( latter_req_len == UTextExtent_Line ) {
-                end_index = edit->paragraphLength( end_para );
-            } else if ( latter_req_len == UTextExtent_Full ) {
-                end_para = n_para - 1;
-                end_index = edit->paragraphLength( end_para );
-            } else {
-                restorePreedit();
-                return -1;
-            }
-        }
-        break;
-
-    case UTextOrigin_Beginning:
-        start_para = 0;
-        start_index = 0;
-        end_para = start_para;
-        end_index = start_index;
-
-        if ( latter_req_len >= 0 ) {
-            for ( int i = 0; i < latter_req_len; i++ )
-                Q3TextEditPositionForward( &end_para, &end_index );
-        } else {
-            if ( latter_req_len == UTextExtent_Line ) {
-                end_index = edit->paragraphLength( end_para );
-            } else if ( latter_req_len == UTextExtent_Full ) {
-                end_para = n_para - 1;
-                end_index = edit->paragraphLength( end_para );
-            } else {
-                restorePreedit();
-                return -1;
-            }
-        }
-        break;
-
-    case UTextOrigin_End:
-        end_para = n_para - 1;
-        end_index = edit->paragraphLength( end_para );
-        start_para = end_para;
-        start_index = end_index;
-
-        if ( former_req_len >= 0 ) {
-            for ( int i = 0; i < former_req_len; i++ )
-                Q3TextEditPositionBackward( &start_para, &start_index );
-        } else {
-            if ( former_req_len == UTextExtent_Line )
-                start_index = 0;
-            else if ( former_req_len == UTextExtent_Full ) {
-                start_para = 0;
-                start_index = 0;
-            } else {
-                restorePreedit();
-                return -1;
-            }
-        }
-        break;
-
-    case UTextOrigin_Unspecified:
-    default:
-        restorePreedit();
-        return -1;
-    }
-    edit->setSelection( start_para, start_index, end_para, end_index, 1 );
-    edit->removeSelectedText( 1 );
-    edit->setCursorPosition( start_para, start_index );
-    restorePreedit();
-
-    return 0; 
-}
-#endif
-
 int
 QUimTextUtil::deleteSelectionText( enum UTextOrigin origin,
                                    int former_req_len, int latter_req_len )
@@ -1142,11 +756,6 @@ QUimTextUtil::deleteSelectionText( enum UTextOrigin origin,
     else if ( qobject_cast<QTextEdit *>( mWidget ) )
         err = deleteSelectionTextInQTextEdit( origin, former_req_len,
                                               latter_req_len );
-#ifdef ENABLE_QT4_QT3SUPPORT
-    else if ( qobject_cast<Q3TextEdit *>( mWidget ) )
-        err = deleteSelectionTextInQ3TextEdit( origin, former_req_len,
-                                               latter_req_len );
-#endif
     else
         // FIXME other widgets?
         err = -1;
@@ -1252,162 +861,6 @@ QUimTextUtil::deleteSelectionTextInQTextEdit( enum UTextOrigin origin,
 
     return 0;
 }
-
-#ifdef ENABLE_QT4_QT3SUPPORT
-int
-QUimTextUtil::deleteSelectionTextInQ3TextEdit( enum UTextOrigin origin,
-                                               int former_req_len,
-                                               int latter_req_len )
-{
-    Q3TextEdit *edit = static_cast<Q3TextEdit *>( mWidget );
-    QString text;
-    int len, newline;
-    int para, index;
-    int sel_para_from, sel_index_from, sel_para_to, sel_index_to;
-    int start_para, start_index, end_para, end_index;
-    bool cursor_at_beginning = false;
-
-    if ( ! edit->hasSelectedText() )
-        return -1;
-
-    edit->getCursorPosition( &para, &index );
-    edit->getSelection( &sel_para_from, &sel_index_from, &sel_para_to, &sel_index_to, 0 );
-
-    if ( para == sel_para_from && index == sel_index_from )
-        cursor_at_beginning = true;
-
-    text = edit->selectedText();
-    len = text.length();
-
-    start_para = sel_para_from;
-    start_index = sel_index_from;
-    end_para = sel_para_to;
-    end_index = sel_index_to;
-
-    if ( origin == UTextOrigin_Beginning ||
-         ( origin == UTextOrigin_Cursor && cursor_at_beginning ) ) {
-        edit->setCursorPosition( sel_para_from, sel_index_from );
-        if ( latter_req_len >= 0 ) {
-            if ( len > latter_req_len ) {
-                end_para = sel_para_from;
-                end_index = sel_index_from;
-                for ( int i = 0; i < latter_req_len; i++)
-                    Q3TextEditPositionForward( &end_para, &end_index );
-            }
-        } else {
-            if (! ( ~latter_req_len & ( ~UTextExtent_Line | ~UTextExtent_Full ) ) )
-                return -1;
-
-            if ( latter_req_len == UTextExtent_Line && ( ( newline = text.indexOf('\n') ) != -1 ) ) {
-                end_para = sel_para_from;
-                end_index = sel_index_from + newline;
-            }
-        }
-    } else if ( origin == UTextOrigin_End ||
-                ( origin == UTextOrigin_Cursor && !cursor_at_beginning ) ) {
-        if ( former_req_len >= 0 ) {
-            if ( len > former_req_len ) {
-                start_para = sel_para_to;
-                start_index = sel_index_to;
-                for ( int i = 0; i < former_req_len; i++)
-                    Q3TextEditPositionBackward( &start_para, &start_index );
-            }
-        } else {
-            if (! ( ~former_req_len & ( ~UTextExtent_Line | ~UTextExtent_Full ) ) )
-                return -1;
-
-            if ( former_req_len == UTextExtent_Line && ( ( newline = text.lastIndexOf( '\n' ) ) != -1 ) ) {
-                start_para = sel_para_to;
-                start_index = 0;
-            }
-        }
-    } else {
-        return -1;
-    }
-    edit->setSelection( start_para, start_index, end_para, end_index, 1 );
-    edit->removeSelectedText( 1 );
-
-    return 0;
-}
-
-void
-QUimTextUtil::Q3TextEditPositionBackward( int *cursor_para, int *cursor_index )
-{
-    Q3TextEdit *edit = static_cast<Q3TextEdit *>( mWidget );
-    int preedit_len, preedit_cursor_pos;
-    int para, index;
-    int current_para, current_index;
-
-    current_para = *cursor_para;
-    current_index = *cursor_index;
-
-    if ( ! mPreeditSaved ) {
-        preedit_len = mIc->getPreeditString().length();
-        preedit_cursor_pos = mIc->getPreeditCursorPosition();
-    } else {
-        preedit_len = 0;
-        preedit_cursor_pos = 0;
-    }
-    edit->getCursorPosition( &para, &index );
-
-    if ( current_para == para && current_index > ( index - preedit_cursor_pos ) && ( current_index <= ( index - preedit_cursor_pos + preedit_len ) ) )
-        current_index = index - preedit_cursor_pos;
-
-    if ( current_index > 0 )
-        current_index--;
-    else {
-        if ( current_para > 0 ) {
-            current_para--;
-            current_index = edit->paragraphLength( current_para );
-        }
-    }
-
-    *cursor_para = current_para;
-    *cursor_index = current_index;
-}
-
-void
-QUimTextUtil::Q3TextEditPositionForward( int *cursor_para, int *cursor_index )
-{
-    Q3TextEdit *edit = static_cast<Q3TextEdit *>( mWidget );
-    int n_para = edit->paragraphs();
-    int preedit_len, preedit_cursor_pos;
-    int current_para_len;
-    int para, index;
-    int current_para, current_index;
-
-    current_para = *cursor_para;
-    current_index = *cursor_index;
-
-    current_para_len = edit->paragraphLength( current_para );
-    if ( ! mPreeditSaved ) {
-        preedit_len = mIc->getPreeditString().length();
-        preedit_cursor_pos = mIc->getPreeditCursorPosition();
-    } else {
-        preedit_len = 0;
-        preedit_cursor_pos = 0;
-    }
-    edit->getCursorPosition( &para, &index );
-
-    if ( current_para == para && current_index >= ( index - preedit_cursor_pos ) && current_index < ( index - preedit_cursor_pos + preedit_len ) )
-        current_index = index - preedit_cursor_pos + preedit_len;
-
-    if ( current_para == n_para - 1 ) {
-        if ( current_index < current_para_len )
-            current_index++;
-    } else {
-        if ( current_index < current_para_len )
-            current_index++;
-        else {
-            current_para++;
-            current_index = 0;
-        }
-    }
-
-    *cursor_para = current_para;
-    *cursor_index = current_index;
-}
-#endif
 
 void QUimTextUtil::savePreedit()
 {

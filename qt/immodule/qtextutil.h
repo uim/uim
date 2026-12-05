@@ -37,11 +37,7 @@ SUCH DAMAGE.
 
 #include "uim/uim.h"
 
-#if QT_VERSION < 0x050000
-class QUimInputContext;
-#else
 class QUimPlatformInputContext;
-#endif
 
 class QUimTextUtil : QObject
 {
@@ -69,9 +65,6 @@ private:
     int acquirePrimaryTextInQTextEdit( enum UTextOrigin origin,
                                        int former_req_len, int latter_req_len,
                                        char **former, char **latter );
-    int acquirePrimaryTextInQ3TextEdit( enum UTextOrigin origin,
-                                        int former_req_len, int latter_req_len,
-                                        char **former, char **latter );
 
     int acquireSelectionText( enum UTextOrigin origin,
                               int former_req_len, int latter_req_len,
@@ -84,10 +77,6 @@ private:
                                          int former_req_len,
                                          int latter_req_len,
                                          char **former, char **latter );
-    int acquireSelectionTextInQ3TextEdit( enum UTextOrigin origin,
-                                          int former_req_len,
-                                          int latter_req_len,
-                                          char **former, char **latter );
 
     int acquireClipboardText( enum UTextOrigin origin,
                               int former_req_len, int latter_req_len,
@@ -99,9 +88,6 @@ private:
                                       int former_req_len, int latter_req_len );
     int deletePrimaryTextInQTextEdit( enum UTextOrigin origin,
                                       int former_req_len, int latter_req_len );
-    int deletePrimaryTextInQ3TextEdit( enum UTextOrigin origin,
-                                       int former_req_len,
-                                       int latter_req_len );
 
     int deleteSelectionText( enum UTextOrigin origin,
                              int former_req_len, int latter_req_len );
@@ -110,22 +96,11 @@ private:
     int deleteSelectionTextInQTextEdit( enum UTextOrigin origin,
                                         int former_req_len,
                                         int latter_req_len );
-    int deleteSelectionTextInQ3TextEdit( enum UTextOrigin origin,
-                                         int former_req_len,
-                                         int latter_req_len );
-
-    void Q3TextEditPositionBackward( int *para, int *index );
-
-    void Q3TextEditPositionForward( int *para, int *index );
 
     void savePreedit();
     void restorePreedit();
 
     QWidget *mWidget;
-#if QT_VERSION < 0x050000
-    QUimInputContext *mIc;
-#else
     QUimPlatformInputContext *mIc;
-#endif
     bool mPreeditSaved;
 };

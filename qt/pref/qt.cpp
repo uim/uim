@@ -37,35 +37,19 @@
 
 #include <QtCore/QFile>
 #include <QtCore/QSettings>
-#if QT_VERSION < 0x050000
-# include <QtGui/QApplication>
-# include <QtGui/QCheckBox>
-# include <QtGui/QGroupBox>
-# include <QtGui/QHBoxLayout>
-# include <QtGui/QLabel>
-# include <QtGui/QMessageBox>
-# include <QtGui/QPushButton>
-# include <QtGui/QScrollArea>
-# include <QtGui/QSplitter>
-# include <QtGui/QStackedWidget>
-# include <QtGui/QTreeWidget>
-# include <QtGui/QTreeWidgetItem>
-# include <QtGui/QVBoxLayout>
-#else
-# include <QtWidgets/QApplication>
-# include <QtWidgets/QCheckBox>
-# include <QtWidgets/QGroupBox>
-# include <QtWidgets/QHBoxLayout>
-# include <QtWidgets/QLabel>
-# include <QtWidgets/QMessageBox>
-# include <QtWidgets/QPushButton>
-# include <QtWidgets/QScrollArea>
-# include <QtWidgets/QSplitter>
-# include <QtWidgets/QStackedWidget>
-# include <QtWidgets/QTreeWidget>
-# include <QtWidgets/QTreeWidgetItem>
-# include <QtWidgets/QVBoxLayout>
-#endif
+#include <QtWidgets/QApplication>
+#include <QtWidgets/QCheckBox>
+#include <QtWidgets/QGroupBox>
+#include <QtWidgets/QHBoxLayout>
+#include <QtWidgets/QLabel>
+#include <QtWidgets/QMessageBox>
+#include <QtWidgets/QPushButton>
+#include <QtWidgets/QScrollArea>
+#include <QtWidgets/QSplitter>
+#include <QtWidgets/QStackedWidget>
+#include <QtWidgets/QTreeWidget>
+#include <QtWidgets/QTreeWidgetItem>
+#include <QtWidgets/QVBoxLayout>
 
 #include "uim/counted-init.h"
 #include "qtgettext.h"
@@ -99,10 +83,8 @@ UimPrefDialog::UimPrefDialog( QWidget *parent )
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     setWindowTitle( "uim-pref-qt6" );
-#elif QT_VERSION >= QT_VERSION_CHECK(5, 0, 0)
-    setWindowTitle( "uim-pref-qt5" );
 #else
-    setWindowTitle( "uim-pref-qt4" );
+    setWindowTitle( "uim-pref-qt5" );
 #endif
 }
 

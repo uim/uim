@@ -34,11 +34,7 @@
 #pragma once
 
 #include <QtCore/QtGlobal>
-#if QT_VERSION < 0x050000
-# include <QtGui/QPushButton>
-#else
-# include <QtWidgets/QPushButton>
-#endif
+#include <QtWidgets/QPushButton>
 
 #include "abstractcandidatewindow.h"
 

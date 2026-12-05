@@ -49,27 +49,15 @@ SUCH DAMAGE.
 
 #include "plugin.h"
 #include "quiminfomanager.h"
-#if QT_VERSION < 0x050000
-# include "quiminputcontext.h"
-#else
-# include <quimplatforminputcontext.h>
-#endif
+#include <quimplatforminputcontext.h>
 
 static int im_uim_fd = 0;
 static QSocketNotifier *notifier = 0;
 
-#if QT_VERSION < 0x050000
-extern QUimInputContext *focusedInputContext;
-#else
 extern QUimPlatformInputContext *focusedInputContext;
-#endif
 extern bool disableFocusedContext;
 
-#if QT_VERSION < 0x050000
-extern QList<QUimInputContext *> contextList;
-#else
 extern QList<QUimPlatformInputContext *> contextList;
-#endif
 
 QUimHelperManager::QUimHelperManager( QObject *parent )
         : QObject( parent )
@@ -181,11 +169,7 @@ void QUimHelperManager::parseHelperStr( const QString &str )
         if ( !list.isEmpty() && !list[ 0 ].isEmpty() &&
                 !list[ 1 ].isEmpty() && !list[ 2 ].isEmpty() )
         {
-#if QT_VERSION < 0x050000
-            QList<QUimInputContext *>::iterator it;
-#else
             QList<QUimPlatformInputContext *>::iterator it;
-#endif
             for ( it = contextList.begin(); it != contextList.end(); ++it )
             {
                 uim_prop_update_custom( ( *it )->uimContext(),
@@ -209,11 +193,7 @@ void QUimHelperManager::parseHelperStr( const QString &str )
             UimInputContextPlugin::getQUimInfoManager();
         infoManager->initUimInfo();
 
-#if QT_VERSION < 0x050000
-        QList<QUimInputContext *>::iterator it;
-#else
         QList<QUimPlatformInputContext *>::iterator it;
-#endif
         for ( it = contextList.begin(); it != contextList.end(); ++it ) {
             ( *it )->updatePosition();
             ( *it )->updateStyle();
@@ -239,11 +219,7 @@ void QUimHelperManager::parseHelperStrImChange( const QString &str )
     }
     else if ( str.startsWith( QLatin1String( "im_change_whole_desktop" ) ) )
     {
-#if QT_VERSION < 0x050000
-        QList<QUimInputContext *>::iterator it;
-#else
         QList<QUimPlatformInputContext *>::iterator it;
-#endif
         for ( it = contextList.begin(); it != contextList.end(); ++it )
         {
             uim_switch_im( ( *it )->uimContext(), im_name.toUtf8().data() );
@@ -258,11 +234,7 @@ void QUimHelperManager::parseHelperStrImChange( const QString &str )
     {
         if ( focusedInputContext )
         {
-#if QT_VERSION < 0x050000
-            QList<QUimInputContext *>::iterator it;
-#else
             QList<QUimPlatformInputContext *>::iterator it;
-#endif
             for ( it = contextList.begin(); it != contextList.end(); ++it )
             {
                 uim_switch_im( ( *it )->uimContext(), im_name.toUtf8().data() );
@@ -292,17 +264,10 @@ void QUimHelperManager::sendImList()
     for ( it = info.begin(); it != info.end(); ++it )
     {
         QString leafstr;
-#if QT_VERSION < 0x050000
-        leafstr.sprintf( "%s\t%s\t%s\t",
-                         ( *it ).name.toUtf8().data(),
-                         uim_get_language_name_from_locale( ( *it ).lang.toUtf8().data() ),
-                         ( *it).short_desc.toUtf8().data() );
-#else
         leafstr = QString("%1\t%2\t%3\t")
                          .arg(( *it ).name)
                          .arg(QString::fromLatin1(uim_get_language_name_from_locale( ( *it ).lang.toUtf8().data() )))
                          .arg(( *it).short_desc);
-#endif
 
         if ( QString::compare( ( *it ).name, current_im_name ) == 0 )
             leafstr.append( "selected" );
@@ -319,11 +284,7 @@ void QUimHelperManager::send_im_change_whole_desktop( const char *name )
 {
     QString msg;
 
-#if QT_VERSION < 0x050000
-    msg.sprintf("im_change_whole_desktop\n%s\n", name);
-#else
     msg = QString("im_change_whole_desktop\n%1\n").arg(QString::fromLatin1(name));
-#endif
     uim_helper_send_message( im_uim_fd, msg.toUtf8().data() );
 }
 
@@ -340,11 +301,7 @@ void QUimHelperManager::helper_disconnect_cb()
 
 void QUimHelperManager::update_prop_list_cb( void *ptr, const char *str )
 {
-#if QT_VERSION < 0x050000
-    QUimInputContext *ic = static_cast<QUimInputContext*>( ptr );
-#else
     QUimPlatformInputContext *ic = static_cast<QUimPlatformInputContext*>( ptr );
-#endif
 
     if ( ic != focusedInputContext || disableFocusedContext )
         return;
@@ -359,11 +316,7 @@ void QUimHelperManager::update_prop_list_cb( void *ptr, const char *str )
 
 void QUimHelperManager::update_prop_label_cb( void *ptr, const char *str )
 {
-#if QT_VERSION < 0x050000
-    QUimInputContext *ic = static_cast<QUimInputContext*>( ptr );
-#else
     QUimPlatformInputContext *ic = static_cast<QUimPlatformInputContext*>( ptr );
-#endif
     if ( ic != focusedInputContext || disableFocusedContext )
         return;
 

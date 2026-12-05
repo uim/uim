@@ -38,25 +38,15 @@
 #include <QtCore/QProcess>
 #include <QtCore/QTimer>
 #include <QtGui/QMoveEvent>
-#if QT_VERSION < 0x050000
-# include <QtGui/QApplication>
-# include <QtGui/QDesktopWidget>
-# include <QtGui/QLabel>
-#else
-# include <QtWidgets/QApplication>
-# if QT_VERSION < 0x060000
-#  include <QtWidgets/QDesktopWidget>
-# endif
-# include <QtWidgets/QLabel>
+#include <QtWidgets/QApplication>
+#if QT_VERSION < 0x060000
+# include <QtWidgets/QDesktopWidget>
 #endif
+#include <QtWidgets/QLabel>
 
 #include <uim-scm.h>
 
-#if QT_VERSION < 0x050000
-# include "quiminputcontext.h"
-#else
-# include <quimplatforminputcontext.h>
-#endif
+#include <quimplatforminputcontext.h>
 
 CandidateWindowProxy::CandidateWindowProxy()
 : ic(0), nrCandidates(0), displayLimit(0), candidateIndex(-1), pageIndex(-1),
@@ -301,9 +291,7 @@ void CandidateWindowProxy::initializeProcess()
     }
     QString style = candidateWindowStyle();
     qputenv("__UIM_CANDWIN_CALLED", QByteArray("STARTED"));
-#if QT_VERSION < 0x050000
-    process->start(UIM_LIBEXECDIR "/uim-candwin-qt4", QStringList() << style);
-#elif QT_VERSION < 0x060000
+#if QT_VERSION < 0x060000
     process->start(UIM_LIBEXECDIR "/uim-candwin-qt5", QStringList() << style);
 #else
     process->start(UIM_LIBEXECDIR "/uim-candwin-qt6", QStringList() << style);
@@ -573,13 +561,8 @@ bool CandidateWindowProxy::eventFilter(QObject *obj, QEvent *event)
         if (event->type() == QEvent::Move) {
             QWidget *widget = QApplication::focusWidget();
             if (widget) {
-#if QT_VERSION < 0x050000
-                QRect rect
-                    = widget->inputMethodQuery(Qt::ImMicroFocus).toRect();
-#else
                 QRect rect
                     = widget->inputMethodQuery(Qt::ImCursorRectangle).toRect();
-#endif
                 QPoint p = widget->mapToGlobal(rect.topLeft());
                 layoutWindow(p.x(), p.y(), rect.height());
             } else {
