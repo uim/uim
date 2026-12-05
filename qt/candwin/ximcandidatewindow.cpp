@@ -127,7 +127,7 @@ XimCandidateWindow::~XimCandidateWindow()
 void XimCandidateWindow::activateCand(const QStringList &list)
 {
 #if defined(ENABLE_DEBUG)
-    qDebug("uim-candwin-qt4: activateCand()");
+    qDebug("uim-candwin-qt: activateCand()");
 #endif
     /**
      * format: activate\fcharset=$charset\fdisplay_limit=$value\fhead1\acand1\aannot1\fhead2\acand2\aannot2\fhead3\acand3\aannot3\f
@@ -195,7 +195,7 @@ void XimCandidateWindow::activateCand(const QStringList &list)
 void XimCandidateWindow::selectCand(const QStringList &list)
 {
 #if defined(ENABLE_DEBUG)
-    qDebug("uim-candwin-qt4: selectCand()");
+    qDebug("uim-candwin-qt: selectCand()");
 #endif
     const int index = list[1].toInt();
     needHighlight = (list[2].toInt() == 1);
@@ -207,7 +207,7 @@ void XimCandidateWindow::selectCand(const QStringList &list)
 void XimCandidateWindow::moveCand(const QStringList &list)
 {
 #if defined(ENABLE_DEBUG)
-    qDebug("uim-candwin-qt4: moveCand()");
+    qDebug("uim-candwin-qt: moveCand()");
 #endif
     if (list[1].isEmpty() || list[2].isEmpty())
         return ;
@@ -245,7 +245,7 @@ void XimCandidateWindow::moveCand(const QStringList &list)
 void XimCandidateWindow::showCand()
 {
 #if defined(ENABLE_DEBUG)
-    qDebug("uim-candwin-qt4: showCand()");
+    qDebug("uim-candwin-qt: showCand()");
 #endif
     if (isActive)
         show();
@@ -253,7 +253,7 @@ void XimCandidateWindow::showCand()
 void XimCandidateWindow::deactivateCand()
 {
 #if defined(ENABLE_DEBUG)
-    qDebug("uim-candwin-qt4: deactivateCand()");
+    qDebug("uim-candwin-qt: deactivateCand()");
 #endif
     hide();
     isActive = false;
@@ -388,7 +388,7 @@ void XimCandidateWindow::adjustCandidateWindowSize()
     qDebug("adjustCandidateWindowSize()");
 #endif
     // frame width
-    // According to the Qt4 documentation on the QFrame class,
+    // According to the Qt documentation on the QFrame class,
     // the frame width is 1 pixel.
     int frame = 1 * 2
         + cList->style()->pixelMetric(QStyle::PM_DefaultFrameWidth) * 2;
