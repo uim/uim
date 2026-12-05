@@ -1,4 +1,4 @@
-qt5_immodule_source_dir = '..' / '..' / 'qt4' / 'immodule'
+qt5_immodule_source_dir = '..' / '..' / 'qt' / 'immodule'
 # The headers that have Q_OBJECT. plugin.h has the metadata that makes
 # Qt accept this as a plugin.
 qt5_immodule_moc = qt5_module.compile_moc(
@@ -21,7 +21,7 @@ qt5_immodule = shared_module(
   qt5_immodule_source_dir / 'qtextutil.cpp',
   qt5_immodule_source_dir / 'quiminfomanager.cpp',
   qt5_immodule_source_dir / 'quiminputcontext_compose.cpp',
-  '..' / '..' / 'qt4' / 'candwin' / 'util.cpp',
+  '..' / '..' / 'qt' / 'candwin' / 'util.cpp',
   'quimplatforminputcontext.cpp',
   qt5_immodule_moc,
   dependencies: [qt5, x11, intl],

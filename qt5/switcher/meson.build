@@ -1,4 +1,4 @@
-qt5_switcher_source_dir = '..' / '..' / 'qt4' / 'switcher'
+qt5_switcher_source_dir = '..' / '..' / 'qt' / 'switcher'
 qt5_switcher_moc = qt5_module.compile_moc(
   headers: qt5_switcher_source_dir / 'qt4.h',
   dependencies: qt5,

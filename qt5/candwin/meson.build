@@ -1,4 +1,4 @@
-qt5_candwin_source_dir = '..' / '..' / 'qt4' / 'candwin'
+qt5_candwin_source_dir = '..' / '..' / 'qt' / 'candwin'
 # The headers that have Q_OBJECT.
 qt5_candwin_moc = qt5_module.compile_moc(
   headers: [

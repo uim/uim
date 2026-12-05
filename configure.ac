@@ -1691,14 +1691,14 @@ AC_CONFIG_FILES([Makefile
                  tqt/switcher/Makefile
                  tqt/toolbar/Makefile
                  tqt/toolbar/uimapplet.desktop
-                 qt4/Makefile
-                 qt4/common.pro
-                 qt4/candwin/Makefile
-                 qt4/chardict/Makefile
-                 qt4/immodule/Makefile
-                 qt4/pref/Makefile
-                 qt4/switcher/Makefile
-                 qt4/toolbar/Makefile
+                 qt/Makefile
+                 qt/common.pro
+                 qt/candwin/Makefile
+                 qt/chardict/Makefile
+                 qt/immodule/Makefile
+                 qt/pref/Makefile
+                 qt/switcher/Makefile
+                 qt/toolbar/Makefile
                  qt5/Makefile
                  qt5/applet/Makefile
                  qt5/applet/qtquick-plugin/Makefile

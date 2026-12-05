@@ -1,4 +1,4 @@
-qt5_chardict_source_dir = '..' / '..' / 'qt4' / 'chardict'
+qt5_chardict_source_dir = '..' / '..' / 'qt' / 'chardict'
 qt5_chardict_moc = qt5_module.compile_moc(
   headers: [
     qt5_chardict_source_dir / 'bushuviewwidget.h',

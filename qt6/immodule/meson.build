@@ -1,4 +1,4 @@
-qt6_immodule_source_dir = '..' / '..' / 'qt4' / 'immodule'
+qt6_immodule_source_dir = '..' / '..' / 'qt' / 'immodule'
 qt6_platform_input_context_dir = '..' / '..' / 'qt5' / 'immodule'
 # The headers that have Q_OBJECT. plugin.h has the metadata that makes
 # Qt accept this as a plugin.
@@ -22,7 +22,7 @@ qt6_immodule = shared_module(
   qt6_immodule_source_dir / 'qtextutil.cpp',
   qt6_immodule_source_dir / 'quiminfomanager.cpp',
   qt6_immodule_source_dir / 'quiminputcontext_compose.cpp',
-  '..' / '..' / 'qt4' / 'candwin' / 'util.cpp',
+  '..' / '..' / 'qt' / 'candwin' / 'util.cpp',
   qt6_platform_input_context_dir / 'quimplatforminputcontext.cpp',
   qt6_immodule_moc,
   dependencies: [qt6, x11, intl],

@@ -1,4 +1,4 @@
-qt6_toolbar_source_dir = '..' / '..' / 'qt4' / 'toolbar'
+qt6_toolbar_source_dir = '..' / '..' / 'qt' / 'toolbar'
 qt6_toolbar_moc = qt6_module.compile_moc(
   headers: [
     qt6_toolbar_source_dir / 'common-quimhelpertoolbar.h',

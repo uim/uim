@@ -2,12 +2,12 @@ qt6_module = import('qt6')
 
 qt6_plugins_dir = qt6.get_variable(configtool: 'QT_INSTALL_PLUGINS')
 
-# The sources are shared with the ones for Qt 4 and Qt 5.
+# qt/ has the sources shared with Qt 5.
 qt6_include_directories = [
   uim_include_directories,
-  include_directories('..' / 'qt4'),
-  include_directories('..' / 'qt4' / 'candwin'),
-  include_directories('..' / 'qt4' / 'immodule'),
+  include_directories('..' / 'qt'),
+  include_directories('..' / 'qt' / 'candwin'),
+  include_directories('..' / 'qt' / 'immodule'),
   include_directories('..' / 'qt5' / 'immodule'),
 ]
 qt6_link_with = [libuim_x_util, libuim, libuim_scm, libreplace]

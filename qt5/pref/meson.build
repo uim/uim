@@ -1,4 +1,4 @@
-qt5_pref_source_dir = '..' / '..' / 'qt4' / 'pref'
+qt5_pref_source_dir = '..' / '..' / 'qt' / 'pref'
 # keyeditformbase.h and olisteditformbase.h don't need moc.
 qt5_pref_moc = qt5_module.compile_moc(
   headers: [
