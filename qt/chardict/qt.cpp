@@ -47,12 +47,6 @@ SUCH DAMAGE.
 #include <QtWidgets/QVBoxLayout>
 #include <QtWidgets/QStackedWidget>
 
-
-#ifdef Q_WS_X11
-
-
-#endif
-
 #include <clocale>
 
 #include <uim/uim.h>
@@ -109,9 +103,8 @@ int main( int argc, char *argv[] )
 KUimCharDict::KUimCharDict( QWidget *parent )
         : QWidget( parent )
 {
-#ifdef Q_WS_X11
-    setAttribute( Qt::WA_X11DoNotAcceptFocus );
-#endif
+    // Characters are sent to the window that has focus.
+    setWindowFlags( windowFlags() | Qt::WindowDoesNotAcceptFocus );
 
     setupWidgets();
 
