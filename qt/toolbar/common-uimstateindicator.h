@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -30,8 +30,8 @@
  SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_TOOLBAR_COMMON_UIM_STATE_INDICATOR_H
-#define UIM_QT4_TOOLBAR_COMMON_UIM_STATE_INDICATOR_H
+
+#pragma once
 
 #include <QtCore/QList>
 #include <QtCore/QMultiHash>
@@ -130,6 +130,3 @@ public slots:
 protected:
     QMultiHash<QAction *, QString> msgDict;
 };
-
-
-#endif /* Not def: UIM_QT4_TOOLBAR_COMMON_UIM_STATE_INDICATOR_H */

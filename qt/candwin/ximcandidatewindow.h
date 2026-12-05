@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -30,8 +30,8 @@
  SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_XIM_CANDWIN_QT_H
-#define UIM_QT4_XIM_CANDWIN_QT_H
+
+#pragma once
 
 #include <QtCore/QList>
 #if QT_VERSION < 0x050000
@@ -92,5 +92,3 @@ protected:
     bool isActive;
     bool needHighlight;
 };
-
-#endif  /* UIM_QT4_XIM_CANDWIN_QT_H */

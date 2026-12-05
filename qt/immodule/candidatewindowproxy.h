@@ -1,6 +1,6 @@
 /*
 
-  copyright (c) 2012-2013 uim Project https://github.com/uim/uim
+  copyright (c) 2012-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -30,8 +30,8 @@
   SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_IMMODULE_CANDIDATE_WINDOW_PROXY_H
-#define UIM_QT4_IMMODULE_CANDIDATE_WINDOW_PROXY_H
+
+#pragma once
 
 #include <QtCore/QObject>
 
@@ -155,5 +155,3 @@ class CandidateWindowProxy : public QObject
         QTimer *m_delayTimer;
 #endif /* !UIM_QT_USE_DELAY */
 };
-
-#endif /* Not def: UIM_QT4_IMMODULE_CANDIDATE_WINDOW_PROXY_H */

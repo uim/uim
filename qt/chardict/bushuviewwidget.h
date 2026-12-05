@@ -30,8 +30,8 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_CHARDICT_BUSHU_VIEW_WIDGET_H
-#define UIM_QT4_CHARDICT_BUSHU_VIEW_WIDGET_H
+
+#pragma once
 
 #include "qt.h"
 
@@ -64,5 +64,3 @@ protected:
     QListWidget *m_bushuListView;
     CharGridView *m_charGridView;
 };
-
-#endif /* Not def: UIM_QT4_CHARDICT_BUSHU_VIEW_WIDGET_H */

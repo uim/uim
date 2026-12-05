@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -30,8 +30,8 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_CHARDICT_CHAR_GRID_VIEW_H
-#define UIM_QT4_CHARDICT_CHAR_GRID_VIEW_H
+
+#pragma once
 
 #include <QtCore/QtGlobal>
 #if QT_VERSION < 0x050000
@@ -70,5 +70,3 @@ protected:
 signals:
     void charSelected( const QString & );
 };
-
-#endif /* Not def: UIM_QT4_CHARDICT_CHAR_GRID_VIEW_H */

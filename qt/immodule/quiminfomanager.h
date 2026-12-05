@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2006-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2006-2026 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -30,8 +30,8 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_IMMODULE_QUIMINFOMANAGER_H
-#define UIM_QT4_IMMODULE_QUIMINFOMANAGER_H
+
+#pragma once
 
 #include <QtCore/QList>
 #include <QtCore/QString>
@@ -56,5 +56,3 @@ public:
 private:
     QList<uimInfo> info;
 };
-
-#endif /* UIM_QT4_IMMODULE_QUIMINFOMANAGER_H */

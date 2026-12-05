@@ -31,8 +31,7 @@
 
 */
 
-#ifndef UIM_QT5_IMMODULE_QUIMPLATFORMINPUTCONTEXT_H
-#define UIM_QT5_IMMODULE_QUIMPLATFORMINPUTCONTEXT_H
+#pragma once
 
 #include <QtGui/QInputMethodEvent>
 
@@ -147,5 +146,3 @@ private:
 
     static QUimHelperManager *m_helperManager;
 };
-
-#endif /* Not def: UIM_QT5_IMMODULE_QUIMPLATFORMINPUTCONTEXT_H */

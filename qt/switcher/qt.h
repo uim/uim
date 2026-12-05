@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -30,8 +30,8 @@
  SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_IM_SWITCHER_QT_H
-#define UIM_QT4_IM_SWITCHER_QT_H
+
+#pragma once
 
 #include <uim/uim.h>
 #include <uim/uim-helper.h>
@@ -81,5 +81,3 @@ protected:
     QRadioButton *applicationButton;
     QRadioButton *textButton;
 };
-
-#endif /* Not def: UIM_QT_IM_SWITCHER_QT_H */

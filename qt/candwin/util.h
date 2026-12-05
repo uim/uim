@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2012-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2012-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -30,8 +30,8 @@
  SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_UTIL_H
-#define UIM_QT4_UTIL_H
+
+#pragma once
 
 #include <QtCore/QStringList>
 
@@ -51,5 +51,3 @@ struct CandData
 
 QString get_messages(int fd);
 QList<QStringList> parse_messages(const QString &message);
-
-#endif /* UIM_QT4_UTIL_H */

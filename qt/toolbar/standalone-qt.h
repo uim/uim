@@ -1,6 +1,6 @@
 /*
 
- Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+ Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
  All rights reserved.
 
@@ -30,8 +30,8 @@
  SUCH DAMAGE.
 
 */
-#ifndef UIM_QT4_STANDALONE_QT4_H
-#define UIM_QT4_STANDALONE_QT4_H
+
+#pragma once
 
 #include <QtGui/QMouseEvent>
 #if QT_VERSION < 0x050000
@@ -91,5 +91,3 @@ private:
     int offsetX;
     int offsetY;
 };
-
-#endif  /* UIM_QT4_STANDALONE_QT4_H */
