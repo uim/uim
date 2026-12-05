@@ -639,8 +639,8 @@ endif
 if ibus.found()
   subdir('ibus')
 endif
-if build_qt5 or build_qt6
-  # The character palettes of Qt use bushu.t.
+if build_qt5 or build_qt6 or build_tqt
+  # The character palettes of Qt and TQt use bushu.t.
   subdir('data')
 endif
 if build_qt5

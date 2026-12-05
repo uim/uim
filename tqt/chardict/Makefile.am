@@ -1,3 +1,5 @@
+EXTRA_DIST = meson.build
+
 if TQT
 AM_CPPFLAGS = 				\
 	-I$(top_builddir)/uim		\
