@@ -77,22 +77,6 @@ void AbstractCandidateWindow::shiftPage(int idx)
     Q_UNUSED(idx)
 }
 
-#ifdef WORKAROUND_BROKEN_RESET_IN_QT4
-void AbstractCandidateWindow::showEvent(QShowEvent *event)
-{
-    QFrame::showEvent(event);
-
-    fprintf(stdout, "shown\f\f");
-    fflush(stdout);
-}
-
-void AbstractCandidateWindow::hideEvent(QHideEvent *event)
-{
-    QFrame::hideEvent(event);
-    fprintf(stdout, "hidden\f\f");
-    fflush(stdout);
-}
-#endif
 
 void AbstractCandidateWindow::slotStdinActivated(int fd)
 {
