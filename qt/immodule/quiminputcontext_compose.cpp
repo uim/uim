@@ -262,7 +262,6 @@ void Compose::reset()
     m_composed = 0;
 }
 
-#if defined(Q_WS_X11)
 static const char COMPOSE_DIR_FILE[] = "X11/locale/compose.dir";
 static const char XLOCALE_DIR[] = "X11/locale";
 static const char FALLBACK_XLIB_DIR[] = "/usr/X11R6/lib";
@@ -522,7 +521,7 @@ modmask(char *name)
 }
 
 int
-QUimInputContext::TransFileName(char *transname, const char *name, size_t len)
+QUimPlatformInputContext::TransFileName(char *transname, const char *name, size_t len)
 {
     char *home = 0;
     char lcCompose[MAXPATHLEN];
@@ -568,7 +567,7 @@ QUimInputContext::TransFileName(char *transname, const char *name, size_t len)
 #endif
 
 const char *
-QUimInputContext::get_encoding()
+QUimPlatformInputContext::get_encoding()
 {
 #if 0
     // starting from Qt 4.2.0, QTextCodec::codecForLocale()->name()
@@ -592,7 +591,7 @@ QUimInputContext::get_encoding()
 }
 
 int
-QUimInputContext::get_lang_region(char *locale, size_t len)
+QUimPlatformInputContext::get_lang_region(char *locale, size_t len)
 {
     strlcpy(locale, setlocale(LC_CTYPE, 0), len);
     if (locale[0] == '\0') {
@@ -607,7 +606,7 @@ QUimInputContext::get_lang_region(char *locale, size_t len)
 }
 
 int
-QUimInputContext::get_mb_string(char *buf, unsigned int ks)
+QUimPlatformInputContext::get_mb_string(char *buf, unsigned int ks)
 {
     unsigned int ucs = KeySymToUcs4(ks);
     QString qs = QString(QChar(ucs));
@@ -624,7 +623,7 @@ static const unsigned AllMask = (ShiftMask | LockMask | ControlMask | Mod1Mask);
 #define SEQUENCE_MAX    10
 
 int
-QUimInputContext::parse_compose_line(FILE *fp, char **tokenbuf, size_t *buflen)
+QUimPlatformInputContext::parse_compose_line(FILE *fp, char **tokenbuf, size_t *buflen)
 {
     struct DefBuffer {
         unsigned modifier_mask;
@@ -822,7 +821,7 @@ QUimInputContext::parse_compose_line(FILE *fp, char **tokenbuf, size_t *buflen)
 #else
     {
         auto toUnicode = QStringDecoder(QStringConverter::System);
-        auto qs = toUnicode(rhs_string_mb);
+        QString qs = toUnicode(rhs_string_mb);
         p->utf8 = strdup(qs.toUtf8().data());
     }
 #endif
@@ -836,7 +835,7 @@ error:
 }
 
 void
-QUimInputContext::FreeComposeTree(DefTree *top)
+QUimPlatformInputContext::FreeComposeTree(DefTree *top)
 {
     if (!top)
         return;
@@ -851,7 +850,7 @@ QUimInputContext::FreeComposeTree(DefTree *top)
 }
 
 void
-QUimInputContext::ParseComposeStringFile(FILE *fp)
+QUimPlatformInputContext::ParseComposeStringFile(FILE *fp)
 {
     char *tbp, *p[1];
     struct stat st;
@@ -870,7 +869,7 @@ QUimInputContext::ParseComposeStringFile(FILE *fp)
     }
 }
 
-void QUimInputContext::create_compose_tree()
+void QUimPlatformInputContext::create_compose_tree()
 {
     char *compose_env = getenv("XCOMPOSEFILE");
     char name[MAXPATHLEN];
@@ -910,7 +909,7 @@ void QUimInputContext::create_compose_tree()
     fclose(fp);
 }
 
-int QUimInputContext::get_compose_filename(char *filename, size_t len)
+int QUimPlatformInputContext::get_compose_filename(char *filename, size_t len)
 {
     char lang_region[BUFSIZ];
     int ret = get_lang_region(lang_region, sizeof(lang_region));
@@ -920,7 +919,10 @@ int QUimInputContext::get_compose_filename(char *filename, size_t len)
         return 0;
 
     char locale[BUFSIZ];
-    snprintf(locale, sizeof(locale), "%s.%s", lang_region, encoding);
+    // A truncated name doesn't match any locale in compose.dir.
+    if (snprintf(locale, sizeof(locale), "%s.%s", lang_region, encoding) >=
+            static_cast<int>(sizeof(locale)))
+        return 0;
     char compose_dir_file[MAXPATHLEN];
     const char *xlib_dir = XLIB_DIR ;
     snprintf(compose_dir_file, sizeof(compose_dir_file), "%s/%s", XLIB_DIR, COMPOSE_DIR_FILE);
@@ -1315,7 +1317,6 @@ KeySymToUcs4(KeySym keysym)
     else 
         return 0;
 }
-#endif
 
 /*
  * Local variables:

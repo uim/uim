@@ -39,9 +39,14 @@
 
 #include <uim.h>
 
+#include <cstddef>
+#include <cstdio>
+
 class CandidateWindowProxy;
+class Compose;
 class QUimTextUtil;
 class QUimHelperManager;
+typedef struct _DefTree DefTree;
 
 struct PreeditSegment
 {
@@ -132,6 +137,19 @@ private:
     void switch_app_global_im(const char *str);
     void switch_system_global_im(const char *str);
 
+    // for X11 Compose
+    static DefTree *mTreeTop;
+    static void create_compose_tree();
+    static int get_compose_filename(char *filename, size_t len);
+    static int TransFileName(char *transname, const char *name, size_t len);
+    static void ParseComposeStringFile(FILE *fp);
+    static void FreeComposeTree(DefTree *top);
+    static int parse_compose_line(FILE *fp, char **tokenbuf, size_t *buflen);
+    static int get_mb_string(char *buf, unsigned int ks);
+    static const char *get_encoding();
+    static int get_lang_region(char *lang_region, size_t len);
+
+    Compose *mCompose;
     QUimTextUtil *m_textUtil;
     bool candwinIsActive;
     bool m_candwin_assert;

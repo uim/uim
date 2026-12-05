@@ -51,6 +51,7 @@
 #include "qhelpermanager.h"
 #include "qtextutil.h"
 #include "quiminfomanager.h"
+#include "quiminputcontext_compose.h"
 
 static const char DEFAULT_SEPARATOR_STR[] = "|";
 
@@ -60,11 +61,12 @@ bool disableFocusedContext = false;
 QList<QUimPlatformInputContext*> contextList;
 
 QUimHelperManager *QUimPlatformInputContext::m_helperManager = 0;
+DefTree *QUimPlatformInputContext::mTreeTop = nullptr;
 
 static int unicodeToUKey(ushort c);
 
 QUimPlatformInputContext::QUimPlatformInputContext(const char *imname)
-: m_textUtil(nullptr), candwinIsActive(false), m_candwin_assert(false),
+: mCompose(nullptr), m_textUtil(nullptr), candwinIsActive(false), m_candwin_assert(false),
   m_isAnimating(false), m_preeditStartX(0), m_uc(nullptr), proxy(nullptr)
 {
 #ifdef ENABLE_DEBUG
@@ -79,6 +81,10 @@ QUimPlatformInputContext::QUimPlatformInputContext(const char *imname)
 
     if (imname)
         m_uc = createUimContext(imname);
+
+    if (!mTreeTop)
+        create_compose_tree();
+    mCompose = new Compose(mTreeTop, this);
 
 //    if (candwinIsActive)
 //	    createCandidateWindow();
@@ -104,6 +110,8 @@ QUimPlatformInputContext::~QUimPlatformInputContext()
         focusedInputContext = 0;
         disableFocusedContext = true;
     }
+
+    delete mCompose;
 }
 
 void QUimPlatformInputContext::setFocusObject(QObject *object)
@@ -415,22 +423,12 @@ bool QUimPlatformInputContext::filterEvent(const QEvent *event)
     int notFiltered;
     if (type == QEvent::KeyPress) {
         notFiltered = uim_press_key(m_uc, key, modifier);
-#ifdef Q_WS_X11
         if (notFiltered)
             return mCompose->handle_qkey(keyevent);
-#else
-        if (notFiltered)
-            return false;
-#endif
     } else if (type == QEvent::KeyRelease) {
         notFiltered = uim_release_key(m_uc, key, modifier);
-#ifdef Q_WS_X11
         if (notFiltered)
             return mCompose->handle_qkey(keyevent);
-#else
-        if (notFiltered)
-            return false;
-#endif
     }
     return true;
 
@@ -504,6 +502,7 @@ void QUimPlatformInputContext::reset()
     if (proxy != NULL)
 	    proxy->hide();
     uim_reset_context(m_uc);
+    mCompose->reset();
     clearPreedit();
     updatePreedit();
 }
