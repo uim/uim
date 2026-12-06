@@ -18,15 +18,15 @@ This file describes the latter way.
 
 ## Special settings that cannot be configured in ~/.uim
 
-Overriding following variables in ~/.uim does not take
-effect. Configure them in uim-pref or edit installed-modules.scm
-directly.
+Overriding following variables in ~/.uim does not take effect,
+because ~/.uim is loaded after the input methods are loaded.
 
-```
-enable-lazy-loading?
-enabled-im-list
-installed-im-module-list
-```
+- `enable-lazy-loading?` and `enabled-im-list`: Configure them with
+  uim-pref or `uim-custom-cli --save`. See
+  [uim-custom-cli.md](uim-custom-cli.md).
+- `installed-im-module-list`: `uim-module-manager --register MODULE`
+  writes it into `installed-modules.scm`. Don't edit the file
+  directly. See [packaging.md](packaging.md).
 
 ## Overriding lazy-loaded settings
 
