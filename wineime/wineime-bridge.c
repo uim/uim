@@ -116,6 +116,8 @@ typedef struct ctx
   HIMC himc;
   WCHAR *result; /* the committed string not given to uim yet */
   int result_len, result_cap;
+  DWORD cand_open; /* candidate lists opened by IMN_OPENCANDIDATE and not
+                      closed by IMN_CLOSECANDIDATE */
   struct ctx *next;
 } ctx;
 
@@ -305,6 +307,12 @@ wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
     /* DefWindowProc would make WM_IME_CHAR from it. */
     return 0;
   case WM_IME_NOTIFY:
+    if (c) {
+      if (wp == IMN_OPENCANDIDATE || wp == IMN_CHANGECANDIDATE)
+        c->cand_open |= (DWORD)lp;
+      else if (wp == IMN_CLOSECANDIDATE)
+        c->cand_open &= ~(DWORD)lp;
+    }
     if (wp == IMN_OPENCANDIDATE || wp == IMN_CHANGECANDIDATE ||
         wp == IMN_CLOSECANDIDATE)
       return 0;
@@ -446,7 +454,7 @@ feed_key(ctx *c, const wineime_key *k, unsigned mods, uint16_t ch)
   return eaten;
 }
 
-/* ---------- preedit ---------- */
+/* ---------- state ---------- */
 
 static const char *
 attr_name(BYTE a)
@@ -484,15 +492,16 @@ get_comp(HIMC himc, DWORD idx, int *n)
 }
 
 static void
-put_preedit(sbuf *b, ctx *c)
+put_preedit(sbuf *b, ctx *c, BOOL *converting)
 {
-  int n = 0;
+  int n = 0, i;
   WCHAR *comp = get_comp(c->himc, GCS_COMPSTR, &n);
   BYTE *attr = NULL;
   DWORD *clause = NULL;
   LONG an = 0, cb = 0, cur;
   int nclause;
 
+  *converting = FALSE;
   if (!comp || n == 0) {
     free(comp);
     return;
@@ -513,6 +522,10 @@ put_preedit(sbuf *b, ctx *c)
     cur = 0;
   if (cur > n)
     cur = n;
+
+  for (i = 0; i < an && i < n; i++)
+    if (attr[i] != ATTR_INPUT)
+      *converting = TRUE;
 
   sb_printf(b,
             "(preedit . ((cursor . %d)(segments . (",
@@ -550,11 +563,69 @@ put_preedit(sbuf *b, ctx *c)
   free(clause);
 }
 
+/* dwSelection of the first candidate list, or -1 */
+static long long
+cand_selection(ctx *c)
+{
+  DWORD size;
+  CANDIDATELIST *cl;
+  long long sel = -1;
+  if (!(c->cand_open & 1))
+    return -1;
+  size = ImmGetCandidateListW(c->himc, 0, NULL, 0);
+  if (size < sizeof(CANDIDATELIST) || !(cl = calloc(1, size)))
+    return -1;
+  if (ImmGetCandidateListW(c->himc, 0, cl, size) && cl->dwCount > 0)
+    sel = cl->dwSelection;
+  free(cl);
+  return sel;
+}
+
+static void
+put_candidates(sbuf *b, ctx *c, BOOL converting)
+{
+  DWORD size, k;
+  CANDIDATELIST *cl;
+  if (!(c->cand_open & 1))
+    return;
+  size = ImmGetCandidateListW(c->himc, 0, NULL, 0);
+  if (size < sizeof(CANDIDATELIST) || !(cl = calloc(1, size)))
+    return;
+  if (ImmGetCandidateListW(c->himc, 0, cl, size) == 0 || cl->dwCount == 0) {
+    free(cl);
+    return;
+  }
+  sb_printf(b,
+            "(candidates . ((kind . %s)(count . %lu)(selected . "
+            "%lu)(page-start . %lu)(page-size . %lu)(items . (",
+            converting ? "conversion" : "prediction",
+            (unsigned long)cl->dwCount,
+            (unsigned long)cl->dwSelection,
+            (unsigned long)cl->dwPageStart,
+            (unsigned long)cl->dwPageSize);
+  for (k = 0; k < cl->dwCount; k++) {
+    DWORD off;
+    const WCHAR *w;
+    if ((BYTE *)&cl->dwOffset[k] + sizeof(DWORD) > (BYTE *)cl + size)
+      break;
+    off = cl->dwOffset[k];
+    if (off >= size)
+      break;
+    w = (const WCHAR *)((BYTE *)cl + off);
+    if (k)
+      sb_putc(b, ' ');
+    sb_put_wqstr(b, w, (int)wcsnlen(w, (size - off) / sizeof(WCHAR)));
+  }
+  sb_puts(b, "))))");
+  free(cl);
+}
+
 /* Writes (output . (...)). If CONSUMED is negative, consumed isn't
  * written. */
 static void
 put_output(sbuf *b, ctx *c, int consumed)
 {
+  BOOL converting = FALSE;
   sb_puts(b, "(output . (");
   if (consumed >= 0)
     sb_printf(b, "(consumed . %s)", consumed ? "#t" : "#f");
@@ -564,7 +635,8 @@ put_output(sbuf *b, ctx *c, int consumed)
     sb_putc(b, ')');
     c->result_len = 0;
   }
-  put_preedit(b, c);
+  put_preedit(b, c, &converting);
+  put_candidates(b, c, converting);
   sb_puts(b, "))");
 }
 
@@ -685,7 +757,7 @@ dispatch(const sx *req, sbuf *b)
   int argc = sx_length(req) - 2;
   const char *name = cmd->s;
   ctx *c = NULL;
-  long long id = 0;
+  long long id = 0, v = 0;
 
   if (!strcmp(name, "Hello")) {
     if (!G.ready) {
@@ -715,11 +787,26 @@ dispatch(const sx *req, sbuf *b)
     put_output(b, c, -1);
     return FALSE;
   }
-  if (strcmp(name, "DeleteContext") && strcmp(name, "PressKey")) {
-    reply_error(b, "unknown-command", "unknown command %s", name);
-    return FALSE;
-  }
   /* the following take a context */
+  {
+    static const char *const ctx_commands[] = {
+      "DeleteContext",
+      "PressKey",
+      "SelectCandidate",
+      "Submit",
+      "Cancel",
+      "Revert",
+      "Convert",
+    };
+    size_t i;
+    for (i = 0; i < sizeof ctx_commands / sizeof ctx_commands[0]; i++)
+      if (!strcmp(name, ctx_commands[i]))
+        break;
+    if (i == sizeof ctx_commands / sizeof ctx_commands[0]) {
+      reply_error(b, "unknown-command", "unknown command %s", name);
+      return FALSE;
+    }
+  }
   if (!get_int(sx_nth(req, 2), &id) || !(c = ctx_find((int)id))) {
     reply_error(b, "no-context", "no such context");
     return FALSE;
@@ -759,6 +846,35 @@ dispatch(const sx *req, sbuf *b)
     if (m & (MOD_ALT_ | MOD_META_ | MOD_SUPER_ | MOD_HYPER_))
       ch = 0;
     put_output(b, c, feed_key(c, &k, m, ch) ? 1 : 0);
+    return FALSE;
+  }
+  if (!strcmp(name, "SelectCandidate")) {
+    if (!get_int(sx_nth(req, 3), &v) || v < 0) {
+      reply_error(b, "bad-request", "SelectCandidate CONTEXT INDEX");
+      return FALSE;
+    }
+    ctx_activate(c);
+    ImmNotifyIME(c->himc, NI_SELECTCANDIDATESTR, 0, (DWORD)v);
+    drain_messages();
+    /* mzimeja 1.0.1.7 takes the index of the candidate list from 1, not
+     * from 0 as ImmNotifyIME() documents. */
+    if (cand_selection(c) != (long long)v) {
+      ImmNotifyIME(c->himc, NI_SELECTCANDIDATESTR, 1, (DWORD)v);
+      drain_messages();
+    }
+    put_output(b, c, -1);
+    return FALSE;
+  }
+  if (!strcmp(name, "Submit") || !strcmp(name, "Cancel") ||
+      !strcmp(name, "Revert") || !strcmp(name, "Convert")) {
+    DWORD a = name[1] == 'u'   ? CPS_COMPLETE
+              : name[1] == 'a' ? CPS_CANCEL
+              : name[2] == 'v' ? CPS_REVERT
+                               : CPS_CONVERT;
+    ctx_activate(c);
+    ImmNotifyIME(c->himc, NI_COMPOSITIONSTR, a, 0);
+    drain_messages();
+    put_output(b, c, -1);
     return FALSE;
   }
   return FALSE;
