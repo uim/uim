@@ -2,7 +2,6 @@ EXTRA_DIST = \
 	00INDEX \
 	COMPATIBILITY \
 	ENV \
-	HELPER-CANDWIN \
 	HELPER-PROTOCOL \
 	KEY \
 	PLUGIN \
@@ -11,6 +10,7 @@ EXTRA_DIST = \
 	action.md \
 	custom.md \
 	dot-uim.md \
+	helper-candwin.md \
 	karukan.md \
 	packaging.md \
 	rime.md \
@@ -59,5 +59,5 @@ if WAYLAND
 docdoc_DATA += uim-wayland.md
 endif
 if XIM
-docdoc_DATA += HELPER-CANDWIN
+docdoc_DATA += helper-candwin.md
 endif

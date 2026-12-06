@@ -1,7 +1,6 @@
 00INDEX (This file)                contain the index.
 COMPATIBILITY                      Tracks API/ABI compatibility change
 ENV                                Environment variables
-HELPER-CANDWIN                     Protocol between candidatewindow apps and uim-xim
 HELPER-PROTOCOL                    Description of the helper message protocol
 KEY                                KEY customizationg guide
 PLUGIN                             Description of the plugin
@@ -10,6 +9,7 @@ UIM-SH                             How to use uim-sh to debug interactively
 action.md                          Reference of the action handling framework for input method developers
 custom.md                          Usage of uim-custom API for developers
 dot-uim.md                         Usage of the user customization file
+helper-candwin.md                  Protocol between candidatewindow apps and uim-xim
 karukan.md                         Japanese input method with neural kana-kanji conversion
 packaging.md                       Notes for packagers and system integrators
 rime.md                            Chinese input methods of Rime

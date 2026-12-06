@@ -33,6 +33,6 @@ if build_wayland
   docs += ['uim-wayland.md']
 endif
 if build_xim
-  docs += ['HELPER-CANDWIN']
+  docs += ['helper-candwin.md']
 endif
 install_data(docs, install_dir: docdir / 'doc', install_tag: 'doc')
