@@ -122,6 +122,14 @@ option('tde_applet',
        type: 'feature',
        value: 'auto',
        description: 'build the uim applet for the TDE panel')
+option('wineime',
+       type: 'feature',
+       value: 'auto',
+       description: 'build wineime-bridge.exe for Windows IMEs such as ATOK through Wine (needs mingw-w64)')
+option('wineime-cc',
+       type: 'string',
+       value: 'x86_64-w64-mingw32-gcc',
+       description: 'C compiler of mingw-w64 for wineime-bridge.exe')
 option('tests',
        type: 'feature',
        value: 'auto',

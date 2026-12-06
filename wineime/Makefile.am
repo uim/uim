@@ -1,9 +1,12 @@
-# Only Meson builds the tests of wineime for now.
-EXTRA_DIST =		\
-	keymap.c	\
-	keymap.h	\
-	meson.build	\
-	sexp.c		\
-	sexp.h		\
-	test-keymap.c	\
-	test-sexp.c
+# Only Meson builds wineime for now.
+EXTRA_DIST =				\
+	README.md			\
+	keymap.c			\
+	keymap.h			\
+	meson.build			\
+	sexp.c				\
+	sexp.h				\
+	test-keymap.c			\
+	test-sexp.c			\
+	wineime-bridge-test.py		\
+	wineime-bridge.c
