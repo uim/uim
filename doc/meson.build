@@ -5,7 +5,6 @@ docs = [
   'HELPER-PROTOCOL',
   'KEY',
   'UIM-SCM',
-  'UIM-SH',
   'action.md',
   'custom.md',
   'dot-uim.md',
@@ -17,6 +16,7 @@ docs = [
   'tutcode-utf8-migration-guide.md',
   'uim-custom-cli.md',
   'uim-im-switcher-cli.md',
+  'uim-sh.md',
 ]
 # The documents of the optional components are installed only with
 # them.
