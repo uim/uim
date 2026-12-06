@@ -4,7 +4,6 @@ ENV                                Environment variables
 HELPER-CANDWIN                     Protocol between candidatewindow apps and uim-xim
 HELPER-PROTOCOL                    Description of the helper message protocol
 KEY                                KEY customizationg guide
-PLUGIN                             Description of the plugin
 UIM-SCM                            Usage of uim-scm API for developers
 UIM-SH                             How to use uim-sh to debug interactively
 action.md                          Reference of the action handling framework for input method developers
@@ -12,6 +11,7 @@ custom.md                          Usage of uim-custom API for developers
 dot-uim.md                         Usage of the user customization file
 karukan.md                         Japanese input method with neural kana-kanji conversion
 packaging.md                       Notes for packagers and system integrators
+plugin.md                          Description of the plugin
 rime.md                            Chinese input methods of Rime
 skk-utf8-migration-guide.md        SKK UTF-8 migration guide
 skk-utf8-migration-guide-ja.md     SKK UTF-8 migration guide in Japanese

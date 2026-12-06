@@ -5,7 +5,6 @@ EXTRA_DIST = \
 	HELPER-CANDWIN \
 	HELPER-PROTOCOL \
 	KEY \
-	PLUGIN \
 	UIM-SCM \
 	UIM-SH \
 	action.md \
@@ -13,6 +12,7 @@ EXTRA_DIST = \
 	dot-uim.md \
 	karukan.md \
 	packaging.md \
+	plugin.md \
 	rime.md \
 	skk-utf8-migration-guide-ja.md \
 	skk-utf8-migration-guide.md \
@@ -34,7 +34,6 @@ docdoc_DATA = \
 	ENV \
 	HELPER-PROTOCOL \
 	KEY \
-	PLUGIN \
 	UIM-SCM \
 	UIM-SH \
 	action.md \
@@ -42,6 +41,7 @@ docdoc_DATA = \
 	dot-uim.md \
 	karukan.md \
 	packaging.md \
+	plugin.md \
 	test.md \
 	tutcode-utf8-migration-guide-ja.md \
 	tutcode-utf8-migration-guide.md \
