@@ -1,20 +1,26 @@
 To separate GUI toolkit dependent part from independent part, uim-xim
 uses external helper program to show candidate selection window.  This
 file describes communication protocol between uim-xim and its helper
-program .
+program.
 
-uim-candwin-[xaw|gtk|qt] is executed from uim-xim and receives/sends
-messages via pipe.
+uim-xim executes the helper program of the default toolkit:
+`uim-candwin-gtk3`, `uim-candwin-qt6`, `uim-candwin-qt5` or
+`uim-candwin-tqt`. For GTK 3, `uim-candwin-tbl-gtk3` or
+`uim-candwin-horizontal-gtk3` is executed instead when
+`candidate-window-style` is `table` or `horizontal`. The
+`UIM_CANDWIN_PROG` environment variable executes another program: a
+name in the libexec directory of uim or an absolute path. The helper
+program receives and sends messages via pipe.
 
 ```
                message
-  +-------+ ------------>  +--------------+
-  |uim-xim|    (pipe)      |HELPER-CANDWIN|
-  +-------+ <------------  +--------------+
+  +-------+ ------------>  +-------------+
+  |uim-xim|    (pipe)      |uim-candwin-*|
+  +-------+ <------------  +-------------+
                message
 ```
 
-## Recieving Message format BNF
+## Messages from uim-xim
 
 ```
   session  = messages
@@ -61,8 +67,13 @@ cand_annotation = str
 Selecting the specified candidate in helper-candwin window.
 
 ```
-select = "select" "\f" num "\f"
+select = "select" "\f" num "\f" need_hilite "\f"
+need_hilite = "0" | "1"
 ```
+
+need_hilite is 0 until the input method selects a candidate after
+the candidate window is activated, and 1 after that. The helper
+programs of uim ignore it.
 
 ### 3. move
 
@@ -162,7 +173,7 @@ Hide caret state of the input mode
 hide_caret_state = "hide_caret_state" "\f"
 ```
 
-## Sending Message format BNF
+## Messages to uim-xim
 
 ```
   session  = messages
