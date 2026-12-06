@@ -33,11 +33,11 @@ $ uim-sh
 uim> (car '(foo bar))
 foo
 uim> #f
-()
+#f
 uim> #t
-1
+#t
 uim> (not #t)
-()
+#f
 uim> ^D
 $
 ```
