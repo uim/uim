@@ -1720,6 +1720,7 @@ AC_CONFIG_FILES([Makefile
                  wayland/Makefile
                  ibus/Makefile
                  sni/Makefile
+                 wineime/Makefile
                  fep/Makefile
                  emacs/Makefile
                  emacs/uim-version.el
