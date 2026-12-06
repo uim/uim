@@ -9,10 +9,10 @@ The uim-scm API is responsible for following two roles.
   developers
 
 - Abstracts Scheme interpreter implementation and narrows its
-  interfaces to provide switcheable base of libuim
+  interfaces to provide switchable base of libuim
 
 Other developers should not use this API since the API easily causes
-fatal crash involving GC if you does not pay attention enough. Be
+fatal crash involving GC if you do not pay attention enough. Be
 careful.
 
 ## Protecting lisp objects from GC
@@ -21,7 +21,7 @@ uim-scm provides the lisp object type named 'uim_lisp'. Since all of
 the objects are managed by a conservative mark and sweep GC, you
 have to protect them from undesirable collection. The word
 'protection' means that instructing GC "It's in use, don't
-mark". There are two methods of protection.
+collect". There are two methods of protection.
 
 ### 1. static storage protection
 
@@ -34,7 +34,7 @@ static uim_lisp foo;
 static uim_lisp bar;
 
 void
-uim_plugin_instance_init(void) {
+uim_dynlib_instance_init(void) {
   uim_scm_gc_protect(&foo);
   uim_scm_gc_protect(&bar);
 }
@@ -46,6 +46,8 @@ You can also protect your lisp objects on stack (i.e. auto
 storage). See following example.
 
 ```c
+static char *literalize_string_internal(const char *str);
+
 char *
 literalize_string(const char *str)
 {
@@ -72,8 +74,8 @@ literalize_string_internal(const char *str)
 }
 ```
 
-All function that uses stack-placed uim_lisp must be called via
-uim_scm_call_with_gc_ready_stack() as above. It setups the base address of
+All functions that use stack-placed uim_lisp must be called via
+uim_scm_call_with_gc_ready_stack() as above. It sets up the base address of
 'protected' stack region. In this case, the lisp objects 'form', anonymous
 return value of uim_scm_make_symbol(), uim_scm_make_str() and
 uim_scm_eval() are protected by the method (although some objects may be
@@ -82,7 +84,7 @@ placed into registers, the registers are also protected implicitly).
 The function type uim_gc_gate_func_ptr is defined as follows in
 uim-scm.h. Since its arguments and return type are fixed to (void *),
 passing multiple arguments to a function need temporary struct. See
-uim_scm_error() in uim-scm.c for example.
+uim_scm_error_obj() in uim-scm-sigscheme.c for example.
 
 ```c
 typedef void *(*uim_gc_gate_func_ptr)(void *);
@@ -99,9 +101,10 @@ ones to write Scheme-C adapters should be added. Consider how
 frequently it will be used, and whether it should be written by C,
 when you want to add an API function.
 
-Current implemenation of uim-scm only provides the SigScheme interpreter. To
-avoid namespace pollution, all SigScheme functions and variables are defined
-as static and wrapped into uim-scm.c by direct inclusion rather than linked
-via public symbols. After elaboration of uim-scm API, the Scheme interpreter
-implementation can be switched to another one such as uim-scm-scheme48.c or
-uim-scm-gauche.c.
+Current implementation of uim-scm only provides the SigScheme
+interpreter. To avoid namespace pollution, all SigScheme functions and
+variables are defined as static and wrapped into uim-scm-sigscheme.c by
+direct inclusion of sigscheme-combined.c rather than linked via public
+symbols. After elaboration of uim-scm API, the Scheme interpreter
+implementation can be switched to another one such as uim-scm-scheme48.c
+or uim-scm-gauche.c.
