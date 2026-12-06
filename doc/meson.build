@@ -1,7 +1,6 @@
 docs = [
   '00INDEX',
   'COMPATIBILITY',
-  'DOT-UIM',
   'ENV',
   'HELPER-PROTOCOL',
   'KEY',
@@ -12,6 +11,7 @@ docs = [
   'UNIT-TEST',
   'action.md',
   'custom.md',
+  'dot-uim.md',
   'karukan.md',
   'tutcode-utf8-migration-guide-ja.md',
   'tutcode-utf8-migration-guide.md',
