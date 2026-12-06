@@ -9,7 +9,6 @@ EXTRA_DIST = \
 	PLUGIN \
 	UIM-SCM \
 	UIM-SH \
-	UNIT-TEST \
 	action.md \
 	custom.md \
 	karukan.md \
@@ -18,6 +17,7 @@ EXTRA_DIST = \
 	skk-utf8-migration-guide-ja.md \
 	skk-utf8-migration-guide.md \
 	meson.build \
+	test.md \
 	tutcode-utf8-migration-guide-ja.md \
 	tutcode-utf8-migration-guide.md \
 	uim-custom-cli.md \
@@ -38,11 +38,11 @@ docdoc_DATA = \
 	PLUGIN \
 	UIM-SCM \
 	UIM-SH \
-	UNIT-TEST \
 	action.md \
 	custom.md \
 	karukan.md \
 	packaging.md \
+	test.md \
 	tutcode-utf8-migration-guide-ja.md \
 	tutcode-utf8-migration-guide.md \
 	uim-custom-cli.md \
