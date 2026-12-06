@@ -4,12 +4,13 @@
 wineime_bridge_sources = files('wineime-bridge.c', 'sexp.c', 'keymap.c')
 wineime_bridge_headers = files('sexp.h', 'keymap.h')
 
-mingw_cc = find_program(get_option('wineime-cc'), required: get_option('wineime'))
+mingw_cc = find_program(get_option('wineime_cc'), required: get_option('wineime'))
 if mingw_cc.found()
   wineime_bridge = custom_target('wineime-bridge.exe',
                                  command: [mingw_cc,
                                            '-O2', '-Wall', '-Wextra',
                                            '-municode', '-D__USE_MINGW_ANSI_STDIO=1',
+                                           '-DPACKAGE_VERSION="@0@"'.format(meson.project_version()),
                                            '-o', '@OUTPUT@', '@INPUT@', '-limm32'],
                                  input: wineime_bridge_sources,
                                  output: 'wineime-bridge.exe',

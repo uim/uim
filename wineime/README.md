@@ -34,7 +34,7 @@ requests will come later.
 the `pkglibdir` of uim, such as `/usr/lib/x86_64-linux-gnu/uim/`.
 
 ```sh
-meson setup build -Dwineime=enabled   # -Dwineime-cc=... for another compiler
+meson setup build -Dwineime=enabled   # -Dwineime_cc=... for another compiler
 ```
 
 ## Using an IME on Wine
@@ -78,7 +78,7 @@ or `ime-not-loaded`.
 
 | Request | Response (besides event-id) |
 |---|---|
-| `(N Hello)` | `(uim-wineime-bridge . #t)(version . "0.5.2")(protocol . 1)(ime-file . "ATOK36W.IME")(hkl . "e0010411")(wine-version . "11.0")`. Loads the IME |
+| `(N Hello)` | `(uim-wineime-bridge . #t)(version . "2.0.1")(protocol . 1)(ime-file . "ATOK36W.IME")(hkl . "e0010411")(wine-version . "11.0")`. Loads the IME |
 | `(N CreateContext)` | `(context-id . C)(output . OUTPUT)`. The IME of the context is on |
 | `(N DeleteContext C)` | `(context-id . C)` |
 | `(N PressKey C KEY MODS)` | `(context-id . C)(output . OUTPUT)` with `consumed` |
@@ -160,10 +160,7 @@ WINEIME_TEST_WINEPREFIX=$HOME/.wine-ime meson test -C build --suite wineime
 
 ## License
 
-BSD-3-Clause, the same as uim (see `COPYING` of uim). Code that comes
-from Wine, or from wime, is under the LGPL as they are, and has to stay
-in files of its own that say so. There is none now: the bridge only
-calls the Win32 and IMM32 APIs, which Wine implements.
+BSD-3-Clause, the same as uim (see `COPYING` of uim).
 
 The virtual keys and scan codes in `keymap.c` are the ones Microsoft
 documents:

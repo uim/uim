@@ -67,8 +67,12 @@
 #include "keymap.h"
 #include "sexp.h"
 
-#define BRIDGE_NAME      "wineime-bridge"
-#define BRIDGE_VERSION   "0.5.2"
+#define BRIDGE_NAME "wineime-bridge"
+/* uim's version, given by the build system */
+#ifndef PACKAGE_VERSION
+#  error "PACKAGE_VERSION isn't defined"
+#endif
+#define BRIDGE_VERSION   PACKAGE_VERSION
 #define PROTOCOL_VERSION 1
 
 /* constants of immdev.h of the DDK, which mingw-w64 may not have */

@@ -122,14 +122,6 @@ option('tde_applet',
        type: 'feature',
        value: 'auto',
        description: 'build the uim applet for the TDE panel')
-option('wineime',
-       type: 'feature',
-       value: 'auto',
-       description: 'build wineime-bridge.exe for Windows IMEs such as ATOK through Wine (needs mingw-w64)')
-option('wineime-cc',
-       type: 'string',
-       value: 'x86_64-w64-mingw32-gcc',
-       description: 'C compiler of mingw-w64 for wineime-bridge.exe')
 option('tests',
        type: 'feature',
        value: 'auto',
@@ -142,6 +134,14 @@ option('wayland',
        type: 'feature',
        value: 'auto',
        description: 'build uim-wayland (zwp_input_method_v1 and v2 frontend)')
+option('wineime',
+       type: 'feature',
+       value: 'auto',
+       description: 'build wineime-bridge.exe for Windows IMEs such as ATOK through Wine (needs mingw-w64)')
+option('wineime_cc',
+       type: 'string',
+       value: 'x86_64-w64-mingw32-gcc',
+       description: 'C compiler of mingw-w64 for wineime-bridge.exe')
 option('x11',
        type: 'feature',
        value: 'auto',
