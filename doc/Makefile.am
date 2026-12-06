@@ -4,7 +4,6 @@ EXTRA_DIST = \
 	ENV \
 	HELPER-PROTOCOL \
 	KEY \
-	UIM-SCM \
 	action.md \
 	custom.md \
 	dot-uim.md \
@@ -21,6 +20,7 @@ EXTRA_DIST = \
 	tutcode-utf8-migration-guide.md \
 	uim-custom-cli.md \
 	uim-im-switcher-cli.md \
+	uim-scm.md \
 	uim-sh.md \
 	uim-sni.md \
 	uim-wayland.md
@@ -34,7 +34,6 @@ docdoc_DATA = \
 	ENV \
 	HELPER-PROTOCOL \
 	KEY \
-	UIM-SCM \
 	action.md \
 	custom.md \
 	dot-uim.md \
@@ -46,6 +45,7 @@ docdoc_DATA = \
 	tutcode-utf8-migration-guide.md \
 	uim-custom-cli.md \
 	uim-im-switcher-cli.md \
+	uim-scm.md \
 	uim-sh.md
 # The documents of the optional components are installed only with
 # them. uim-sni.md isn't installed because configure doesn't build
