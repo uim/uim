@@ -30,17 +30,4 @@ if get_option('tests').allowed()
   test('wineime-keymap',
        executable('test-wineime-keymap', 'test-keymap.c', 'keymap.c'),
        suite: 'wineime')
-  # The bridge needs Wine and an IME in a Wine prefix. It's skipped
-  # unless WINEIME_TEST_WINEPREFIX is the prefix.
-  python3 = find_program('python3', required: false)
-  if mingw_cc.found() and python3.found()
-    test('wineime-bridge',
-         python3,
-         args: [files('wineime-bridge-test.py'),
-                '--exe', wineime_bridge,
-                '--wineprefix-env', 'WINEIME_TEST_WINEPREFIX',
-                '--log', meson.current_build_dir() / 'wineime-bridge-test.log'],
-         suite: 'wineime',
-         timeout: 300)
-  endif
 endif

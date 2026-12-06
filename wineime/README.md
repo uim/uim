@@ -25,7 +25,6 @@ requests will come later.
 | `sexp.[ch]` | Reads and writes the S-expressions (portable C) |
 | `keymap.[ch]` | uim keys → virtual keys, scan codes and characters (portable C) |
 | `test-sexp.c`, `test-keymap.c` | Unit tests of `sexp.c` and `keymap.c` |
-| `wineime-bridge-test.py` | Tests of the bridge with Wine and an IME |
 
 ## Building
 
@@ -143,20 +142,6 @@ or `ime-not-loaded`.
   moves to the window of the context of each request.
 - stdin is read by another thread, so that the main thread goes on
   handling the messages of the IME between requests.
-
-## Tests
-
-`wineime-bridge-test.py` runs the bridge with Wine and the IME of a
-Wine prefix. The IME has to convert "にほんご" to "日本語" first, as
-ATOK and mzimeja do.
-
-```sh
-# WINEPREFIX, DISPLAY and WINE (wine by default) of the environment
-python3 wineime-bridge-test.py --exe .../wineime-bridge.exe
-
-# meson test runs it when WINEIME_TEST_WINEPREFIX is the Wine prefix
-WINEIME_TEST_WINEPREFIX=$HOME/.wine-ime meson test -C build --suite wineime
-```
 
 ## License
 

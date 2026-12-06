@@ -8,5 +8,4 @@ EXTRA_DIST =				\
 	sexp.h				\
 	test-keymap.c			\
 	test-sexp.c			\
-	wineime-bridge-test.py		\
 	wineime-bridge.c

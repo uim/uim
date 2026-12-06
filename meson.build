@@ -798,7 +798,7 @@ summary({
           'SKK': get_option('skk'),
           'SNI': gio.found(),
           'Wayland': build_wayland,
-          'wineime bridge': mingw_cc.found(),
+          'wineime': mingw_cc.found(),
           'XIM': build_xim,
         },
         section: 'Features')
