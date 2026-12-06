@@ -8,4 +8,6 @@ EXTRA_DIST =				\
 	sexp.h				\
 	test-keymap.c			\
 	test-sexp.c			\
+	test/run.rb			\
+	test/test-wineime-bridge.rb	\
 	wineime-bridge.c

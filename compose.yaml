@@ -118,3 +118,10 @@ services:
       dockerfile: debian-13-wayland.dockerfile
     volumes:
       - .:/source:delegated
+  debian-13-wineime:
+    image: uim/uim-debian-13-wineime
+    build:
+      context: ci/dockerfiles
+      dockerfile: debian-13-wineime.dockerfile
+    volumes:
+      - .:/source:delegated

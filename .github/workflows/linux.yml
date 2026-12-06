@@ -158,6 +158,7 @@ jobs:
           - debian-13-rime
           - debian-13-tqt
           - debian-13-wayland
+          - debian-13-wineime
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

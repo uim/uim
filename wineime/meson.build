@@ -30,4 +30,20 @@ if get_option('tests').allowed()
   test('wineime-keymap',
        executable('test-wineime-keymap', 'test-keymap.c', 'keymap.c'),
        suite: 'wineime')
+  if mingw_cc.found()
+    # The bridge runs on Wine with the IME of the Wine prefix in
+    # WINEIME_TEST_WINEPREFIX. The tests are omitted without it. Ruby
+    # is required only when both wineime and the tests are enabled
+    # explicitly.
+    ruby = find_program('ruby',
+                        disabler: true,
+                        required: (get_option('wineime').enabled() and
+                                   get_option('tests').enabled()))
+    test('wineime-bridge',
+         ruby,
+         args: [files('test' / 'run.rb')],
+         depends: wineime_bridge,
+         env: {'WINEIME_BRIDGE': wineime_bridge.full_path()},
+         suite: 'wineime')
+  endif
 endif
