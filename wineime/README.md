@@ -25,6 +25,7 @@ requests will come later.
 | `sexp.[ch]` | Reads and writes the S-expressions (portable C) |
 | `keymap.[ch]` | uim keys → virtual keys, scan codes and characters (portable C) |
 | `test-sexp.c`, `test-keymap.c` | Unit tests of `sexp.c` and `keymap.c` |
+| `test/` | Tests of the bridge with Wine and an IME |
 
 ## Building
 
@@ -142,6 +143,32 @@ or `ime-not-loaded`.
   moves to the window of the context of each request.
 - stdin is read by another thread, so that the main thread goes on
   handling the messages of the IME between requests.
+
+## Tests
+
+The tests in `test/` run the bridge on Wine with the IME of the Wine
+prefix in `WINEIME_TEST_WINEPREFIX`, and are omitted without it. They
+need Ruby and test-unit, and an X display for Wine such as Xvfb. The
+IME has to convert "にほんご" to "日本語" by Space, as mzimeja and
+ATOK do.
+
+```sh
+WINEIME_TEST_WINEPREFIX=$HOME/.wine-ime meson test -C build wineime-bridge
+```
+
+For example, mzimeja is installed into a Wine prefix as follows on
+Wine 10.0. `mzimeja.ime` and the dictionaries are in `app/` of the
+installer, which `innoextract` extracts.
+
+- `app/x64/mzimeja.ime` goes to `C:\windows\system32`.
+- `app/` goes to `C:\Program Files\mzimeja`, where mzimeja looks for
+  the dictionaries.
+- `"Ime File"="mzimeja.ime"` goes to
+  `HKLM\System\CurrentControlSet\Control\Keyboard Layouts\04110411`,
+  the Japanese keyboard layout that Wine uses in a Japanese locale such
+  as `ja_JP.UTF-8`.
+
+`WINE` is the command of Wine, `wine` by default.
 
 ## License
 
