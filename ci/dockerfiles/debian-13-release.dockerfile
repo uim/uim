@@ -42,6 +42,8 @@ RUN \
     libtool \
     libx11-dev \
     make \
+    meson \
+    ninja-build \
     pkg-config \
     qt5-qmake \
     qt6-base-private-dev \

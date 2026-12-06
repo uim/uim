@@ -44,6 +44,17 @@ make distcheck
 set +x
 echo "::endgroup::"
 
+echo "::group::meson"
+set -x
+# The release tarball must have everything that Meson needs. meson
+# setup fails when a file in meson.build isn't in the tarball.
+rm -rf ~/meson-tarball
+mkdir ~/meson-tarball
+tar xf *.tar.gz -C ~/meson-tarball
+meson setup ~/meson-tarball/build ~/meson-tarball/uim-*/
+set +x
+echo "::endgroup::"
+
 echo "::group::sum"
 set -x
 make sum
