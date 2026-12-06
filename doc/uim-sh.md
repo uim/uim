@@ -1,14 +1,11 @@
-uim-sh
-======
+# uim-sh
 
 uim provides an interactive shell for debugging, batch processing and
 serving as generic inferior process.
 
+## Usage
 
-Usage
------
-
-----------------------------------------------------------------
+```
  uim-sh [options] [file [arg ...]]
   -b
   --batch                 batch mode. suppress shell prompts
@@ -27,35 +24,33 @@ Usage
   --help                  show this help
   file                    absolute path or relative to system scm directory
   arg ...                 string argument(s) for 'main' procedure of the file
-----------------------------------------------------------------
+```
 
+## Examples
 
-Examples
---------
+```console
+$ uim-sh
+uim> (car '(foo bar))
+foo
+uim> #f
+()
+uim> #t
+1
+uim> (not #t)
+()
+uim> ^D
+$
+```
 
-----------------------------------------------------------------
- $ uim-sh
- uim> (car '(foo bar))
- foo
- uim> #f
- ()
- uim> #t
- 1
- uim> (not #t)
- ()
- uim> ^D
- $
-----------------------------------------------------------------
+## Debugging with Emacs
 
+1. Add following form to your .emacs
 
-Debugging with Emacs
---------------------
+   ```emacs-lisp
+   (setq scheme-program-name "uim-sh")
+   ```
 
- 1. Add following form to your .emacs
+2. M-x run-scheme
 
-  (setq scheme-program-name "uim-sh")
-
- 2. M-x run-scheme
-
- 3. You can edit and evaluate any sexps using libuim's Scheme
-    interpreter
+3. You can edit and evaluate any sexps using libuim's Scheme
+   interpreter
