@@ -19,7 +19,7 @@ libuim accepts some enviroment variables mainly for debugging purpose.
   The directories are used instead of the default ones. So they must
   include the directory that has installed-modules.scm and loader.scm
   when it differs from the directory of the other .scm files. See also
-  doc/PACKAGING.
+  doc/packaging.md.
 
 - LIBUIM_SYSTEM_SCM_FILES
 
