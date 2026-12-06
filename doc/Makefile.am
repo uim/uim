@@ -1,7 +1,6 @@
 EXTRA_DIST = \
 	00INDEX \
 	COMPATIBILITY \
-	DOT-UIM \
 	ENV \
 	HELPER-CANDWIN \
 	HELPER-PROTOCOL \
@@ -12,6 +11,7 @@ EXTRA_DIST = \
 	UNIT-TEST \
 	action.md \
 	custom.md \
+	dot-uim.md \
 	karukan.md \
 	packaging.md \
 	rime.md \
@@ -31,7 +31,6 @@ docdocdir = $(docdir)/doc
 docdoc_DATA = \
 	00INDEX \
 	COMPATIBILITY \
-	DOT-UIM \
 	ENV \
 	HELPER-PROTOCOL \
 	KEY \
@@ -41,6 +40,7 @@ docdoc_DATA = \
 	UNIT-TEST \
 	action.md \
 	custom.md \
+	dot-uim.md \
 	karukan.md \
 	packaging.md \
 	tutcode-utf8-migration-guide-ja.md \
