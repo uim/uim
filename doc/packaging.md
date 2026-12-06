@@ -1,5 +1,4 @@
-Notes for Packagers and System Integrators
-==========================================
+# Notes for Packagers and System Integrators
 
 - The option "--enable-debug" and/or "--enable-backtrace" makes uim
   (in accurately, underlying SigScheme interpreter) quite
