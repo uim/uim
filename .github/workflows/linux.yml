@@ -151,6 +151,7 @@ jobs:
           - debian-13-emacs
           - debian-13-gtk3
           - debian-13-gtk4
+          - debian-13-i386
           - debian-13-ibus
           - debian-13-mozc
           - debian-13-qt5
@@ -159,7 +160,10 @@ jobs:
           - debian-13-tqt
           - debian-13-wayland
           - debian-13-wineime
-    runs-on: ubuntu-latest
+    # Docker 29.4.2 on ubuntu-26.04 blocks socketcall(2) that i386 glibc
+    # uses for all socket operations, so debian-13-i386 can't run there:
+    # https://github.com/actions/runner-images/issues/14790
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7

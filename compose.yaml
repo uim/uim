@@ -55,6 +55,14 @@ services:
       dockerfile: debian-13-gtk3.dockerfile
     volumes:
       - .:/source:delegated
+  debian-13-i386:
+    image: uim/uim-debian-13-i386
+    platform: linux/386
+    build:
+      context: ci/dockerfiles
+      dockerfile: debian-13-i386.dockerfile
+    volumes:
+      - .:/source:delegated
   debian-13-ibus:
     image: uim/uim-debian-13-ibus
     build:
