@@ -159,6 +159,10 @@ class TestWineimeBridge < Test::Unit::TestCase
         "(#{object.collect {|element| format_request(element)}.join(" ")})"
       when String
         "\"#{object.gsub(/[\"\\\n\r\t]/, ESCAPES)}\""
+      when true
+        "#t"
+      when false
+        "#f"
       else
         object.to_s
       end
@@ -168,7 +172,8 @@ class TestWineimeBridge < Test::Unit::TestCase
     #  (output . ((consumed . #t)
     #             (preedit . ((cursor . 4)
     #                         (segments . ((input . "にほんご")))))
-    #             (candidates . ((kind . conversion) ... (items . ("日本語" ...)))))))
+    #             (candidates . ((kind . conversion) ... (items . ("日本語" ...))))
+    #             (mode . ((open . #t) (input-mode . hiragana) ...)))))
     # ->
     # {
     #   "event-id": 1,
@@ -176,6 +181,7 @@ class TestWineimeBridge < Test::Unit::TestCase
     #     consumed: true,
     #     preedit: {cursor: 4, segments: [[:input, "にほんご"]]},
     #     candidates: {kind: :conversion, ..., items: ["日本語", ...]},
+    #     mode: {open: true, "input-mode": :hiragana, ...},
     #   },
     # }
     def parse_response(line)
@@ -192,6 +198,7 @@ class TestWineimeBridge < Test::Unit::TestCase
         if output[:candidates]
           output[:candidates] = alist_to_hash(output[:candidates])
         end
+        output[:mode] = alist_to_hash(output[:mode]) if output[:mode]
         response[:output] = output
       end
       response
@@ -290,6 +297,11 @@ class TestWineimeBridge < Test::Unit::TestCase
       def setup
         super do
           @context = create_context
+          # The IME keeps its mode between processes, so that a test
+          # starts from hiragana in roman input.
+          request(:SetOpen, true)
+          request(:SetConversionMode, :hiragana)
+          request(:SetInputRule, :roman)
           yield
         end
       end
@@ -317,12 +329,25 @@ class TestWineimeBridge < Test::Unit::TestCase
                          cursor: 4,
                          segments: [[:input, "にほんご"]],
                        },
+                       mode: mode,
                      },
                      type("nihongo"))
       end
 
       def request(command, *arguments)
         @bridge.request(command, @context, *arguments)[:output]
+      end
+
+      # IME_CMODE_* of mzimeja: NATIVE 1, KATAKANA 2, FULLSHAPE 8 and
+      # ROMAN 16.
+      def mode(input_mode=:hiragana, conversion=25, open: true, roman: true)
+        {
+          open: open,
+          "input-mode": input_mode,
+          roman: roman,
+          conversion: conversion,
+          sentence: 0,
+        }
       end
 
       def nihongo_candidates(selected)
@@ -345,6 +370,7 @@ class TestWineimeBridge < Test::Unit::TestCase
                          segments: [[:"target-converted", "日本語"]],
                        },
                        candidates: nihongo_candidates(0),
+                       mode: mode,
                      },
                      press(" ".ord))
       end
@@ -359,6 +385,7 @@ class TestWineimeBridge < Test::Unit::TestCase
                          segments: [[:"target-converted", "ニホンゴ"]],
                        },
                        candidates: nihongo_candidates(2),
+                       mode: mode,
                      },
                      request(:SelectCandidate, 2))
       end
@@ -373,18 +400,19 @@ class TestWineimeBridge < Test::Unit::TestCase
                          cursor: 1,
                          segments: [[:input, "あ"]],
                        },
+                       mode: mode,
                      },
                      press("a".ord))
       end
 
       def test_submit
         type("nihongo")
-        assert_equal({result: "にほんご"}, request(:Submit))
+        assert_equal({result: "にほんご", mode: mode}, request(:Submit))
       end
 
       def test_cancel
         type("nihongo")
-        assert_equal({}, request(:Cancel))
+        assert_equal({mode: mode}, request(:Cancel))
       end
 
       def test_convert_request
@@ -395,6 +423,7 @@ class TestWineimeBridge < Test::Unit::TestCase
                          segments: [[:"target-converted", "日本語"]],
                        },
                        candidates: nihongo_candidates(0),
+                       mode: mode,
                      },
                      request(:Convert))
       end
@@ -407,6 +436,7 @@ class TestWineimeBridge < Test::Unit::TestCase
                          cursor: 4,
                          segments: [[:input, "にほんご"]],
                        },
+                       mode: mode,
                      },
                      request(:Revert))
       end
@@ -414,7 +444,7 @@ class TestWineimeBridge < Test::Unit::TestCase
       def test_commit
         type("nihongo")
         press(" ".ord)
-        assert_equal({consumed: true, result: "日本語"},
+        assert_equal({consumed: true, result: "日本語", mode: mode},
                      press(:return))
       end
 
@@ -427,6 +457,7 @@ class TestWineimeBridge < Test::Unit::TestCase
                          cursor: 4,
                          segments: [[:input, "にほんご"]],
                        },
+                       mode: mode,
                      },
                      type("go"))
       end
@@ -443,7 +474,64 @@ class TestWineimeBridge < Test::Unit::TestCase
       end
 
       def test_no_virtual_key
-        assert_equal({consumed: false}, press(0x1F600))
+        assert_equal({consumed: false, mode: mode}, press(0x1F600))
+      end
+
+      def test_create_context
+        response = @bridge.request(:CreateContext)
+        assert_equal([:open, :"input-mode", :roman, :conversion, :sentence],
+                     response[:output][:mode].keys)
+      end
+
+      def test_get_state
+        assert_equal({mode: mode}, request(:GetState))
+      end
+
+      data("katakana" => [:katakana, 27, "カ"],
+           "half-katakana" => [:"half-katakana", 19, "ｶ"],
+           "full-ascii" => [:"full-ascii", 24, "ｋａ"])
+      def test_set_conversion_mode(data)
+        input_mode, conversion, preedit = data
+        assert_equal({mode: mode(input_mode, conversion)},
+                     request(:SetConversionMode, input_mode))
+        assert_equal(preedit,
+                     type("ka")[:preedit][:segments].collect(&:last).join)
+      end
+
+      def test_set_conversion_mode_half_ascii
+        assert_equal({mode: mode(:"half-ascii", 16)},
+                     request(:SetConversionMode, :"half-ascii"))
+      end
+
+      def test_set_conversion_mode_unknown
+        response = @bridge.request(:SetConversionMode, @context, :unknown)
+        assert_equal(:"bad-request", response[:error])
+      end
+
+      def test_set_open_false
+        closed = mode(:direct, 16, open: false)
+        assert_equal({mode: closed}, request(:SetOpen, false))
+        assert_equal({consumed: false, mode: closed}, press("a".ord))
+      end
+
+      def test_set_open_true
+        request(:SetOpen, false)
+        assert_equal({mode: mode}, request(:SetOpen, true))
+      end
+
+      def test_set_open_not_boolean
+        response = @bridge.request(:SetOpen, @context, 1)
+        assert_equal(:"bad-request", response[:error])
+      end
+
+      def test_set_input_rule_kana
+        assert_equal({mode: mode(:hiragana, 9, roman: false)},
+                     request(:SetInputRule, :kana))
+      end
+
+      def test_set_input_rule_roman
+        request(:SetInputRule, :kana)
+        assert_equal({mode: mode}, request(:SetInputRule, :roman))
       end
     end
   end

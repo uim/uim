@@ -620,6 +620,35 @@ put_candidates(sbuf *b, ctx *c, BOOL converting)
   free(cl);
 }
 
+static const char *
+input_mode_name(BOOL open, DWORD conv)
+{
+  if (!open)
+    return "direct";
+  if (conv & IME_CMODE_NATIVE) {
+    if (conv & IME_CMODE_KATAKANA)
+      return (conv & IME_CMODE_FULLSHAPE) ? "katakana" : "half-katakana";
+    return "hiragana";
+  }
+  return (conv & IME_CMODE_FULLSHAPE) ? "full-ascii" : "half-ascii";
+}
+
+static void
+put_mode(sbuf *b, ctx *c)
+{
+  DWORD conv = 0, sent = 0;
+  BOOL open = ImmGetOpenStatus(c->himc);
+  ImmGetConversionStatus(c->himc, &conv, &sent);
+  sb_printf(b,
+            "(mode . ((open . %s)(input-mode . %s)(roman . %s)(conversion . "
+            "%lu)(sentence . %lu)))",
+            open ? "#t" : "#f",
+            input_mode_name(open, conv),
+            (conv & IME_CMODE_ROMAN) ? "#t" : "#f",
+            (unsigned long)conv,
+            (unsigned long)sent);
+}
+
 /* Writes (output . (...)). If CONSUMED is negative, consumed isn't
  * written. */
 static void
@@ -637,6 +666,7 @@ put_output(sbuf *b, ctx *c, int consumed)
   }
   put_preedit(b, c, &converting);
   put_candidates(b, c, converting);
+  put_mode(b, c);
   sb_puts(b, "))");
 }
 
@@ -726,6 +756,28 @@ put_hello(sbuf *b)
 
 /* ---------- requests ---------- */
 
+static DWORD
+conv_from_symbol(const sx *x, DWORD cur, BOOL *ok)
+{
+  DWORD keep =
+    cur & ~(DWORD)(IME_CMODE_NATIVE | IME_CMODE_KATAKANA | IME_CMODE_FULLSHAPE);
+  *ok = TRUE;
+  if (sx_is_sym(x, "hiragana"))
+    return keep | IME_CMODE_NATIVE | IME_CMODE_FULLSHAPE;
+  if (sx_is_sym(x, "katakana"))
+    return keep | IME_CMODE_NATIVE | IME_CMODE_FULLSHAPE | IME_CMODE_KATAKANA;
+  if (sx_is_sym(x, "half-katakana"))
+    return keep | IME_CMODE_NATIVE | IME_CMODE_KATAKANA;
+  if (sx_is_sym(x, "full-ascii"))
+    return keep | IME_CMODE_FULLSHAPE;
+  if (sx_is_sym(x, "half-ascii"))
+    return keep;
+  if (x && x->t == SX_INT)
+    return (DWORD)x->i;
+  *ok = FALSE;
+  return cur;
+}
+
 static void
 reply_error(sbuf *b, const char *sym, const char *fmt, ...)
 {
@@ -797,6 +849,10 @@ dispatch(const sx *req, sbuf *b)
       "Cancel",
       "Revert",
       "Convert",
+      "SetOpen",
+      "SetConversionMode",
+      "SetInputRule",
+      "GetState",
     };
     size_t i;
     for (i = 0; i < sizeof ctx_commands / sizeof ctx_commands[0]; i++)
@@ -873,6 +929,48 @@ dispatch(const sx *req, sbuf *b)
                                : CPS_CONVERT;
     ctx_activate(c);
     ImmNotifyIME(c->himc, NI_COMPOSITIONSTR, a, 0);
+    drain_messages();
+    put_output(b, c, -1);
+    return FALSE;
+  }
+  if (!strcmp(name, "SetOpen")) {
+    const sx *x = sx_nth(req, 3);
+    if (!x || x->t != SX_BOOL) {
+      reply_error(b, "bad-request", "SetOpen CONTEXT #t|#f");
+      return FALSE;
+    }
+    ctx_activate(c);
+    ImmSetOpenStatus(c->himc, x->i ? TRUE : FALSE);
+    drain_messages();
+    put_output(b, c, -1);
+    return FALSE;
+  }
+  if (!strcmp(name, "SetConversionMode") || !strcmp(name, "SetInputRule")) {
+    const sx *x = sx_nth(req, 3);
+    DWORD conv = 0, sent = 0, nc;
+    BOOL ok = TRUE;
+    ctx_activate(c);
+    ImmGetConversionStatus(c->himc, &conv, &sent);
+    if (name[3] == 'C')
+      nc = conv_from_symbol(x, conv, &ok);
+    else if (sx_is_sym(x, "roman"))
+      nc = conv | IME_CMODE_ROMAN;
+    else if (sx_is_sym(x, "kana"))
+      nc = conv & ~(DWORD)IME_CMODE_ROMAN;
+    else {
+      ok = FALSE;
+      nc = conv;
+    }
+    if (!ok) {
+      reply_error(b, "bad-request", "unknown mode");
+      return FALSE;
+    }
+    ImmSetConversionStatus(c->himc, nc, sent);
+    drain_messages();
+    put_output(b, c, -1);
+    return FALSE;
+  }
+  if (!strcmp(name, "GetState")) {
     drain_messages();
     put_output(b, c, -1);
     return FALSE;
