@@ -273,7 +273,6 @@ uim_sizeof_sexp_str(const char *sexp_tmpl, ...)
 {
   va_list ap;
   int len, size;
-  int tmp;
   const char *sexp_tmpl_end, *escp = sexp_tmpl, *strarg;
   char fmtchr;
 
@@ -286,7 +285,7 @@ uim_sizeof_sexp_str(const char *sexp_tmpl, ...)
       fmtchr = *escp++;
       switch (fmtchr) {
       case 'd':
-	tmp = va_arg(ap, int);
+	(void)va_arg(ap, int);
 	len += MAX_LENGTH_OF_INT_AS_STR;
 	break;
       case 's':
@@ -396,7 +395,7 @@ static char *
 c_list_to_str(const void *const *list, char *(*mapper)(const void *elem), const char *sep)
 {
   size_t buf_size;
-  char *buf, *bufp, *str;
+  char *buf, *str;
   const void *const *elem;
 
   buf_size = sizeof(char);
@@ -410,14 +409,11 @@ c_list_to_str(const void *const *list, char *(*mapper)(const void *elem), const 
   buf = (char *)malloc(buf_size);
   buf[0] = '\0';
 
-  for (bufp = buf, elem = list; *elem; elem++) {
-    if (elem != list) {
+  for (elem = list; *elem; elem++) {
+    if (elem != list)
       strlcat(buf, sep, buf_size);
-      bufp += strlen(sep);
-    }
     str = (*mapper)(*elem);
     strlcat(buf, str, buf_size);
-    bufp += strlen(str);
     free(str);
   }
 
