@@ -14,8 +14,8 @@ It talks to the IME directly, without a canna server. It isn't wime
 and doesn't use its code (see [Acknowledgements](#acknowledgements)).
 
 The bridge types keys, reads the preedit, the candidates and the
-committed string, and selects, commits and cancels. The input modes
-and the other requests will come later.
+committed string, selects, commits and cancels, and sets the input
+mode. The other requests will come later.
 
 ## Files
 
@@ -87,6 +87,10 @@ or `ime-not-loaded`.
 | `(N Cancel C)` | The same. CPS_CANCEL |
 | `(N Revert C)` | The same. CPS_REVERT |
 | `(N Convert C)` | The same. CPS_CONVERT |
+| `(N SetOpen C #t/#f)` | The same. Turns the IME on or off (`ImmSetOpenStatus()`) |
+| `(N SetConversionMode C MODE)` | The same. MODE is `hiragana` `katakana` `half-katakana` `full-ascii` `half-ascii`, or the bits of `IME_CMODE_*` as an integer. The other bits, such as `IME_CMODE_ROMAN`, are kept |
+| `(N SetInputRule C RULE)` | The same. RULE is `roman` or `kana` (`IME_CMODE_ROMAN`) |
+| `(N GetState C)` | The same. Changes nothing |
 | `(N Quit)` | Nothing. Exits after the response |
 
 ### Keys (`PressKey`)
@@ -120,12 +124,21 @@ or `ime-not-loaded`.
                 (selected . 0)             ; starts at 0
                 (page-start . 0)
                 (page-size . 9)
-                (items . ("今日" "2026/11/26" ...)))))
+                (items . ("今日" "2026/11/26" ...))))
+ (mode . ((open . #t)
+          (input-mode . hiragana)          ; or direct while the IME is off
+          (roman . #t)
+          (conversion . 25)                ; IME_CMODE_* of ImmGetConversionStatus()
+          (sentence . 8))))                ; IME_SMODE_*
 ```
 
 - Each response has the whole state, not the difference. `preedit` is
   left out while nothing is composed, and `candidates` while the
   candidate list is closed.
+- `mode` is always there. `input-mode` is `direct` while the IME is off,
+  and otherwise one of the modes of `SetConversionMode` that the bits of
+  `conversion` give. The IME of a new context is on, in the input mode
+  that the IME keeps: mzimeja keeps it even between processes.
 - `candidates` is the first candidate list of the IME
   (`ImmGetCandidateListW()` with 0), while the IME has it open
   (`IMN_OPENCANDIDATE`). The IME doesn't show its candidate window: uim
