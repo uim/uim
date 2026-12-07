@@ -2,7 +2,7 @@
 
   uim-ipc.c: Utility functions for inter process communication.
 
-  Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -200,12 +200,12 @@ uim_ipc_open_command_with_option(pid_t old_pid,
     if (uim_issetugid()) {
       int cmd_len = strlen(command) + 30;
       char *fullpath_command = uim_malloc(cmd_len);
-      char *cmd_name = strrchr(command, '/');
+      const char *cmd_name = strrchr(command, '/');
 
       if (cmd_name && cmd_name[1] != '\0')
 	cmd_name++;
       else
-	cmd_name = (char *)command;
+	cmd_name = command;
       /*if (setuid(getuid())!=0) abort();*/ /* discarding privilege */
       
       snprintf(fullpath_command, cmd_len, "/usr/local/bin/%s", cmd_name);
