@@ -315,16 +315,6 @@ static const int STRING = 7;
 static const int KEY = 8;
 static const int ERROR = 9;
 
-
-#ifndef isalnum
-static inline bool isalnum(char c)
-{
-     return ('0' <= c && c <= '9') ||
-         ('A' <= c && c <= 'Z') ||
-         ('a' <= c && c <= 'z');
-}
-#endif
-
 static int
 nexttoken(FILE *fp, char **tokenbuf, int *lastch, size_t *buflen)
 {
