@@ -228,12 +228,15 @@ class TestWineimeBridge < Test::Unit::TestCase
     omit("#{@wine} isn't found") unless executable?(@wine)
     @env = {"WINEPREFIX" => wineprefix}
     @env["WINEDEBUG"] = "-all" unless ENV.key?("WINEDEBUG")
-    @bridge = Bridge.new(@wine, ENV["WINEIME_BRIDGE"], @env)
-    @bridge.start
+    if start_bridge_automatically?
+      start_bridge(*bridge_arguments)
+    else
+      @bridge = nil
+    end
     begin
       yield
     ensure
-      @bridge.close
+      @bridge&.close
     end
   end
 
@@ -242,6 +245,22 @@ class TestWineimeBridge < Test::Unit::TestCase
     ENV["PATH"].split(File::PATH_SEPARATOR).any? do |dir|
       File.executable?(File.join(dir, command))
     end
+  end
+
+  # Override this with false to start the bridge by start_bridge in each
+  # test.
+  def start_bridge_automatically?
+    true
+  end
+
+  # The command line arguments of the bridge started by setup.
+  def bridge_arguments
+    []
+  end
+
+  def start_bridge(*arguments)
+    @bridge = Bridge.new(@wine, ENV["WINEIME_BRIDGE"], @env)
+    @bridge.start(*arguments)
   end
 
   def test_not_ready
@@ -253,37 +272,40 @@ class TestWineimeBridge < Test::Unit::TestCase
     assert_equal(0, @bridge.close)
   end
 
-  # Restarts the bridge with ARGUMENTS.
-  def restart(*arguments)
-    @bridge.close
-    @bridge = Bridge.new(@wine, ENV["WINEIME_BRIDGE"], @env)
-    @bridge.start(*arguments)
-  end
-
   sub_test_case("--hkl") do
+    def start_bridge_automatically?
+      false
+    end
+
     def test_hkl
+      # The keyboard layout of the IME depends on the Wine prefix.
+      start_bridge
       hkl = @bridge.request(:Hello)[:hkl]
-      restart("--hkl=#{hkl}")
+      @bridge.close
+      start_bridge("--hkl=#{hkl}")
       response = @bridge.request(:Hello)
       assert_equal([hkl, nil], [response[:hkl], response[:error]])
     end
 
     def test_no_ime
       # US English has no IME.
-      restart("--hkl=00000409")
+      start_bridge("--hkl=00000409")
       assert_equal(:"no-ime", @bridge.request(:Hello)[:error])
     end
 
     def test_invalid
-      restart("--hkl=xyz")
+      start_bridge("--hkl=xyz")
       assert_equal(:"no-ime", @bridge.request(:Hello)[:error])
     end
   end
 
   sub_test_case("--timeout") do
+    def bridge_arguments
+      ["--debug", "--timeout=500"]
+    end
+
     def setup
       super do
-        restart("--debug", "--timeout=500")
         @bridge.request(:Hello)
         yield
       end
