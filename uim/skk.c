@@ -1623,7 +1623,7 @@ find_cand_array_lisp(dic_info *skk_dic, uim_lisp head_, uim_lisp okuri_head_,
 static int
 is_purged_cand(const char *str)
 {
-  char *p;
+  const char *p;
 
   p = strstr(str, "(skk-ignore-dic-word ");
   if (p == str)
@@ -1699,9 +1699,9 @@ expand_str(const char *p)
 static char **
 get_purged_words(const char *str)
 {
-  char *p;
+  const char *p;
   char **words = NULL;
-  char *word = NULL;
+  const char *word = NULL;
   int nr = 0;
   int open = 0;
   int len = 0;
@@ -1710,7 +1710,7 @@ get_purged_words(const char *str)
   if (!p)
     return NULL;
 
-  p = first_space(p);
+  p += strcspn(p, " ");
   if (*p == '\0')
     return NULL;
   p++;
@@ -2243,11 +2243,11 @@ skk_replace_numeric(uim_lisp head_)
   return MAKE_STR_DIRECTLY(str);
 }
 
-static char *
+static const char *
 find_numeric_conv_method4_mark(const char *cand, int *nth)
 {
   int i, len;
-  char *p;
+  const char *p;
 
   len = strlen(cand);
 
@@ -2355,7 +2355,7 @@ skk_get_nth_candidate(uim_lisp skk_dic_, uim_lisp nth_,
   struct skk_cand_array *ca, *subca;
   int i, j, k = 0;
   const char *cands = NULL;
-  char *p;
+  const char *p;
   const char *numstr;
   int method_place = 0;
   int sublen, newlen;
@@ -4332,7 +4332,8 @@ skk_remove_annotation(uim_lisp str_)
 static char *
 eval_candidate_with_concat(const char *cand)
 {
-  char *p, *q, *str;
+  const char *p, *q;
+  char *str;
   char *expanded_str;
   size_t len;
 
