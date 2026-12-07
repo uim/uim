@@ -167,13 +167,15 @@ class TestWineimeBridge < Test::Unit::TestCase
     # ((event-id . 1)
     #  (output . ((consumed . #t)
     #             (preedit . ((cursor . 4)
-    #                         (segments . ((input . "にほんご"))))))))
+    #                         (segments . ((input . "にほんご")))))
+    #             (candidates . ((kind . conversion) ... (items . ("日本語" ...)))))))
     # ->
     # {
     #   "event-id": 1,
     #   output: {
     #     consumed: true,
     #     preedit: {cursor: 4, segments: [[:input, "にほんご"]]},
+    #     candidates: {kind: :conversion, ..., items: ["日本語", ...]},
     #   },
     # }
     def parse_response(line)
@@ -186,6 +188,9 @@ class TestWineimeBridge < Test::Unit::TestCase
             [segment.car, segment.cdr]
           end
           output[:preedit] = preedit
+        end
+        if output[:candidates]
+          output[:candidates] = alist_to_hash(output[:candidates])
         end
         response[:output] = output
       end
@@ -316,6 +321,21 @@ class TestWineimeBridge < Test::Unit::TestCase
                      type("nihongo"))
       end
 
+      def request(command, *arguments)
+        @bridge.request(command, @context, *arguments)[:output]
+      end
+
+      def nihongo_candidates(selected)
+        {
+          kind: :conversion,
+          count: 4,
+          selected: selected,
+          "page-start": 0,
+          "page-size": 4,
+          items: ["日本語", "にほんご", "ニホンゴ", "ﾆﾎﾝｺﾞ"],
+        }
+      end
+
       def test_convert
         type("nihongo")
         assert_equal({
@@ -324,8 +344,71 @@ class TestWineimeBridge < Test::Unit::TestCase
                          cursor: 3,
                          segments: [[:"target-converted", "日本語"]],
                        },
+                       candidates: nihongo_candidates(0),
                      },
                      press(" ".ord))
+      end
+
+      def test_select_candidate
+        type("nihongo")
+        press(" ".ord)
+        # Not committed, so that the IME doesn't learn "ニホンゴ".
+        assert_equal({
+                       preedit: {
+                         cursor: 4,
+                         segments: [[:"target-converted", "ニホンゴ"]],
+                       },
+                       candidates: nihongo_candidates(2),
+                     },
+                     request(:SelectCandidate, 2))
+      end
+
+      def test_type_while_converting
+        type("nihongo")
+        press(" ".ord)
+        assert_equal({
+                       consumed: true,
+                       result: "日本語",
+                       preedit: {
+                         cursor: 1,
+                         segments: [[:input, "あ"]],
+                       },
+                     },
+                     press("a".ord))
+      end
+
+      def test_submit
+        type("nihongo")
+        assert_equal({result: "にほんご"}, request(:Submit))
+      end
+
+      def test_cancel
+        type("nihongo")
+        assert_equal({}, request(:Cancel))
+      end
+
+      def test_convert_request
+        type("nihongo")
+        assert_equal({
+                       preedit: {
+                         cursor: 3,
+                         segments: [[:"target-converted", "日本語"]],
+                       },
+                       candidates: nihongo_candidates(0),
+                     },
+                     request(:Convert))
+      end
+
+      def test_revert
+        type("nihongo")
+        press(" ".ord)
+        assert_equal({
+                       preedit: {
+                         cursor: 4,
+                         segments: [[:input, "にほんご"]],
+                       },
+                     },
+                     request(:Revert))
       end
 
       def test_commit

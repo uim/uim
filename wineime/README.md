@@ -13,9 +13,9 @@ uim ⇄ stdin/stdout ⇄ wine wineime-bridge.exe ⇄ imm32 ⇄ ATOK36W.IME
 It talks to the IME directly, without a canna server. It isn't wime
 and doesn't use its code (see [Acknowledgements](#acknowledgements)).
 
-This is the minimum bridge: it types keys and reads the preedit and the
-committed string. The candidates, the input modes and the other
-requests will come later.
+The bridge types keys, reads the preedit, the candidates and the
+committed string, and selects, commits and cancels. The input modes
+and the other requests will come later.
 
 ## Files
 
@@ -82,6 +82,11 @@ or `ime-not-loaded`.
 | `(N CreateContext)` | `(context-id . C)(output . OUTPUT)`. The IME of the context is on |
 | `(N DeleteContext C)` | `(context-id . C)` |
 | `(N PressKey C KEY MODS)` | `(context-id . C)(output . OUTPUT)` with `consumed` |
+| `(N SelectCandidate C INDEX)` | The same without `consumed`. INDEX starts at 0. Moves the highlight without committing |
+| `(N Submit C)` | The same. CPS_COMPLETE: commits what is being composed |
+| `(N Cancel C)` | The same. CPS_CANCEL |
+| `(N Revert C)` | The same. CPS_REVERT |
+| `(N Convert C)` | The same. CPS_CONVERT |
 | `(N Quit)` | Nothing. Exits after the response |
 
 ### Keys (`PressKey`)
@@ -109,11 +114,22 @@ or `ime-not-loaded`.
  (preedit . ((cursor . 0)                  ; in code points
              (segments . ((target-converted . "今日は")
                           (converted . "いい")
-                          (converted . "天気ですね"))))))
+                          (converted . "天気ですね")))))
+ (candidates . ((kind . conversion)        ; or prediction while typing
+                (count . 46)
+                (selected . 0)             ; starts at 0
+                (page-start . 0)
+                (page-size . 9)
+                (items . ("今日" "2026/11/26" ...)))))
 ```
 
-- Each response has the whole preedit, not the difference. `preedit`
-  is left out while nothing is composed.
+- Each response has the whole state, not the difference. `preedit` is
+  left out while nothing is composed, and `candidates` while the
+  candidate list is closed.
+- `candidates` is the first candidate list of the IME
+  (`ImmGetCandidateListW()` with 0), while the IME has it open
+  (`IMN_OPENCANDIDATE`). The IME doesn't show its candidate window: uim
+  shows it.
 - `segments` are the clauses (GCS_COMPCLAUSE). The attribute of a
   segment is the one of its first character: `input`
   `target-converted` `converted` `target-notconverted` `input-error`
@@ -139,6 +155,9 @@ or `ime-not-loaded`.
 - The preedit is read from the input context for every response,
   instead of being followed through the messages. Only the result
   string is taken from `WM_IME_COMPOSITION` (`GCS_RESULTSTR`).
+- `SelectCandidate` sends `NI_SELECTCANDIDATESTR` with the candidate
+  list 0, as `ImmNotifyIME()` documents, and again with 1 if the
+  selection hasn't moved: mzimeja 1.0.1.7 takes the index from 1.
 - Each context has a hidden window and an input context. The focus
   moves to the window of the context of each request.
 - stdin is read by another thread, so that the main thread goes on
