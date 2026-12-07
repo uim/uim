@@ -242,7 +242,8 @@ uim_sqlite3_column_int(uim_lisp pStmt_, uim_lisp iCol_)
 static uim_lisp
 uim_sqlite3_column_text(uim_lisp pStmt_, uim_lisp iCol_)
 {
-  const unsigned char *ret = sqlite3_column_text(C_PTR(pStmt_), C_INT(iCol_));
+  const char *ret =
+    (const char *)sqlite3_column_text(C_PTR(pStmt_), C_INT(iCol_));
   if (ret)
     return MAKE_STR(ret);
   return uim_scm_f();
@@ -251,7 +252,7 @@ static uim_lisp
 uim_sqlite3_column_blob(uim_lisp pStmt_, uim_lisp iCol_)
 {
   /* XXX */
-  const unsigned char *ret = sqlite3_column_blob(C_PTR(pStmt_), C_INT(iCol_));
+  const char *ret = sqlite3_column_blob(C_PTR(pStmt_), C_INT(iCol_));
   if (ret)
     return MAKE_STR(ret);
   return uim_scm_f();
