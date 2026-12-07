@@ -153,6 +153,14 @@ static void *convertToCString(uim_lisp str)
     return uim_scm_c_str(str);
 }
 
+// Frees an array made by uim_scm_list2array() with convertToCString().
+static void freeCStringArray(void **array, size_t len)
+{
+    for (size_t i = 0; i < len; i++)
+        free(array[i]);
+    free(array);
+}
+
 static void *initTableInternal(void *)
 {
     uim_lisp list = uim_scm_symbol_value("uim-candwin-prog-layout");
@@ -166,7 +174,7 @@ static void *initTableInternal(void *)
     }
     char *table = static_cast<char *>(malloc(TABLE_NR_CELLS * sizeof(char)));
     if (!table) {
-        free(array);
+        freeCStringArray(array, len);
         return DEFAULT_TABLE;
     }
     for (int i = 0; i < TABLE_NR_CELLS; i++) {
@@ -178,7 +186,7 @@ static void *initTableInternal(void *)
         // XXX: only use first char
         table[i] = str[0];
     }
-    free(array);
+    freeCStringArray(array, len);
     return table;
 }
 
