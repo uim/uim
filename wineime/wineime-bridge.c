@@ -143,6 +143,7 @@ static struct
   /* the request being handled, for the watchdog */
   volatile LONG busy_since, busy_limit;
   long long cur_event;
+  volatile LONG exiting; /* no response is written while exiting */
   HANDLE out, err;
   CRITICAL_SECTION out_lock; /* the watchdog writes too */
   /* the queue of the lines of stdin */
@@ -1065,16 +1066,21 @@ busy_begin(DWORD limit)
   InterlockedExchange(&G.busy_since, (LONG)(GetTickCount() | 1));
 }
 
-static void
+/* Ends the request. FALSE if the watchdog has taken it as timed out: it
+ * writes the response and exits then. */
+static BOOL
 busy_end(void)
 {
-  InterlockedExchange(&G.busy_since, 0);
+  return InterlockedExchange(&G.busy_since, 0) != 0;
 }
 
 static void
 cleanup_and_exit(UINT code)
 {
-  busy_begin(G.timeout_ms); /* to exit even if the IME hangs here */
+  /* To exit even if the IME hangs here, without a response: the one of
+   * Quit is already written, and nobody reads it after the EOF of stdin. */
+  InterlockedExchange(&G.exiting, 1);
+  busy_begin(G.timeout_ms);
   while (G.ctxs)
     ctx_delete(G.ctxs);
   ExitProcess(code);
@@ -1114,7 +1120,10 @@ handle_line(const char *line, size_t len)
                                                   : G.timeout_ms);
     sb_printf(&b, "((event-id . %lld)", eid);
     quit = dispatch(req, &b);
-    busy_end();
+    if (!busy_end()) {
+      /* The watchdog writes the timeout instead and exits. */
+      Sleep(INFINITE);
+    }
   }
   sb_putc(&b, ')');
   if (b.oom) {
@@ -1147,16 +1156,25 @@ watchdog(void *arg)
     limit = G.busy_limit;
     /* since is GetTickCount()|1, so it's 1 more than GetTickCount() in
      * the millisecond when the request started. Unsigned, the
-     * difference would be huge and time out at once (a bug of 0.1.0),
-     * so it's compared signed. */
+     * difference would be huge and time out at once, so it's compared
+     * signed. */
     if (since && (LONG)(GetTickCount() - (DWORD)since) > limit) {
       char m[256];
-      int n = snprintf(m,
-                       sizeof m,
-                       "((event-id . %lld)(error . timeout)(message . \"the "
-                       "IME did not respond in %ld ms\"))",
-                       (long long)G.cur_event,
-                       (long)limit);
+      int n;
+      /* Only one of the main thread (busy_end()) and the watchdog gets
+       * since back, so the request gets one response. */
+      if (InterlockedCompareExchange(&G.busy_since, 0, since) != since)
+        continue;
+      if (G.exiting) {
+        logmsg("timeout (%ld ms) while exiting", (long)limit);
+        ExitProcess(3);
+      }
+      n = snprintf(m,
+                   sizeof m,
+                   "((event-id . %lld)(error . timeout)(message . \"the "
+                   "IME did not respond in %ld ms\"))",
+                   (long long)G.cur_event,
+                   (long)limit);
       logmsg("timeout (%ld ms) in event %lld; exiting",
              (long)limit,
              (long long)G.cur_event);
@@ -1167,7 +1185,6 @@ watchdog(void *arg)
   return 0;
 }
 
-/* ---------- stdin ---------- */
 /* ---------- stdin ---------- */
 
 /* stdin is read in another thread, so that the main thread goes on
