@@ -367,8 +367,8 @@ filter_key(uim_context uc, int key, int state, uim_bool is_press)
   if (ISASCII(key)) {
     protected = key_ = MAKE_INT(key);
   }
-  else if (sym = get_sym(key)) {
-    protected = key_ = MAKE_SYM(get_sym(key));
+  else if ((sym = get_sym(key))) {
+    protected = key_ = MAKE_SYM(sym);
   }
   else if (ISLATIN1(key)) {
     protected = key_ = MAKE_INT(key);
