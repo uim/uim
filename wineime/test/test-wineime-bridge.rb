@@ -117,9 +117,12 @@ class TestWineimeBridge < Test::Unit::TestCase
       @exit_status = nil
     end
 
-    def start
+    def start(*arguments)
       # The bridge writes UTF-8 regardless of the locale.
-      @io = IO.popen(@env, [@wine, @path], "r+", external_encoding: "UTF-8")
+      @io = IO.popen(@env,
+                     [@wine, @path, *arguments],
+                     "r+",
+                     external_encoding: "UTF-8")
     end
 
     def request(command, *arguments)
@@ -221,11 +224,11 @@ class TestWineimeBridge < Test::Unit::TestCase
     if wineprefix.nil? or wineprefix.empty?
       omit("WINEIME_TEST_WINEPREFIX isn't set")
     end
-    wine = ENV["WINE"] || "wine"
-    omit("#{wine} isn't found") unless executable?(wine)
-    env = {"WINEPREFIX" => wineprefix}
-    env["WINEDEBUG"] = "-all" unless ENV.key?("WINEDEBUG")
-    @bridge = Bridge.new(wine, ENV["WINEIME_BRIDGE"], env)
+    @wine = ENV["WINE"] || "wine"
+    omit("#{@wine} isn't found") unless executable?(@wine)
+    @env = {"WINEPREFIX" => wineprefix}
+    @env["WINEDEBUG"] = "-all" unless ENV.key?("WINEDEBUG")
+    @bridge = Bridge.new(@wine, ENV["WINEIME_BRIDGE"], @env)
     @bridge.start
     begin
       yield
@@ -250,6 +253,52 @@ class TestWineimeBridge < Test::Unit::TestCase
     assert_equal(0, @bridge.close)
   end
 
+  # Restarts the bridge with ARGUMENTS.
+  def restart(*arguments)
+    @bridge.close
+    @bridge = Bridge.new(@wine, ENV["WINEIME_BRIDGE"], @env)
+    @bridge.start(*arguments)
+  end
+
+  sub_test_case("--hkl") do
+    def test_hkl
+      hkl = @bridge.request(:Hello)[:hkl]
+      restart("--hkl=#{hkl}")
+      response = @bridge.request(:Hello)
+      assert_equal([hkl, nil], [response[:hkl], response[:error]])
+    end
+
+    def test_no_ime
+      # US English has no IME.
+      restart("--hkl=00000409")
+      assert_equal(:"no-ime", @bridge.request(:Hello)[:error])
+    end
+
+    def test_invalid
+      restart("--hkl=xyz")
+      assert_equal(:"no-ime", @bridge.request(:Hello)[:error])
+    end
+  end
+
+  sub_test_case("--timeout") do
+    def setup
+      super do
+        restart("--debug", "--timeout=500")
+        @bridge.request(:Hello)
+        yield
+      end
+    end
+
+    def test_in_time
+      assert_equal({"event-id": 2}, @bridge.request(:DebugSleep, 100))
+    end
+
+    def test_timeout
+      response = @bridge.request(:DebugSleep, 3000)
+      assert_equal([:timeout, 3], [response[:error], @bridge.close])
+    end
+  end
+
   sub_test_case("Hello") do
     def setup
       super do
@@ -259,6 +308,10 @@ class TestWineimeBridge < Test::Unit::TestCase
         end
         yield
       end
+    end
+
+    def test_debug_sleep_without_debug
+      assert_equal(:"unknown-command", @bridge.request(:DebugSleep, 10)[:error])
     end
 
     def test_bridge
