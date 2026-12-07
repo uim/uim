@@ -658,14 +658,14 @@ tutcode_bushu_indexed_search(uim_lisp filename_, uim_lisp encoding_,
 }
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   uim_scm_init_proc4("tutcode-bushu-lib-indexed-search",
                      tutcode_bushu_indexed_search);
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
   while (tutcode_bushu_indexes) {
     struct tutcode_bushu_index *index = tutcode_bushu_indexes;

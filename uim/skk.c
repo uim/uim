@@ -4533,7 +4533,7 @@ look_get_comp(struct skk_comp_array *ca, const char *str)
 }
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   uim_scm_init_proc5("skk-lib-dic-open", skk_dic_open);
   uim_scm_init_proc2("skk-lib-dic-open-with-encoding", skk_dic_open_with_encoding);
@@ -4564,7 +4564,7 @@ uim_plugin_instance_init(void)
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
   struct skk_comp_array *ca;
 

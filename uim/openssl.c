@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2009-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2009-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -206,7 +206,7 @@ c_SSL_write(uim_lisp s_, uim_lisp buf_)
 }
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   /* OpenSSL >= 1.1.0 initializes itself on first use. */
   uim_scm_init_proc2("openssl-client-connect", c_openssl_client_connect);
@@ -219,6 +219,6 @@ uim_plugin_instance_init(void)
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
 }

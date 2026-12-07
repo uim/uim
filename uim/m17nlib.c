@@ -868,7 +868,7 @@ get_candidate_index(uim_lisp id_)
 }
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   uim_scm_init_proc0("m17nlib-lib-init", init_m17nlib);
   uim_scm_init_proc0("m17nlib-lib-nr-input-methods",
@@ -903,7 +903,7 @@ uim_plugin_instance_init(void)
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
   release_m17nlib();
 }

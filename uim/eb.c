@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2009-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2009-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -75,7 +75,7 @@ c_uim_eb_destroy(uim_lisp ueb_)
 }
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   uim_eb_open();
 
@@ -85,7 +85,7 @@ uim_plugin_instance_init(void)
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
   uim_eb_close();
 }

@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2009-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2009-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -263,7 +263,7 @@ uim_sqlite3_column_type(uim_lisp pStmt_, uim_lisp iCol_)
 }
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   uim_lisp_sqlite3_results_ = make_arg_list(sqlite3_results);
   uim_scm_gc_protect(&uim_lisp_sqlite3_results_);
@@ -297,7 +297,7 @@ uim_plugin_instance_init(void)
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
   uim_scm_gc_unprotect(&uim_lisp_sqlite3_results_);
 }

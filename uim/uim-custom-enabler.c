@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2005-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2005-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -50,13 +50,13 @@ uim_bool uim_custom_quit(void);
 
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   uim_custom_init();
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
   uim_custom_quit();
 }

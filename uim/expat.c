@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2008-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2008-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -200,7 +200,7 @@ uim_xml_parse_internal(struct uim_xml_parse_args *args)
 }
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   uim_scm_init_proc1("xml-parser-create", uim_xml_parser_create);
   uim_scm_init_proc1("xml-parser-free", uim_xml_parser_free);
@@ -210,6 +210,6 @@ uim_plugin_instance_init(void)
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
 }
