@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2009-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2009-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -404,7 +404,7 @@ c_u32_to_s32(uim_lisp u32_)
 }
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   uim_scm_init_proc1("allocate", c_allocate);
   uim_scm_init_proc1("free",     c_free);
@@ -484,7 +484,7 @@ uim_plugin_instance_init(void)
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
 #ifdef HAVE_MMAP
   uim_scm_gc_unprotect(&uim_lisp_mmap_prot_flags);

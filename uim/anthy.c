@@ -382,7 +382,7 @@ commit_nth_prediction(uim_lisp ac_, uim_lisp nth_)
 
 #ifndef ENABLE_ANTHY_STATIC
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 #else
 void
 uim_anthy_plugin_instance_init(void)
@@ -414,7 +414,7 @@ uim_anthy_plugin_instance_init(void)
 
 #ifndef ENABLE_ANTHY_STATIC
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 #else
 void
 uim_anthy_plugin_instance_quit(void)

@@ -421,7 +421,7 @@ rime_lib_select_schema(uim_lisp session_, uim_lisp schema_id_)
 }
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   uim_scm_init_proc2("rime-lib-init", rime_lib_init);
   uim_scm_init_proc0("rime-lib-default-shared-data-dir",
@@ -443,7 +443,7 @@ uim_plugin_instance_init(void)
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
   if (initialized) {
     api->finalize();

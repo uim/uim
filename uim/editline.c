@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -46,7 +46,7 @@ static uim_lisp editline_readline(void);
 static char *prompt(EditLine *e);
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   el = el_init("uim", stdin, stdout, stderr);
   el_set(el, EL_PROMPT, &prompt);
@@ -63,7 +63,7 @@ uim_plugin_instance_init(void)
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
   history_end(hist);
   el_end(el);

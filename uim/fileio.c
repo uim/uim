@@ -378,7 +378,7 @@ c_create_pipe(void)
 }
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   uim_scm_init_proc3("file-open", c_file_open);
   uim_scm_init_proc0("file-open-flags?", c_file_open_flags);
@@ -407,7 +407,7 @@ uim_plugin_instance_init(void)
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
   uim_scm_gc_unprotect(&uim_lisp_open_flags);
   uim_scm_gc_unprotect(&uim_lisp_open_mode);

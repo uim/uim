@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2009-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2009-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -491,7 +491,7 @@ c_ffi_function(uim_lisp handler_, uim_lisp result_, uim_lisp funstr_, uim_lisp a
 }
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   uim_scm_init_proc0("dlstrerr", c_dlstrerr);
 
@@ -508,7 +508,7 @@ uim_plugin_instance_init(void)
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
   uim_scm_gc_unprotect(&uim_lisp_dlopen_mode_);
 }

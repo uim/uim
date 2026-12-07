@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2011-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2011-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -79,12 +79,12 @@ osx_dcs_search_text(uim_lisp text_, uim_lisp encoding_)
 }
 
 void
-uim_plugin_instance_init(void)
+uim_dynlib_instance_init(void)
 {
   uim_scm_init_proc2("osx-dcs-search-text", osx_dcs_search_text);
 }
 
 void
-uim_plugin_instance_quit(void)
+uim_dynlib_instance_quit(void)
 {
 }
