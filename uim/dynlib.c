@@ -3,7 +3,7 @@
 
   dynlib.c: Bare dynamic library load/unload support for uim
 
-  Copyright (c) 2004-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2004-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -61,11 +61,10 @@
 
 #ifdef DEBUG
 #define DPRINTFN(n,x)  if ((n) <= verbose_level()) fprintf x;
+static long verbose_level(void);
 #else
 #define DPRINTFN(n,x)
 #endif
-
-static long verbose_level(void);
 
 struct dynlib_unbind_args {
   uim_lisp lib_ptr;
@@ -78,7 +77,8 @@ static uim_lisp dynlib_bind(uim_lisp);
 static void *dynlib_bind_internal(uim_lisp);
 static uim_lisp dynlib_unbind_all(uim_lisp);
 
-static long 
+#ifdef DEBUG
+static long
 verbose_level(void)
 {
   uim_lisp vlevel;
@@ -86,6 +86,7 @@ verbose_level(void)
   vlevel = uim_scm_callf("verbose", "");
   return C_INT(vlevel);
 }
+#endif
 
 /* Called from uim_init */
 void
