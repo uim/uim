@@ -45,6 +45,9 @@
  *  - The preedit is read from the IMC for each response, not from the
  *    messages. Only the committed string is taken from
  *    WM_IME_COMPOSITION (GCS_RESULTSTR) and kept until the response.
+ *  - If a request takes longer than --timeout, the IME is taken as hung:
+ *    the bridge writes an error response and exits. uim restarts it or
+ *    falls back to the direct input.
  *
  * It's built by the C compiler of mingw-w64. See meson.build.
  */
@@ -134,8 +137,15 @@ static struct
   int next_id;
   ctx *active;
   BYTE kstate[256];
-  BOOL verbose;
+  BOOL verbose, debug;
+  const WCHAR *hkl_str;
+  DWORD timeout_ms, hello_timeout_ms;
+  /* the request being handled, for the watchdog */
+  volatile LONG busy_since, busy_limit;
+  long long cur_event;
+  volatile LONG exiting; /* no response is written while exiting */
   HANDLE out, err;
+  CRITICAL_SECTION out_lock; /* the watchdog writes too */
   /* the queue of the lines of stdin */
   CRITICAL_SECTION qlock;
   HANDLE qevent;
@@ -165,8 +175,10 @@ write_all(HANDLE h, const char *s, size_t n)
 static void
 write_line(const char *s, size_t n)
 {
+  EnterCriticalSection(&G.out_lock);
   write_all(G.out, s, n);
   write_all(G.out, "\n", 1);
+  LeaveCriticalSection(&G.out_lock);
 }
 
 static void
@@ -672,13 +684,72 @@ put_output(sbuf *b, ctx *c, int consumed)
 
 /* ---------- loading the IME ---------- */
 
+/*
+ * Uses the keyboard layout of --hkl=XXXXXXXX, in hexadecimal as hkl of
+ * Hello. It's searched in the loaded layouts and loaded if it isn't.
+ * LoadKeyboardLayoutW of Wine returns the default layout if it can't load
+ * the given one, so the returned one is checked. This never switches to
+ * another layout.
+ */
+static const char *
+use_given_hkl(char *msg, size_t msgsz)
+{
+  char u8[64];
+  WCHAR *end;
+  unsigned long v = wcstoul(G.hkl_str, &end, 16);
+  HKL list[32], h = NULL;
+  int n = GetKeyboardLayoutList(32, list), i;
+  WideCharToMultiByte(CP_UTF8, 0, G.hkl_str, -1, u8, sizeof u8, NULL, NULL);
+  if (!G.hkl_str[0] || *end || v == 0 || v > 0xFFFFFFFFul) {
+    snprintf(msg,
+             msgsz,
+             "--hkl=%s isn't a keyboard layout (8 hexadecimal digits, as hkl "
+             "of Hello)",
+             u8);
+    return "no-ime";
+  }
+  for (i = 0; i < n && !h; i++)
+    if ((DWORD)(ULONG_PTR)list[i] == (DWORD)v)
+      h = list[i];
+  if (!h) {
+    h = LoadKeyboardLayoutW(G.hkl_str, KLF_ACTIVATE);
+    if (h && (DWORD)(ULONG_PTR)h != (DWORD)v)
+      h = NULL;
+  }
+  if (h) {
+    ActivateKeyboardLayout(h, 0);
+    if ((DWORD)(ULONG_PTR)GetKeyboardLayout(0) != (DWORD)v)
+      h = NULL;
+  }
+  if (!h) {
+    snprintf(msg, msgsz, "keyboard layout %s (--hkl) isn't available", u8);
+    return "no-ime";
+  }
+  G.hkl = h;
+  if (!ImmGetIMEFileNameW(G.hkl, NULL, 0)) {
+    snprintf(msg,
+             msgsz,
+             "keyboard layout %s (--hkl) has no \"Ime File\" under "
+             "HKLM\\System\\CurrentControlSet\\Control\\Keyboard Layouts",
+             u8);
+    return "no-ime";
+  }
+  return NULL;
+}
 static const char *
 ime_init(char *msg, size_t msgsz)
 {
   WCHAR f[MAX_PATH] = {0};
-  G.hkl = GetKeyboardLayout(0);
-  /* ImmIsIME of Wine is always TRUE, so this looks for "Ime File". */
-  if (!ImmGetIMEFileNameW(G.hkl, NULL, 0)) {
+  if (G.hkl_str) {
+    const char *e = use_given_hkl(msg, msgsz);
+    if (e)
+      return e;
+  } else {
+    G.hkl = GetKeyboardLayout(0);
+  }
+  /* ImmIsIME of Wine is always TRUE, so this looks for "Ime File". Not
+   * with --hkl. */
+  if (!G.hkl_str && !ImmGetIMEFileNameW(G.hkl, NULL, 0)) {
     HKL list[32];
     int n = GetKeyboardLayoutList(32, list), i;
     for (i = 0; i < n; i++)
@@ -839,6 +910,16 @@ dispatch(const sx *req, sbuf *b)
     put_output(b, c, -1);
     return FALSE;
   }
+  if (!strcmp(name, "DebugSleep")) {
+    if (!G.debug) {
+      reply_error(b, "unknown-command", "DebugSleep needs --debug");
+      return FALSE;
+    }
+    if (get_int(sx_nth(req, 2), &v))
+      Sleep((DWORD)v);
+    return FALSE;
+  }
+
   /* the following take a context */
   {
     static const char *const ctx_commands[] = {
@@ -979,8 +1060,27 @@ dispatch(const sx *req, sbuf *b)
 }
 
 static void
+busy_begin(DWORD limit)
+{
+  InterlockedExchange(&G.busy_limit, (LONG)limit);
+  InterlockedExchange(&G.busy_since, (LONG)(GetTickCount() | 1));
+}
+
+/* Ends the request. FALSE if the watchdog has taken it as timed out: it
+ * writes the response and exits then. */
+static BOOL
+busy_end(void)
+{
+  return InterlockedExchange(&G.busy_since, 0) != 0;
+}
+
+static void
 cleanup_and_exit(UINT code)
 {
+  /* To exit even if the IME hangs here, without a response: the one of
+   * Quit is already written, and nobody reads it after the EOF of stdin. */
+  InterlockedExchange(&G.exiting, 1);
+  busy_begin(G.timeout_ms);
   while (G.ctxs)
     ctx_delete(G.ctxs);
   ExitProcess(code);
@@ -1015,8 +1115,15 @@ handle_line(const char *line, size_t len)
                 err ? err : "expected (EVENT-ID COMMAND ARGS...)");
   } else {
     eid = sx_nth(req, 0)->i;
+    G.cur_event = eid;
+    busy_begin(sx_is_sym(sx_nth(req, 1), "Hello") ? G.hello_timeout_ms
+                                                  : G.timeout_ms);
     sb_printf(&b, "((event-id . %lld)", eid);
     quit = dispatch(req, &b);
+    if (!busy_end()) {
+      /* The watchdog writes the timeout instead and exits. */
+      Sleep(INFINITE);
+    }
   }
   sb_putc(&b, ')');
   if (b.oom) {
@@ -1034,6 +1141,48 @@ handle_line(const char *line, size_t len)
   sx_pool_free(&pool);
   if (quit)
     cleanup_and_exit(0);
+}
+
+/* ---------- watchdog ---------- */
+
+static DWORD WINAPI
+watchdog(void *arg)
+{
+  (void)arg;
+  for (;;) {
+    LONG since, limit;
+    Sleep(200);
+    since = G.busy_since;
+    limit = G.busy_limit;
+    /* since is GetTickCount()|1, so it's 1 more than GetTickCount() in
+     * the millisecond when the request started. Unsigned, the
+     * difference would be huge and time out at once, so it's compared
+     * signed. */
+    if (since && (LONG)(GetTickCount() - (DWORD)since) > limit) {
+      char m[256];
+      int n;
+      /* Only one of the main thread (busy_end()) and the watchdog gets
+       * since back, so the request gets one response. */
+      if (InterlockedCompareExchange(&G.busy_since, 0, since) != since)
+        continue;
+      if (G.exiting) {
+        logmsg("timeout (%ld ms) while exiting", (long)limit);
+        ExitProcess(3);
+      }
+      n = snprintf(m,
+                   sizeof m,
+                   "((event-id . %lld)(error . timeout)(message . \"the "
+                   "IME did not respond in %ld ms\"))",
+                   (long long)G.cur_event,
+                   (long)limit);
+      logmsg("timeout (%ld ms) in event %lld; exiting",
+             (long)limit,
+             (long long)G.cur_event);
+      write_line(m, (size_t)n);
+      ExitProcess(3);
+    }
+  }
+  return 0;
 }
 
 /* ---------- stdin ---------- */
@@ -1132,7 +1281,14 @@ usage(void)
     "usage: wine wineime-bridge.exe [options]\n"
     "  uim talks to this bridge with one S-expression per line on "
     "stdin/stdout.\n"
+    "  --timeout=MS        give up when the IME does not answer a request "
+    "in MS ms (default 5000)\n"
+    "  --hello-timeout=MS  the same for Hello, which loads the IME (default "
+    "30000)\n"
+    "  --hkl=XXXXXXXX      the keyboard layout of the IME (default: the "
+    "first with \"Ime File\")\n"
     "  --verbose           log requests and responses to stderr\n"
+    "  --debug             enable DebugSleep (for testing the timeout)\n"
     "  --version           print the version\n";
   write_all(GetStdHandle(STD_OUTPUT_HANDLE), u, sizeof u - 1);
 }
@@ -1149,10 +1305,20 @@ wmain(int argc, WCHAR **argv)
   G.err = GetStdHandle(STD_ERROR_HANDLE);
   G.next_id = 1;
   G.qtail = &G.qhead;
+  G.timeout_ms = 5000;
+  G.hello_timeout_ms = 30000;
   for (i = 1; i < argc; i++) {
     const WCHAR *a = argv[i];
-    if (!wcscmp(a, L"--verbose"))
+    if (!wcsncmp(a, L"--timeout=", 10))
+      G.timeout_ms = wcstoul(a + 10, NULL, 10);
+    else if (!wcsncmp(a, L"--hello-timeout=", 16))
+      G.hello_timeout_ms = wcstoul(a + 16, NULL, 10);
+    else if (!wcsncmp(a, L"--hkl=", 6))
+      G.hkl_str = a + 6;
+    else if (!wcscmp(a, L"--verbose"))
       G.verbose = TRUE;
+    else if (!wcscmp(a, L"--debug"))
+      G.debug = TRUE;
     else if (!wcscmp(a, L"--version")) {
       write_all(G.out,
                 BRIDGE_NAME " " BRIDGE_VERSION "\n",
@@ -1169,7 +1335,13 @@ wmain(int argc, WCHAR **argv)
     }
   }
 
+  if (G.timeout_ms < 100)
+    G.timeout_ms = 100;
+  if (G.hello_timeout_ms < G.timeout_ms)
+    G.hello_timeout_ms = G.timeout_ms;
+
   InitializeCriticalSection(&G.qlock);
+  InitializeCriticalSection(&G.out_lock);
   G.qevent = CreateEventW(NULL, FALSE, FALSE, NULL);
 
   memset(&wc, 0, sizeof wc);
@@ -1182,6 +1354,7 @@ wmain(int argc, WCHAR **argv)
   }
 
   CreateThread(NULL, 0, stdin_reader, NULL, 0, NULL);
+  CreateThread(NULL, 0, watchdog, NULL, 0, NULL);
 
   for (;;) {
     DWORD r =

@@ -67,11 +67,12 @@ or `ime-not-loaded`.
 | `error` | |
 |---|---|
 | `not-ready` | A request other than Hello came before Hello |
-| `no-ime` | No keyboard layout has `Ime File` |
+| `no-ime` | No keyboard layout has `Ime File`, or the one of `--hkl` isn't there or has none |
 | `ime-not-loaded` | imm32 didn't load the DLL of the IME |
 | `no-context` | No such context ID |
 | `bad-request` | The request isn't well-formed |
 | `unknown-command` | |
+| `timeout` | The IME didn't answer in time (`--timeout`). The bridge exits with 3 after this response |
 | `failed` | Something else |
 
 ### Requests
@@ -92,6 +93,7 @@ or `ime-not-loaded`.
 | `(N SetInputRule C RULE)` | The same. RULE is `roman` or `kana` (`IME_CMODE_ROMAN`) |
 | `(N GetState C)` | The same. Changes nothing |
 | `(N Quit)` | Nothing. Exits after the response |
+| `(N DebugSleep MS)` | Nothing. Sleeps MS ms in the main thread, to test `--timeout`. Only with `--debug` |
 
 ### Keys (`PressKey`)
 
@@ -156,7 +158,11 @@ or `ime-not-loaded`.
 
 | Option | |
 |---|---|
+| `--timeout=MS` | Gives up when the IME doesn't answer a request in MS ms (5000 by default): writes a `timeout` error and exits with 3. uim restarts the bridge or falls back to the direct input |
+| `--hello-timeout=MS` | The same for Hello, which loads the IME (30000 by default) |
+| `--hkl=XXXXXXXX` | Uses the keyboard layout XXXXXXXX (hexadecimal, as `hkl` of Hello) instead of the first one with `Ime File` |
 | `--verbose` | Writes the requests and responses to stderr |
+| `--debug` | Enables `DebugSleep` |
 
 ## How the bridge works
 
@@ -173,6 +179,8 @@ or `ime-not-loaded`.
   selection hasn't moved: mzimeja 1.0.1.7 takes the index from 1.
 - Each context has a hidden window and an input context. The focus
   moves to the window of the context of each request.
+- A watchdog thread checks the time of the request being handled, so
+  that the bridge exits even when the IME hangs in the main thread.
 - stdin is read by another thread, so that the main thread goes on
   handling the messages of the IME between requests.
 
