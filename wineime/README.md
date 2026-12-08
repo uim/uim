@@ -17,6 +17,11 @@ The bridge types keys, reads the preedit, the candidates and the
 committed string, selects, commits and cancels, and sets the input
 mode. The other requests will come later.
 
+The input method `wineime` (`scm/wineime.scm`) starts the bridge when
+it's turned on, and stops sending keys through Wine while it's off.
+The kana input, the reconversion, the tools of the IME and the
+predictions while typing will come later.
+
 ## Files
 
 | Path | What |
@@ -26,6 +31,8 @@ mode. The other requests will come later.
 | `keymap.[ch]` | uim keys → virtual keys, scan codes and characters (portable C) |
 | `test-sexp.c`, `test-keymap.c` | Unit tests of `sexp.c` and `keymap.c` |
 | `test/` | Tests of the bridge with Wine and an IME |
+| `../scm/wineime*.scm` | The input method |
+| `../test/im/test-wineime.rb` | Tests of the input method with Wine and an IME, and with fake bridges |
 
 ## Building
 
@@ -46,6 +53,22 @@ ATOK doesn't write it, as it registers ATOK only for TSF, which Wine
 doesn't have. Without it, or when the DLL can't be loaded, Wine uses
 its builtin IME silently, and the bridge answers Hello with `no-ime`
 or `ime-not-loaded`.
+
+## Using the input method
+
+Choose `wineime` in uim-pref, and set the Wine prefix of the IME in
+the "wineime bridge" group (`wineime-wineprefix`). The input method
+starts the bridge as below, with the other settings of the group:
+
+```sh
+env WINEPREFIX=~/.wine-atok LANG=ja_JP.UTF-8 LC_ALL=ja_JP.UTF-8 \
+  WINEDEBUG=-all XMODIFIERS=@im=none \
+  wine /usr/lib/x86_64-linux-gnu/uim/wineime-bridge.exe \
+  --timeout=5000 --hello-timeout=30000
+```
+
+The other keys than the ones that turn it on and off, and toggle
+hiragana and katakana, go to the IME, which uses its own key bindings.
 
 ## Protocol (version 1)
 
@@ -209,6 +232,10 @@ installer, which `innoextract` extracts.
   as `ja_JP.UTF-8`.
 
 `WINE` is the command of Wine, `wine` by default.
+
+`meson test -C build im` runs the tests of the input method in
+`../test/im/test-wineime.rb` with the same environment variables. The
+ones with fake bridges in Ruby run without them.
 
 ## License
 

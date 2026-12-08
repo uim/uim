@@ -57,6 +57,13 @@ if ruby.found()
     # ~/.uim and the user's customizations stay out of the test.
     'LIBUIM_VANILLA': '2',
   }
+  im_test_depends = [im_driver]
+  if mingw_cc.found()
+    # The tests of wineime run the bridge on Wine when
+    # WINEIME_TEST_WINEPREFIX is a Wine prefix with an IME.
+    im_test_env += {'WINEIME_BRIDGE': wineime_bridge.full_path()}
+    im_test_depends += [wineime_bridge]
+  endif
   if rime.found()
     # The tests of Rime use the schemas that are installed.
     im_test_env += {
@@ -66,7 +73,7 @@ if ruby.found()
   test('im',
        ruby,
        args: [files('im' / 'run.rb')],
-       depends: im_driver,
+       depends: im_test_depends,
        env: im_test_env,
        # Each test starts im-driver. It takes about 4 minutes on the
        # slowest job of CI.

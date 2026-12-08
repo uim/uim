@@ -61,6 +61,7 @@ EXTRA_DIST = run.sh.in $(uim_tests) meson.build \
 	im/test-karukan.rb \
 	im/test-modifier-key.rb \
 	im/test-rime.rb \
-	im/test-skk.rb
+	im/test-skk.rb \
+	im/test-wineime.rb
 
 DISTCLEANFILES = run.sh
