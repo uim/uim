@@ -89,43 +89,15 @@
 (define (wineime-hello-wait)
   (+ wineime-ime-load-timeout 30000))
 
-;; The pipes carry UTF-8 bytes, which file-read and file-write take
-;; as a list of characters of the bytes. file-write-string of uim 1.9
-;; writes the characters of the string instead, which breaks
-;; anything but ASCII.
-(define (wineime-bytes->string bytes)
-  (let ((str (with-char-codec "ISO-8859-1"
-               (lambda ()
-                 (list->string bytes)))))
-    (%%string-reconstruct! str)
-    str))
-
-(define (wineime-string->bytes str)
-  (with-char-codec "ISO-8859-1"
-    (lambda ()
-      (let ((bytes (string-copy str)))
-        (%%string-reconstruct! bytes)
-        (string->list bytes)))))
-
-;; Writes STR. Returns #f if the bridge is gone.
-;;
-;; Writing to the pipe of a bridge that has exited raises SIGPIPE.
-;; file-write ignores it and fails since uim's f4e0694 (#552), which
-;; the package of Debian for uim 1.9.6 backports; file-write of uim 1.9
-;; doesn't, and the application dies. So, before writing: the bridge
-;; writes nothing between the requests, and a response that is ready
-;; before the request means that it has exited (the end of the stream)
-;; or is broken. This catches a bridge that has exited since the last
-;; request, but not one that exits between the check and the write:
-;; only file-write can close that window.
+;; Writes STR. Returns #f if the bridge is gone: file-write fails
+;; instead of SIGPIPE.
 (define (wineime-bridge-write bridge str)
-  (and (not (file-ready? (list (wineime-bridge-in-fd bridge)) 0))
-       (let loop ((bytes (wineime-string->bytes str)))
-         (or (null? bytes)
-             (let ((n (file-write (wineime-bridge-out-fd bridge) bytes)))
-               (and (integer? n)
-                    (> n 0)
-                    (loop (list-tail bytes n))))))))
+  (let loop ((buf (string->file-buf str)))
+    (or (null? buf)
+        (let ((n (file-write (wineime-bridge-out-fd bridge) buf)))
+          (and (integer? n)
+               (> n 0)
+               (loop (list-tail buf n)))))))
 
 ;; Returns a line, or #f at the end of the stream or after TIMEOUT
 ;; milliseconds without anything to read. file-read-line of fileio.scm
@@ -141,7 +113,7 @@
             #f
             (let ((bytes (if (null? bytes) buf (append bytes buf))))
               (if (memv #\newline buf)
-                  (let* ((str (wineime-bytes->string bytes))
+                  (let* ((str (file-buf->string bytes))
                          (end (string-contains str "\n" 0)))
                     (substring str 0 end))
                   (loop bytes))))))))
@@ -420,21 +392,6 @@
       (bitwise-ior preedit-reverse preedit-cursor)
       preedit-underline))
 
-;; STR -> a list of its characters, each a string. uim 1.9 handles
-;; strings as bytes, and later versions as UTF-8, so the characters are
-;; taken as UTF-8 and the pieces are made strings of the current codec.
-(define (wineime-string-chars str)
-  (map (lambda (piece)
-         (%%string-reconstruct! piece)
-         piece)
-       (with-char-codec "UTF-8"
-         (lambda ()
-           (let ((s (string-copy str)))
-             (%%string-reconstruct! s)
-             (map (lambda (c)
-                    (list->string (list c)))
-                  (string->list s)))))))
-
 ;; Returns a list of (attr . str) for context-update-preedit. The
 ;; cursor is a position in characters (code points).
 (define (wineime-compose-preedit preedit)
@@ -457,24 +414,23 @@
               (reverse (if placed? segs (cons cursor-seg segs)))
               (let* ((segment (car segments))
                      (attr (wineime-segment-attr segment))
-                     (chars (wineime-string-chars (cdr segment)))
-                     (end (+ pos (length chars))))
+                     (str (cdr segment))
+                     (end (+ pos (string-length str))))
                 (cond
                  ((or placed? (< cursor pos) (>= cursor end))
                   (loop (cdr segments) end placed?
-                        (cons (cons attr (cdr segment)) segs)))
+                        (cons (cons attr str) segs)))
                  ((= cursor pos)
                   (loop (cdr segments) end #t
-                        (cons (cons attr (cdr segment))
+                        (cons (cons attr str)
                               (cons cursor-seg segs))))
                  (else
                   (let ((n (- cursor pos)))
                     (loop (cdr segments) end #t
-                          (cons (cons attr (apply string-append (drop chars n)))
+                          (cons (cons attr
+                                      (substring str n (string-length str)))
                                 (cons cursor-seg
-                                      (cons (cons attr
-                                                  (apply string-append
-                                                         (take chars n)))
+                                      (cons (cons attr (substring str 0 n))
                                             segs)))))))))))))
 
 (define (wineime-update-preedit wc output)
