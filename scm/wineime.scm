@@ -198,20 +198,18 @@
 ;; XMODIFIERS=@im=none keeps Wine's own IME away from uim, which
 ;; would otherwise take the keys back from the bridge.
 (define (wineime-bridge-argv)
-  (if (string=? wineime-bridge-command "")
-      (append
-       (list "/usr/bin/env")
-       (wineime-env-assignment "WINEPREFIX"
-                               (wineime-expand-home wineime-wineprefix))
-       (wineime-env-assignment "LANG" wineime-wine-locale)
-       (wineime-env-assignment "LC_ALL" wineime-wine-locale)
-       (wineime-env-assignment "DISPLAY" wineime-wine-display)
-       (wineime-env-assignment "WINEDEBUG" wineime-winedebug)
-       (list "XMODIFIERS=@im=none"
-             wineime-wine-command
-             (wineime-expand-home wineime-bridge-path))
-       (wineime-bridge-arguments))
-      (cons wineime-bridge-command (wineime-bridge-arguments))))
+  (append
+   (list "/usr/bin/env")
+   (wineime-env-assignment "WINEPREFIX"
+                           (wineime-expand-home wineime-wineprefix))
+   (wineime-env-assignment "LANG" wineime-wine-locale)
+   (wineime-env-assignment "LC_ALL" wineime-wine-locale)
+   (wineime-env-assignment "DISPLAY" wineime-wine-display)
+   (wineime-env-assignment "WINEDEBUG" wineime-winedebug)
+   (list "XMODIFIERS=@im=none"
+         wineime-wine-command
+         (wineime-expand-home wineime-bridge-path))
+   (wineime-bridge-arguments)))
 
 (define (wineime-bridge-start)
   (let* ((argv (wineime-bridge-argv))
@@ -258,8 +256,7 @@
       (and (not wineime-bridge-failed?)
            ;; Wine as root would make a prefix of root, or refuse the
            ;; one of the user.
-           (or (not (string=? wineime-bridge-command ""))
-               (not (= (getuid) 0)))
+           (not (= (getuid) 0))
            (let ((bridge (wineime-bridge-start)))
              (if bridge
                  (set! wineime-bridge bridge)

@@ -45,18 +45,17 @@ class WineimeTest < Test::Unit::TestCase
 
   def setup
     omit("wineime isn't enabled") unless IMDriver.available?("wineime")
+    # wineime doesn't start Wine as root.
+    omit("run as root") if Process.uid.zero?
     Dir.mktmpdir do |dir|
+      @dir = dir
       @bridge_log = File.join(dir, "bridge.log")
-      # wineime-bridge-command is run with the options of the bridge.
-      bridge = File.join(dir, "wineime-bridge")
-      File.write(bridge, <<~SH)
-        #!/bin/sh
-        exec #{bridge_program} "$@" 2>>"#{@bridge_log}"
-      SH
-      File.chmod(0755, bridge)
+      wine, bridge, wineprefix = bridge_command
       @driver = IMDriver.new("wineime", <<~SCHEME)
         (require-module "wineime")
-        (set! wineime-bridge-command "#{bridge}")
+        (set! wineime-wine-command "#{wine}")
+        (set! wineime-bridge-path "#{bridge}")
+        (set! wineime-wineprefix "#{wineprefix}")
         (set! wineime-bridge-options "--verbose #{bridge_options}")
       SCHEME
       begin
@@ -75,24 +74,28 @@ class WineimeTest < Test::Unit::TestCase
     ""
   end
 
+  # [wineime-wine-command, wineime-bridge-path, wineime-wineprefix].
   # Overridden to replace the bridge.
-  def bridge_program
+  def bridge_command
     wineprefix = ENV["WINEIME_TEST_WINEPREFIX"]
     omit("WINEIME_TEST_WINEPREFIX isn't set") if wineprefix.nil?
-    exe = ENV["WINEIME_BRIDGE"]
-    omit("WINEIME_BRIDGE isn't set") if exe.nil?
-    wine = ENV["WINE"] || "wine"
-    # The keyboard layout of the IME is the one of a Japanese locale.
-    [
-      "env",
-      %Q[WINEPREFIX="#{wineprefix}"],
-      "WINEDEBUG=-all",
-      "LANG=ja_JP.UTF-8",
-      "LC_ALL=ja_JP.UTF-8",
-      "XMODIFIERS=@im=none",
-      %Q["#{wine}"],
-      %Q["#{exe}"],
-    ].join(" ")
+    bridge = ENV["WINEIME_BRIDGE"]
+    omit("WINEIME_BRIDGE isn't set") if bridge.nil?
+    # Wine that keeps the log of the bridge (--verbose).
+    wine = File.join(@dir, "wine")
+    File.write(wine, <<~SH)
+      #!/bin/sh
+      exec "#{ENV["WINE"] || "wine"}" "$@" 2>>"#{@bridge_log}"
+    SH
+    File.chmod(0755, wine)
+    [wine, bridge, wineprefix]
+  end
+
+  # A fake bridge in Ruby, run as "ruby SCRIPT OPTIONS...".
+  def fake_bridge_command(script)
+    bridge = File.join(@dir, "fake-bridge.rb")
+    File.write(bridge, script)
+    [RbConfig.ruby, bridge, ""]
   end
 
   # The requests that the bridge received, such as "(2 PressKey 1 97 ())".
@@ -272,10 +275,8 @@ class WineimeTest < Test::Unit::TestCase
 
   # A response may come in pieces, even in the middle of a character.
   sub_test_case("split responses") do
-    # The script is in ASCII: ruby -e reads it in the encoding of the
-    # locale.
-    def bridge_program
-      script = <<~'RUBY'
+    def bridge_command
+      fake_bridge_command(<<~'RUBY')
         $stdout.sync = true
         $stdin.each_line do |line|
           id, command = line[/\A\((\d+ \w+)/, 1].split(" ")
@@ -298,8 +299,6 @@ class WineimeTest < Test::Unit::TestCase
           $stdout.write(bytes[middle..])
         end
       RUBY
-      # The options of the bridge go after "--".
-      %Q["#{RbConfig.ruby}" -e '#{script}' --]
     end
 
     def test_preedit
@@ -313,8 +312,8 @@ class WineimeTest < Test::Unit::TestCase
   # the next request, which goes to a new bridge. Each of these fake
   # bridges exits after its first key.
   sub_test_case("exit between requests") do
-    def bridge_program
-      script = <<~'RUBY'
+    def bridge_command
+      fake_bridge_command(<<~'RUBY')
         $stdout.sync = true
         $stdin.each_line do |line|
           id, command, _context, key = line[/\A\((.*)\)/, 1].split(" ")
@@ -333,7 +332,6 @@ class WineimeTest < Test::Unit::TestCase
           end
         end
       RUBY
-      %Q["#{RbConfig.ruby}" -e '#{script}' --]
     end
 
     def test_next_key
@@ -352,8 +350,8 @@ class WineimeTest < Test::Unit::TestCase
   # request goes to a new bridge. Each of these fake bridges closes
   # its input after SetOpen, which only the first one gets.
   sub_test_case("input closed") do
-    def bridge_program
-      script = <<~'RUBY'
+    def bridge_command
+      fake_bridge_command(<<~'RUBY')
         $stdout.sync = true
         $stdin.each_line do |line|
           id, command, _context, key = line[/\A\((.*)\)/, 1].split(" ")
@@ -377,7 +375,6 @@ class WineimeTest < Test::Unit::TestCase
           end
         end
       RUBY
-      %Q["#{RbConfig.ruby}" -e '#{script}' --]
     end
 
     def test_next_key

@@ -208,11 +208,3 @@
   '(integer 1000 300000)
   (N_ "Timeout of loading the IME (milliseconds)")
   (N_ "The same for loading the IME when the bridge starts."))
-
-;; The tests use this to run the bridge with their Wine prefix, or a
-;; fake bridge without Wine.
-(define-custom 'wineime-bridge-command ""
-  '(wineime-bridge)
-  '(string ".*")
-  (N_ "Command instead of Wine")
-  (N_ "If not empty, this command is run with the options of the bridge, instead of wine with wineime-bridge.exe and the settings above."))
