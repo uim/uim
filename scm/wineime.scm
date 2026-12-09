@@ -274,6 +274,7 @@
     (list 'generation      0)   ; of the bridge that has CTX-ID
     (list 'on              #f)
     (list 'mode            'hiragana) ; input mode of the IME while on
+    (list 'input-rule      'roman)    ; roman or kana
     (list 'has-preedit     #f)
     (list 'cand-shown      #f)
     (list 'cand-items      #f)  ; vector of the candidates shown
@@ -345,11 +346,16 @@
           (wineime-context-set-generation! wc (wineime-bridge-generation bridge))
           (wineime-clear wc)
           (let* ((output (wineime-ref 'output response))
-                 (mode (wineime-ref 'input-mode (wineime-ref 'mode output))))
+                 (mode (wineime-ref 'mode output))
+                 (rule (wineime-context-input-rule wc)))
             (if (and (memq (wineime-context-mode wc) wineime-input-modes)
-                     (not (eq? mode (wineime-context-mode wc))))
+                     (not (eq? (wineime-ref 'input-mode mode)
+                               (wineime-context-mode wc))))
                 (wineime-context-request
-                 wc (list 'SetConversionMode (wineime-context-mode wc)))))
+                 wc (list 'SetConversionMode (wineime-context-mode wc))))
+            ;; The IME may keep its input rule across processes.
+            (if (not (eq? (wineime-ref 'roman mode) (eq? rule 'roman)))
+                (wineime-context-request wc (list 'SetInputRule rule))))
           #t)))))
 
 (define (wineime-context-send wc body)
@@ -507,6 +513,92 @@
 ;;; ------------------------------------------------------------------
 ;;; key translation
 
+;; Kana input: ASCII character -> kana for a Japanese keyboard. The
+;; same as mozc-kana-map-jp.
+(define wineime-kana-map-jp
+  '((#\1 . "ぬ") (#\! . "ぬ") (#\2 . "ふ") (#\" . "ふ")
+    (#\3 . "あ") (#\# . "ぁ") (#\4 . "う") (#\$ . "ぅ")
+    (#\5 . "え") (#\% . "ぇ") (#\6 . "お") (#\& . "ぉ")
+    (#\7 . "や") (#\' . "ゃ") (#\8 . "ゆ") (#\( . "ゅ")
+    (#\9 . "よ") (#\) . "ょ") (#\0 . "わ") (#\~ . "を")
+    (#\- . "ほ") (#\= . "ほ") (#\^ . "へ") (#\| . "ー")
+    (#\q . "た") (#\Q . "た") (#\w . "て") (#\W . "て")
+    (#\e . "い") (#\E . "ぃ") (#\r . "す") (#\R . "す")
+    (#\t . "か") (#\T . "か") (#\y . "ん") (#\Y . "ん")
+    (#\u . "な") (#\U . "な") (#\i . "に") (#\I . "に")
+    (#\o . "ら") (#\O . "ら") (#\p . "せ") (#\P . "せ")
+    (#\@ . "゛") (#\` . "゛") (#\[ . "゜") (#\{ . "「")
+    (#\a . "ち") (#\A . "ち") (#\s . "と") (#\S . "と")
+    (#\d . "し") (#\D . "し") (#\f . "は") (#\F . "は")
+    (#\g . "き") (#\G . "き") (#\h . "く") (#\H . "く")
+    (#\j . "ま") (#\J . "ま") (#\k . "の") (#\K . "の")
+    (#\l . "り") (#\L . "り") (#\; . "れ") (#\+ . "れ")
+    (#\: . "け") (#\* . "け") (#\] . "む") (#\} . "」")
+    (#\z . "つ") (#\Z . "っ") (#\x . "さ") (#\X . "さ")
+    (#\c . "そ") (#\C . "そ") (#\v . "ひ") (#\V . "ひ")
+    (#\b . "こ") (#\B . "こ") (#\n . "み") (#\N . "み")
+    (#\m . "も") (#\M . "も") (#\, . "ね") (#\< . "、")
+    (#\. . "る") (#\> . "。") (#\/ . "め") (#\? . "・")
+    (#\_ . "ろ") (#\\ . "ろ")))
+
+;; Kana input: ASCII character -> kana for a US keyboard. The same as
+;; mozc-kana-map-us.
+(define wineime-kana-map-us
+  '((#\` . "ろ") (#\~ . "ろ") (#\1 . "ぬ") (#\! . "ぬ")
+    (#\2 . "ふ") (#\@ . "ふ") (#\3 . "あ") (#\# . "ぁ")
+    (#\4 . "う") (#\$ . "ぅ") (#\5 . "え") (#\% . "ぇ")
+    (#\6 . "お") (#\^ . "ぉ") (#\7 . "や") (#\& . "ゃ")
+    (#\8 . "ゆ") (#\* . "ゅ") (#\9 . "よ") (#\( . "ょ")
+    (#\0 . "わ") (#\) . "を") (#\- . "ほ") (#\_ . "ー")
+    (#\= . "へ") (#\+ . "へ")
+    (#\q . "た") (#\Q . "た") (#\w . "て") (#\W . "て")
+    (#\e . "い") (#\E . "ぃ") (#\r . "す") (#\R . "す")
+    (#\t . "か") (#\T . "か") (#\y . "ん") (#\Y . "ん")
+    (#\u . "な") (#\U . "な") (#\i . "に") (#\I . "に")
+    (#\o . "ら") (#\O . "ら") (#\p . "せ") (#\P . "せ")
+    (#\[ . "゛") (#\{ . "「") (#\] . "゜") (#\} . "」")
+    (#\\ . "む") (#\| . "ー")
+    (#\a . "ち") (#\A . "ち") (#\s . "と") (#\S . "と")
+    (#\d . "し") (#\D . "し") (#\f . "は") (#\F . "は")
+    (#\g . "き") (#\G . "き") (#\h . "く") (#\H . "く")
+    (#\j . "ま") (#\J . "ま") (#\k . "の") (#\K . "の")
+    (#\l . "り") (#\L . "り") (#\; . "れ") (#\: . "れ")
+    (#\' . "け") (#\" . "け")
+    (#\z . "つ") (#\Z . "っ") (#\x . "さ") (#\X . "さ")
+    (#\c . "そ") (#\C . "そ") (#\v . "ひ") (#\V . "ひ")
+    (#\b . "こ") (#\B . "こ") (#\n . "み") (#\N . "み")
+    (#\m . "も") (#\M . "も") (#\, . "ね") (#\< . "、")
+    (#\. . "る") (#\> . "。") (#\/ . "め") (#\? . "・")))
+
+;; The kana of KEY for the kana input, or #f. The yen key of a
+;; Japanese keyboard is "ー" only when it comes as the yen key symbol:
+;; its backslash can't be told from the one of the "ろ" key.
+(define (wineime-kana-string key)
+  (let ((jp? (not (eq? wineime-keyboard-type-for-kana-input-method
+                       'us-keyboard))))
+    (cond
+     ((eq? key 'yen)
+      (and jp? "ー"))
+     ((and (integer? key) (< 32 key 127))
+      (safe-cdr (assv (integer->char key)
+                      (if jp? wineime-kana-map-jp wineime-kana-map-us))))
+     (else
+      #f))))
+
+;; In the kana input, the key goes to the IME as its kana, which the
+;; bridge types with the key of the kana layout of a Japanese keyboard.
+;; IMEs that take the character, such as ATOK, get the kana, and those
+;; that take the key, such as mzimeja, get the key in their kana input
+;; mode (SetInputRule). Returns the code point of the kana, or #f.
+(define (wineime-kana-key wc key key-state)
+  (and (eq? (wineime-context-input-rule wc) 'kana)
+       (memq (wineime-context-mode wc) '(hiragana katakana half-katakana))
+       (not (control-key-mask key-state))
+       (not (alt-key-mask key-state))
+       (let ((kana (wineime-kana-string key)))
+         (and kana
+              (char->integer (car (string->list kana)))))))
+
 (define (wineime-modifiers key-state)
   (append (if (shift-key-mask key-state) '(shift) '())
           (if (control-key-mask key-state) '(ctrl) '())
@@ -518,9 +610,13 @@
 ;; Sends the key to the IME. Returns #t if the IME consumed it. The
 ;; bridge knows the key symbols of uim.
 (define (wineime-send-key wc key key-state)
-  (let ((output (wineime-context-send
-                 wc
-                 (list 'PressKey key (wineime-modifiers key-state)))))
+  (let* ((kana (wineime-kana-key wc key key-state))
+         (output (wineime-context-send
+                  wc
+                  ;; The kana carries its Shift.
+                  (if kana
+                      (list 'PressKey kana '())
+                      (list 'PressKey key (wineime-modifiers key-state))))))
     (and output
          (begin
            (wineime-update wc output)
@@ -563,6 +659,11 @@
     (let ((output (wineime-context-send wc (list 'SetConversionMode mode))))
       (if output
           (wineime-update wc output))))))
+
+(define (wineime-set-input-rule wc rule)
+  (wineime-context-set-input-rule! wc rule)
+  ;; A new context in the bridge gets the rule anyway.
+  (wineime-context-send-if-ready wc (list 'SetInputRule rule)))
 
 (define (wineime-kana-toggle wc)
   (case (wineime-context-mode wc)
@@ -634,6 +735,28 @@
                  (lambda (wc)
                    (wineime-set-mode wc 'direct)))
 
+(define (wineime-register-input-rule-action name indication rule)
+  (register-action name
+                   (lambda (wc) indication)
+                   (lambda (wc)
+                     (eq? (wineime-context-input-rule wc) rule))
+                   (lambda (wc)
+                     (wineime-set-input-rule wc rule))))
+
+(wineime-register-input-rule-action 'action_wineime_roma
+                                    '(ja_romaji
+                                      "Ｒ"
+                                      "ローマ字"
+                                      "ローマ字入力モード")
+                                    'roman)
+
+(wineime-register-input-rule-action 'action_wineime_kana
+                                    '(ja_kana
+                                      "か"
+                                      "かな"
+                                      "かな入力モード")
+                                    'kana)
+
 ;; Update widget definitions based on action configurations. The
 ;; procedure is needed for on-the-fly reconfiguration involving the
 ;; custom API
@@ -642,6 +765,9 @@
     (register-widget 'widget_wineime_input_mode
                      (activity-indicator-new wineime-input-mode-actions)
                      (actions-new wineime-input-mode-actions))
+    (register-widget 'widget_wineime_kana_input_method
+                     (activity-indicator-new wineime-kana-input-method-actions)
+                     (actions-new wineime-kana-input-method-actions))
     (context-list-replace-widgets! 'wineime wineime-widgets)))
 
 ;;; ------------------------------------------------------------------

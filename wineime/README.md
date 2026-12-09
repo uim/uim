@@ -19,8 +19,8 @@ mode. The other requests will come later.
 
 The input method `wineime` (`scm/wineime.scm`) starts the bridge when
 it's turned on, and stops sending keys through Wine while it's off.
-The kana input, the reconversion, the tools of the IME and the
-predictions while typing will come later.
+The reconversion, the tools of the IME and the predictions while
+typing will come later.
 
 ## Files
 
@@ -69,6 +69,16 @@ env WINEPREFIX=~/.wine-atok LANG=ja_JP.UTF-8 LC_ALL=ja_JP.UTF-8 \
 
 The other keys than the ones that turn it on and off, and toggle
 hiragana and katakana, go to the IME, which uses its own key bindings.
+
+The kana input (the toolbar, or
+`default-widget_wineime_kana_input_method`) is done by uim with the
+kana map of `mozc.scm`, for a Japanese or a US keyboard
+(`wineime-keyboard-type-for-kana-input-method`). Each key goes to the
+IME as its kana, and the IME is set to its own kana input
+(`SetInputRule`): ATOK takes the kana, and mzimeja takes the key of
+the kana layout of a Japanese keyboard. The yen key of a Japanese
+keyboard is "ー" only when it comes as the yen key symbol: its
+backslash can't be told from the one of the "ろ" key.
 
 ## Protocol (version 1)
 
@@ -122,7 +132,9 @@ hiragana and katakana, go to the IME, which uses its own key bindings.
 
 - `KEY` is the key from uim as is.
   - An integer is a character (Unicode). ASCII maps to the virtual
-    key and scan code of the JP106 layout.
+    key and scan code of the JP106 layout. A kana maps to the key of
+    the kana layout of JP106, with the halfwidth katakana as the
+    character.
   - A symbol is a key symbol of uim (the names of `uim/uim-key.c`):
     `return` `backspace` `left` `prior` `Henkan_Mode` `Muhenkan`
     `zenkaku-hankaku` `F1`–`F24` and so on.

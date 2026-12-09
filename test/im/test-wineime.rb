@@ -57,6 +57,7 @@ class WineimeTest < Test::Unit::TestCase
         (set! wineime-bridge-path "#{bridge}")
         (set! wineime-wineprefix "#{wineprefix}")
         (set! wineime-bridge-options "--verbose #{bridge_options}")
+        #{customs}
       SCHEME
       begin
         @driver.start
@@ -71,6 +72,11 @@ class WineimeTest < Test::Unit::TestCase
 
   # Overridden to give more options to the bridge.
   def bridge_options
+    ""
+  end
+
+  # Overridden to set more customs.
+  def customs
     ""
   end
 
@@ -106,13 +112,43 @@ class WineimeTest < Test::Unit::TestCase
         .collect {|line| line.delete_prefix("wineime-bridge: > ")}
   end
 
+  # The commands of the requests, without the ones that give a new
+  # context the input mode and the input rule: whether they are needed
+  # depends on what mzimeja keeps from the previous tests.
   def commands
-    requests.collect {|request| request[/\A\(\d+ (\w+)/, 1]}
+    commands = requests.collect {|request| request[/\A\(\d+ (\w+)/, 1]}
+    new_context = false
+    commands.reject do |command|
+      case command
+      when "CreateContext"
+        new_context = true
+        false
+      when "SetConversionMode", "SetInputRule"
+        new_context
+      else
+        new_context = false
+        false
+      end
+    end
   end
 
   # What the toolbar shows as the input mode.
   def input_mode
     @driver.modes[1]
+  end
+
+  # What the toolbar shows as the kana input method.
+  def input_rule
+    @driver.modes[2]
+  end
+
+  # mzimeja keeps its input rule even in another process, so the
+  # tests of the kana input set the romaji input back.
+  def kana_input
+    @driver.activate("action_wineime_kana")
+    yield
+  ensure
+    @driver.activate("action_wineime_roma")
   end
 
   def test_preedit
@@ -202,7 +238,7 @@ class WineimeTest < Test::Unit::TestCase
   end
 
   def test_modes
-    assert_equal(["ja_hiragana"], @driver.modes[1..])
+    assert_equal(["ja_hiragana", "ja_romaji"], @driver.modes[1..])
   end
 
   def test_off
@@ -257,6 +293,74 @@ class WineimeTest < Test::Unit::TestCase
     @driver.type("a")
     assert_equal([[[UNDERLINE, "ａ"], [CURSOR, ""]], "ja_fullwidth_alnum"],
                  [@driver.preedit, input_mode])
+  end
+
+  def test_kana_input
+    kana_input do
+      @driver.type("fu")
+      @driver.press("return")
+      assert_equal([["はな"], "ja_kana"], [@driver.commits, input_rule])
+    end
+  end
+
+  def test_kana_input_shift
+    kana_input do
+      @driver.type("#")
+      assert_equal([[UNDERLINE, "ぁ"], [CURSOR, ""]], @driver.preedit)
+    end
+  end
+
+  def test_kana_input_katakana
+    kana_input do
+      @driver.activate("action_wineime_katakana")
+      @driver.type("fu")
+      assert_equal([[UNDERLINE, "ハナ"], [CURSOR, ""]], @driver.preedit)
+    end
+  end
+
+  # The kana input is only for the kana input modes.
+  def test_kana_input_fullwidth_alnum
+    kana_input do
+      @driver.activate("action_wineime_fullwidth_alnum")
+      @driver.type("f")
+      assert_equal([[UNDERLINE, "ｆ"], [CURSOR, ""]], @driver.preedit)
+    end
+  end
+
+  def test_kana_input_us_keyboard
+    kana_input do
+      @driver.set_custom("wineime-keyboard-type-for-kana-input-method",
+                         "'us-keyboard")
+      @driver.type("'")
+      assert_equal([[UNDERLINE, "け"], [CURSOR, ""]], @driver.preedit)
+    end
+  end
+
+  # The romaji input of the input method goes to the IME in a new
+  # bridge, as mzimeja keeps the kana input.
+  def test_romaji_input_in_new_bridge
+    @driver.activate("action_wineime_kana")
+    @driver.stop
+    @driver.start
+    @driver.press("S-space")
+    @driver.type("ka")
+    assert_equal([[UNDERLINE, "か"], [CURSOR, ""]], @driver.preedit)
+  end
+
+  sub_test_case("kana input by default") do
+    def customs
+      "(set! default-widget_wineime_kana_input_method 'action_wineime_kana)"
+    end
+
+    # The kana input of the input method goes to the IME in a new
+    # bridge.
+    def test_preedit
+      @driver.type("fu")
+      assert_equal([[[UNDERLINE, "はな"], [CURSOR, ""]], "ja_kana"],
+                   [@driver.preedit, input_rule])
+    ensure
+      @driver.activate("action_wineime_roma")
+    end
   end
 
   sub_test_case("no IME") do
