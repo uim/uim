@@ -59,6 +59,9 @@ scm_files = files(
   'karukan.scm',
   'karukan-custom.scm',
   'karukan-key-custom.scm',
+  'wineime.scm',
+  'wineime-custom.scm',
+  'wineime-key-custom.scm',
   'rime.scm',
   'rime-custom.scm',
   'rime-key-custom.scm',
@@ -160,6 +163,7 @@ module_names += [
   'look',
   # IMs using a server that may not be installed
   'karukan',
+  'wineime',
 ]
 if rime.found()
   module_names += ['rime']

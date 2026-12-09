@@ -84,6 +84,9 @@ scm/tutcode-key-custom.scm
 scm/tutcode-rule-custom.scm
 scm/tutcode.scm
 scm/viqr.scm
+scm/wineime-custom.scm
+scm/wineime-key-custom.scm
+scm/wineime.scm
 tqt/chardict/bushuviewwidget.cpp
 tqt/chardict/qt.cpp
 tqt/chardict/unicodeviewwidget.cpp
