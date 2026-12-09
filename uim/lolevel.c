@@ -114,7 +114,7 @@ c_memory_move(uim_lisp dest_, uim_lisp src_, uim_lisp len_)
 
 #ifdef HAVE_MMAP
 
-const static opt_args mmap_prot_flags[] = {
+static const opt_args mmap_prot_flags[] = {
   { PROT_EXEC,  "$PROT_EXEC"  },
   { PROT_READ,  "$PROT_READ"  },
   { PROT_WRITE, "$PROT_WRITE" },
@@ -129,7 +129,7 @@ c_mmap_prot_flags(void)
   return uim_lisp_mmap_prot_flags;
 }
 
-const static opt_args mmap_flags[] = {
+static const opt_args mmap_flags[] = {
 #ifdef MAP_ANON
   { MAP_ANON,      "$MAP_ANON"  },
 #endif

@@ -96,7 +96,7 @@ c_delete_addrinfo(uim_lisp addrinfo_)
   return uim_scm_t();
 }
 
-const static opt_args ai_flags[] = {
+static const opt_args ai_flags[] = {
   { AI_CANONNAME,   "$AI_CANONNAME" },
   { AI_NUMERICHOST, "$AI_NUMERICHOST" },
   { AI_PASSIVE,     "$AI_PASSIVE" },
@@ -125,7 +125,7 @@ c_addrinfo_ref_ai_flags(uim_lisp addrinfo_)
   return MAKE_INT(addrinfo->ai_flags);
 }
 
-const static opt_args ai_family[] = {
+static const opt_args ai_family[] = {
   { PF_UNSPEC, "$PF_UNSPEC" },
 #ifndef PF_LOCAL
   { PF_UNIX,   "$PF_LOCAL" },
@@ -159,7 +159,7 @@ c_addrinfo_ref_ai_family(uim_lisp addrinfo_)
   return MAKE_INT(addrinfo->ai_family);
 }
 
-const static opt_args ai_socktype[] = {
+static const opt_args ai_socktype[] = {
   { SOCK_STREAM, "$SOCK_STREAM" },
   { SOCK_DGRAM,  "$SOCK_DGRAM" },
   { SOCK_RAW,    "$SOCK_RAW" },
@@ -188,7 +188,7 @@ c_addrinfo_ref_ai_socktype(uim_lisp addrinfo_)
   return MAKE_INT(addrinfo->ai_socktype);
 }
 
-const static opt_args ai_protocol[] = {
+static const opt_args ai_protocol[] = {
   { IPPROTO_UDP, "$IPPROTO_UDP" },
   { IPPROTO_TCP, "$IPPROTO_TCP" },
   { 0, 0 }
@@ -311,7 +311,7 @@ c_listen(uim_lisp s_, uim_lisp backlog_)
   return MAKE_INT(listen(C_INT(s_), C_INT(backlog_)));
 }
 
-const static opt_args shutdown_how[] = {
+static const opt_args shutdown_how[] = {
   { SHUT_RD,   "$SHUT_RD" },
   { SHUT_WR,   "$SHUT_WR" },
   { SHUT_RDWR, "$SHUT_RDWR" },

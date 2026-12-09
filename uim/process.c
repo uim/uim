@@ -95,7 +95,7 @@ c__exit(uim_lisp status_)
   return uim_scm_t();
 }
 
-const static opt_args waitpid_options[] = {
+static const opt_args waitpid_options[] = {
 #ifdef WCONTINUED
   { WCONTINUED, "$WCONTINUED" },
 #endif
