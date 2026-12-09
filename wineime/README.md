@@ -72,7 +72,7 @@ hiragana and katakana, go to the IME, which uses its own key bindings.
 
 The kana input (the toolbar, or
 `default-widget_wineime_kana_input_method`) is done by uim with the
-kana map of `mozc.scm`, for a Japanese or a US keyboard
+kana map of `japanese.scm`, for a Japanese or a US keyboard
 (`wineime-keyboard-type-for-kana-input-method`). Each key goes to the
 IME as its kana, and the IME is set to its own kana input
 (`SetInputRule`): ATOK takes the kana, and mzimeja takes the key of

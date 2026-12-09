@@ -43,6 +43,7 @@
 (require "util.scm")
 (require "process.scm")
 (require "fileio.scm")
+(require "japanese.scm")
 (require-custom "generic-key-custom.scm")
 (require-custom "wineime-custom.scm")
 (require-custom "wineime-key-custom.scm")
@@ -513,77 +514,19 @@
 ;;; ------------------------------------------------------------------
 ;;; key translation
 
-;; Kana input: ASCII character -> kana for a Japanese keyboard. The
-;; same as mozc-kana-map-jp.
-(define wineime-kana-map-jp
-  '((#\1 . "ぬ") (#\! . "ぬ") (#\2 . "ふ") (#\" . "ふ")
-    (#\3 . "あ") (#\# . "ぁ") (#\4 . "う") (#\$ . "ぅ")
-    (#\5 . "え") (#\% . "ぇ") (#\6 . "お") (#\& . "ぉ")
-    (#\7 . "や") (#\' . "ゃ") (#\8 . "ゆ") (#\( . "ゅ")
-    (#\9 . "よ") (#\) . "ょ") (#\0 . "わ") (#\~ . "を")
-    (#\- . "ほ") (#\= . "ほ") (#\^ . "へ") (#\| . "ー")
-    (#\q . "た") (#\Q . "た") (#\w . "て") (#\W . "て")
-    (#\e . "い") (#\E . "ぃ") (#\r . "す") (#\R . "す")
-    (#\t . "か") (#\T . "か") (#\y . "ん") (#\Y . "ん")
-    (#\u . "な") (#\U . "な") (#\i . "に") (#\I . "に")
-    (#\o . "ら") (#\O . "ら") (#\p . "せ") (#\P . "せ")
-    (#\@ . "゛") (#\` . "゛") (#\[ . "゜") (#\{ . "「")
-    (#\a . "ち") (#\A . "ち") (#\s . "と") (#\S . "と")
-    (#\d . "し") (#\D . "し") (#\f . "は") (#\F . "は")
-    (#\g . "き") (#\G . "き") (#\h . "く") (#\H . "く")
-    (#\j . "ま") (#\J . "ま") (#\k . "の") (#\K . "の")
-    (#\l . "り") (#\L . "り") (#\; . "れ") (#\+ . "れ")
-    (#\: . "け") (#\* . "け") (#\] . "む") (#\} . "」")
-    (#\z . "つ") (#\Z . "っ") (#\x . "さ") (#\X . "さ")
-    (#\c . "そ") (#\C . "そ") (#\v . "ひ") (#\V . "ひ")
-    (#\b . "こ") (#\B . "こ") (#\n . "み") (#\N . "み")
-    (#\m . "も") (#\M . "も") (#\, . "ね") (#\< . "、")
-    (#\. . "る") (#\> . "。") (#\/ . "め") (#\? . "・")
-    (#\_ . "ろ") (#\\ . "ろ")))
-
-;; Kana input: ASCII character -> kana for a US keyboard. The same as
-;; mozc-kana-map-us.
-(define wineime-kana-map-us
-  '((#\` . "ろ") (#\~ . "ろ") (#\1 . "ぬ") (#\! . "ぬ")
-    (#\2 . "ふ") (#\@ . "ふ") (#\3 . "あ") (#\# . "ぁ")
-    (#\4 . "う") (#\$ . "ぅ") (#\5 . "え") (#\% . "ぇ")
-    (#\6 . "お") (#\^ . "ぉ") (#\7 . "や") (#\& . "ゃ")
-    (#\8 . "ゆ") (#\* . "ゅ") (#\9 . "よ") (#\( . "ょ")
-    (#\0 . "わ") (#\) . "を") (#\- . "ほ") (#\_ . "ー")
-    (#\= . "へ") (#\+ . "へ")
-    (#\q . "た") (#\Q . "た") (#\w . "て") (#\W . "て")
-    (#\e . "い") (#\E . "ぃ") (#\r . "す") (#\R . "す")
-    (#\t . "か") (#\T . "か") (#\y . "ん") (#\Y . "ん")
-    (#\u . "な") (#\U . "な") (#\i . "に") (#\I . "に")
-    (#\o . "ら") (#\O . "ら") (#\p . "せ") (#\P . "せ")
-    (#\[ . "゛") (#\{ . "「") (#\] . "゜") (#\} . "」")
-    (#\\ . "む") (#\| . "ー")
-    (#\a . "ち") (#\A . "ち") (#\s . "と") (#\S . "と")
-    (#\d . "し") (#\D . "し") (#\f . "は") (#\F . "は")
-    (#\g . "き") (#\G . "き") (#\h . "く") (#\H . "く")
-    (#\j . "ま") (#\J . "ま") (#\k . "の") (#\K . "の")
-    (#\l . "り") (#\L . "り") (#\; . "れ") (#\: . "れ")
-    (#\' . "け") (#\" . "け")
-    (#\z . "つ") (#\Z . "っ") (#\x . "さ") (#\X . "さ")
-    (#\c . "そ") (#\C . "そ") (#\v . "ひ") (#\V . "ひ")
-    (#\b . "こ") (#\B . "こ") (#\n . "み") (#\N . "み")
-    (#\m . "も") (#\M . "も") (#\, . "ね") (#\< . "、")
-    (#\. . "る") (#\> . "。") (#\/ . "め") (#\? . "・")))
-
 ;; The kana of KEY for the kana input, or #f. The yen key of a
 ;; Japanese keyboard is "ー" only when it comes as the yen key symbol:
 ;; its backslash can't be told from the one of the "ろ" key.
 (define (wineime-kana-string key)
-  (let ((jp? (not (eq? wineime-keyboard-type-for-kana-input-method
-                       'us-keyboard))))
-    (cond
-     ((eq? key 'yen)
-      (and jp? "ー"))
-     ((and (integer? key) (< 32 key 127))
-      (safe-cdr (assv (integer->char key)
-                      (if jp? wineime-kana-map-jp wineime-kana-map-us))))
-     (else
-      #f))))
+  (cond
+   ((eq? key 'yen)
+    (and (not (eq? wineime-keyboard-type-for-kana-input-method
+                   'us-keyboard))
+         "ー"))
+   ((integer? key)
+    (ja-kana-string key wineime-keyboard-type-for-kana-input-method))
+   (else
+    #f)))
 
 ;; In the kana input, the key goes to the IME as its kana, which the
 ;; bridge types with the key of the kana layout of a Japanese keyboard.
