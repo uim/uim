@@ -88,7 +88,7 @@ make_arg_list(const opt_args *list)
   return ret_;
 }
 
-const static opt_args open_flags[] = {
+static const opt_args open_flags[] = {
   { O_RDONLY,   "$O_RDONLY" },
   { O_WRONLY,   "$O_WRONLY" },
   { O_RDWR,     "$O_RDWR" },
@@ -122,7 +122,7 @@ const static opt_args open_flags[] = {
   { 0, 0 }
 };
 
-const static opt_args open_mode[] = {
+static const opt_args open_mode[] = {
   { S_IRWXU, "$S_IRWXU" },
   { S_IRUSR, "$S_IRUSR" },
   { S_IWUSR, "$S_IWUSR" },
@@ -241,7 +241,7 @@ c_file_write(uim_lisp d_, uim_lisp buf_)
   return ret_;
 }
 
-const static opt_args position_whence[] = {
+static const opt_args position_whence[] = {
   { SEEK_SET, "$SEEK_SET" },
   { SEEK_CUR, "$SEEK_CUR" },
   { SEEK_END, "$SEEK_END" },
@@ -276,7 +276,7 @@ c_duplicate2_fileno(uim_lisp oldd_, uim_lisp newd_)
   return MAKE_INT(dup2(C_INT(oldd_), C_INT(newd_)));
 }
 
-const static opt_args poll_flags[] = {
+static const opt_args poll_flags[] = {
   { POLLIN,     "$POLLIN" },
 #ifdef POLLPRI
   { POLLPRI,    "$POLLPRI" },
