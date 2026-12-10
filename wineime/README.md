@@ -42,6 +42,7 @@ the `pkglibdir` of uim, such as `/usr/lib/x86_64-linux-gnu/uim/`.
 
 ```sh
 meson setup build -Dwineime=enabled   # -Dwineime_cc=... for another compiler
+./configure --with-wineime            # WINEIME_CC=... for another compiler
 ```
 
 ## Using an IME on Wine

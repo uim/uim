@@ -564,5 +564,12 @@
 /ibus/test-suite.log
 
 # /wineime/
+/wineime/.deps/
 /wineime/Makefile.in
 /wineime/Makefile
+/wineime/*.o
+/wineime/test-wineime-keymap
+/wineime/test-wineime-sexp
+/wineime/wineime-bridge.exe
+/wineime/*.log
+/wineime/*.trs

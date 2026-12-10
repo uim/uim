@@ -215,6 +215,29 @@ AC_ARG_WITH(skk,
 
 AM_CONDITIONAL(SKK, test "x$with_skk" = xyes)
 
+# *************************
+# *** Tests for wineime ***
+# *************************
+# wineime-bridge.exe runs on Wine, so it's built by the C compiler of
+# mingw-w64. The input method itself is Scheme.
+AC_ARG_WITH([wineime],
+  AS_HELP_STRING([--with-wineime],
+                 [build wineime-bridge.exe for Windows IMEs through Wine [default=auto]]),
+  [with_wineime=$withval],
+  [with_wineime=auto])
+AC_ARG_VAR([WINEIME_CC], [C compiler of mingw-w64 for wineime-bridge.exe])
+if test "x$with_wineime" != xno; then
+  AC_CHECK_PROGS([WINEIME_CC], [x86_64-w64-mingw32-gcc])
+  if test -n "$WINEIME_CC"; then
+    with_wineime=yes
+  elif test "x$with_wineime" = xyes; then
+    AC_MSG_ERROR([wineime needs the C compiler of mingw-w64 (WINEIME_CC)])
+  else
+    with_wineime=no
+  fi
+fi
+AM_CONDITIONAL(WINEIME, test "x$with_wineime" = xyes)
+
 # Mozc (uim-mozc-helper)
 AC_ARG_WITH([mozc],
   AS_HELP_STRING([--with-mozc],
@@ -1813,6 +1836,7 @@ Configure Result :
    Anthy (UTF-8)   : ${with_anthy_utf8}
    Canna           : ${with_canna}
    SKK             : ${with_skk}
+   wineime         : ${with_wineime}
    Mozc            : ${with_mozc}
    Rime            : ${with_rime}
    m17n-lib        : ${with_m17nlib}
