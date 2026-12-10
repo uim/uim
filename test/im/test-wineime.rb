@@ -57,6 +57,7 @@ class WineimeTest < Test::Unit::TestCase
         (set! wineime-bridge-path "#{bridge}")
         (set! wineime-wineprefix "#{wineprefix}")
         (set! wineime-bridge-options "--verbose #{bridge_options}")
+        #{customs}
       SCHEME
       begin
         @driver.start
@@ -74,6 +75,11 @@ class WineimeTest < Test::Unit::TestCase
     ""
   end
 
+  # Overridden to set more customs.
+  def customs
+    ""
+  end
+
   # [wineime-wine-command, wineime-bridge-path, wineime-wineprefix].
   # Overridden to replace the bridge.
   def bridge_command
@@ -88,7 +94,24 @@ class WineimeTest < Test::Unit::TestCase
       exec "#{ENV["WINE"] || "wine"}" "$@" 2>>"#{@bridge_log}"
     SH
     File.chmod(0755, wine)
+    reset_ime(wineprefix)
     [wine, bridge, wineprefix]
+  end
+
+  # mzimeja keeps its input mode and input rule in the registry even
+  # in another process. Each test starts with the defaults.
+  def reset_ime(wineprefix)
+    reg = File.join(@dir, "reset.reg")
+    File.write(reg, <<~REG)
+      REGEDIT4
+
+      [-HKEY_CURRENT_USER\\Software\\Katayama Hirofumi MZ\\mzimeja]
+    REG
+    system({"WINEPREFIX" => wineprefix, "WINEDEBUG" => "-all"},
+           ENV["WINE"] || "wine", "reg", "import", reg,
+           exception: true,
+           out: File::NULL,
+           err: File::NULL)
   end
 
   # A fake bridge in Ruby, run as "ruby SCRIPT OPTIONS...".
@@ -113,6 +136,11 @@ class WineimeTest < Test::Unit::TestCase
   # What the toolbar shows as the input mode.
   def input_mode
     @driver.modes[1]
+  end
+
+  # What the toolbar shows as the kana input method.
+  def input_rule
+    @driver.modes[2]
   end
 
   def test_preedit
@@ -202,7 +230,7 @@ class WineimeTest < Test::Unit::TestCase
   end
 
   def test_modes
-    assert_equal(["ja_hiragana"], @driver.modes[1..])
+    assert_equal(["ja_hiragana", "ja_romaji"], @driver.modes[1..])
   end
 
   def test_off
@@ -257,6 +285,67 @@ class WineimeTest < Test::Unit::TestCase
     @driver.type("a")
     assert_equal([[[UNDERLINE, "ａ"], [CURSOR, ""]], "ja_fullwidth_alnum"],
                  [@driver.preedit, input_mode])
+  end
+
+  def test_kana_input
+    @driver.activate("action_wineime_kana")
+    @driver.type("fu")
+    @driver.press("return")
+    assert_equal([["はな"], "ja_kana"], [@driver.commits, input_rule])
+  end
+
+  def test_kana_input_shift
+    @driver.activate("action_wineime_kana")
+    @driver.type("#")
+    assert_equal([[UNDERLINE, "ぁ"], [CURSOR, ""]], @driver.preedit)
+  end
+
+  def test_kana_input_katakana
+    @driver.activate("action_wineime_kana")
+    @driver.activate("action_wineime_katakana")
+    @driver.type("fu")
+    assert_equal([[UNDERLINE, "ハナ"], [CURSOR, ""]], @driver.preedit)
+  end
+
+  # The kana input is only for the kana input modes.
+  def test_kana_input_fullwidth_alnum
+    @driver.activate("action_wineime_kana")
+    @driver.activate("action_wineime_fullwidth_alnum")
+    @driver.type("f")
+    assert_equal([[UNDERLINE, "ｆ"], [CURSOR, ""]], @driver.preedit)
+  end
+
+  def test_kana_input_us_keyboard
+    @driver.activate("action_wineime_kana")
+    @driver.set_custom("wineime-keyboard-type-for-kana-input-method",
+                       "'us-keyboard")
+    @driver.type("'")
+    assert_equal([[UNDERLINE, "け"], [CURSOR, ""]], @driver.preedit)
+  end
+
+  # The romaji input of the input method goes to the IME in a new
+  # bridge, as mzimeja keeps the kana input.
+  def test_romaji_input_in_new_bridge
+    @driver.activate("action_wineime_kana")
+    @driver.stop
+    @driver.start
+    @driver.press("S-space")
+    @driver.type("ka")
+    assert_equal([[UNDERLINE, "か"], [CURSOR, ""]], @driver.preedit)
+  end
+
+  sub_test_case("kana input by default") do
+    def customs
+      "(set! default-widget_wineime_kana_input_method 'action_wineime_kana)"
+    end
+
+    # The kana input of the input method goes to the IME in a new
+    # bridge.
+    def test_preedit
+      @driver.type("fu")
+      assert_equal([[[UNDERLINE, "はな"], [CURSOR, ""]], "ja_kana"],
+                   [@driver.preedit, input_rule])
+    end
   end
 
   sub_test_case("no IME") do

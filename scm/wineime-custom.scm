@@ -75,14 +75,31 @@
          (N_ "Fullwidth Alphanumeric")
          (N_ "Fullwidth Alphanumeric input mode"))))
 
+(define wineime-kana-input-method-indication-alist
+  (list
+   (list 'action_wineime_roma
+         'ja_romaji
+         "Ｒ"
+         (N_ "Romaji")
+         (N_ "Romaji input mode"))
+   (list 'action_wineime_kana
+         'ja_kana
+         "か"
+         (N_ "Kana")
+         (N_ "Kana input mode"))))
+
 ;;; Buttons
 
-(define-custom 'wineime-widgets '(widget_wineime_input_mode)
+(define-custom 'wineime-widgets '(widget_wineime_input_mode
+                                  widget_wineime_kana_input_method)
   '(wineime toolbar)
   (list 'ordered-list
         (list 'widget_wineime_input_mode
               (N_ "Input mode")
-              (N_ "Input mode")))
+              (N_ "Input mode"))
+        (list 'widget_wineime_kana_input_method
+              (N_ "Kana input method")
+              (N_ "Kana input method")))
   (N_ "Enabled toolbar buttons")
   (N_ "long description will be here."))
 
@@ -145,6 +162,73 @@
                  'custom-set-hooks
                  (lambda ()
                    (wineime-configure-widgets)))
+
+;;; Kana input method
+
+(define-custom 'default-widget_wineime_kana_input_method 'action_wineime_roma
+  '(wineime toolbar)
+  (cons 'choice
+        (map indication-alist-entry-extract-choice
+             wineime-kana-input-method-indication-alist))
+  (N_ "Default kana input method")
+  (N_ "long description will be here."))
+
+(define-custom 'wineime-kana-input-method-actions
+               (map car wineime-kana-input-method-indication-alist)
+  '(wineime toolbar)
+  (cons 'ordered-list
+        (map indication-alist-entry-extract-choice
+             wineime-kana-input-method-indication-alist))
+  (N_ "Kana input method menu items")
+  (N_ "long description will be here."))
+
+;; value dependency
+(if custom-full-featured?
+    (custom-add-hook 'wineime-kana-input-method-actions
+                     'custom-set-hooks
+                     (lambda ()
+                       (custom-choice-range-reflect-olist-val
+                        'default-widget_wineime_kana_input_method
+                        'wineime-kana-input-method-actions
+                        wineime-kana-input-method-indication-alist))))
+
+;; activity dependency
+(custom-add-hook 'default-widget_wineime_kana_input_method
+                 'custom-activity-hooks
+                 (lambda ()
+                   (memq 'widget_wineime_kana_input_method wineime-widgets)))
+
+(custom-add-hook 'wineime-kana-input-method-actions
+                 'custom-activity-hooks
+                 (lambda ()
+                   (memq 'widget_wineime_kana_input_method wineime-widgets)))
+
+;; dynamic reconfiguration
+(custom-add-hook 'default-widget_wineime_kana_input_method
+                 'custom-set-hooks
+                 (lambda ()
+                   (wineime-configure-widgets)))
+
+(custom-add-hook 'wineime-kana-input-method-actions
+                 'custom-set-hooks
+                 (lambda ()
+                   (wineime-configure-widgets)))
+
+;;
+;; behavior
+;;
+
+(define-custom 'wineime-keyboard-type-for-kana-input-method 'jp-keyboard
+  '(wineime)
+  (list 'choice
+        (list 'jp-keyboard
+              (N_ "Japanese keyboard")
+              (N_ "long description will be here."))
+        (list 'us-keyboard
+              (N_ "US keyboard")
+              (N_ "long description will be here.")))
+  (N_ "Keyboard type for kana input method")
+  (N_ "long description will be here."))
 
 ;;
 ;; bridge process
