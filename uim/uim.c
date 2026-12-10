@@ -128,6 +128,8 @@ uim_init_internal(void *dummy)
 {
   char *scm_files;
 
+  (void)dummy;
+
   protected0 = uim_scm_f();
   protected1 = uim_scm_f();
   uim_scm_gc_protect(&protected0);
@@ -1021,6 +1023,8 @@ void
 uim_set_prop_label_update_cb(uim_context uc,
 			     void (*update_cb)(void *ptr, const char *str))
 {
+  (void)update_cb;
+
   if (UIM_CATCH_ERROR_BEGIN())
     return;
 

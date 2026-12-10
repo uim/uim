@@ -2590,7 +2590,7 @@ make_comp_array_from_cache(dic_info *di, struct skk_comp_array *ca,
 }
 
 static struct skk_comp_array *
-append_comp_array_from_server(struct skk_comp_array *ca, dic_info *di, const char *s, uim_lisp use_look_)
+append_comp_array_from_server(struct skk_comp_array *ca, dic_info *di, const char *s)
 {
   char r;
   struct skk_line *sl;
@@ -2753,7 +2753,7 @@ find_comp_array(dic_info *di, const char *head, uim_lisp suffixes_, uim_lisp use
         strcpy(prefix, head);
         strcat(prefix, suffix);
         if (prefix[0] != '\0')
-          ca = append_comp_array_from_server(ca, di, prefix, use_look_);
+          ca = append_comp_array_from_server(ca, di, prefix);
         free(prefix);
       }
 
