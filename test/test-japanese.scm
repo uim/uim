@@ -55,4 +55,16 @@
   (test-eq ja-rk-rule-basic ja-rk-rule-basic-utf8))
 (test-end)
 
+(test-begin "ja-kana-string")
+(test-equal "た" (ja-kana-string (char->integer #\q) 'jp-keyboard))
+(test-equal "た" (ja-kana-string (char->integer #\Q) 'jp-keyboard))
+(test-equal "ぁ" (ja-kana-string (char->integer #\#) 'jp-keyboard))
+(test-equal "ゃ" (ja-kana-string (char->integer #\') 'jp-keyboard))
+(test-equal "ろ" (ja-kana-string (char->integer #\\) 'jp-keyboard))
+(test-equal "け" (ja-kana-string (char->integer #\') 'us-keyboard))
+(test-equal "む" (ja-kana-string (char->integer #\\) 'us-keyboard))
+(test-false (ja-kana-string (char->integer #\space) 'jp-keyboard))
+(test-false (ja-kana-string 12354 'jp-keyboard))
+(test-end)
+
 (test-report-result)
