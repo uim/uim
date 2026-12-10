@@ -216,8 +216,8 @@ uim_notify_fatal_raw(const char *msg)
 /*
  * Scheme interfaces
  */
-static uim_lisp
-notify_get_plugins_internal(void)
+static void *
+notify_get_plugins_internal(void *unused)
 {
   uim_lisp ret_;
   DIR *dirp;
@@ -226,6 +226,8 @@ notify_get_plugins_internal(void)
   const uim_notify_desc *desc;
   void *handle;
   uim_notify_desc *(*desc_func)(void);
+
+  (void)unused;
 
   plen = sizeof(NOTIFY_PLUGIN_PREFIX);
   slen = sizeof(NOTIFY_PLUGIN_SUFFIX);
@@ -237,7 +239,7 @@ notify_get_plugins_internal(void)
 	      uim_scm_null());
 
   if (getenv("UIM_DISABLE_NOTIFY") != NULL)
-    return uim_scm_callf("reverse", "o", ret_);
+    return (void *)uim_scm_callf("reverse", "o", ret_);
 
   dirp = opendir(NOTIFY_PLUGIN_PATH);
   if (dirp) {
@@ -274,13 +276,13 @@ notify_get_plugins_internal(void)
     }
     (void)closedir(dirp);
   }
-  return uim_scm_callf("reverse", "o", ret_);
+  return (void *)uim_scm_callf("reverse", "o", ret_);
 }
 
 static uim_lisp
 notify_get_plugins(void)
 {
-  return (uim_lisp)uim_scm_call_with_gc_ready_stack((uim_gc_gate_func_ptr)notify_get_plugins_internal,
+  return (uim_lisp)uim_scm_call_with_gc_ready_stack(notify_get_plugins_internal,
 						    NULL);
 }
 
