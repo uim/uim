@@ -87,7 +87,7 @@ static void *uim_scm_callf_internal(struct callf_args *args);
 static void *uim_scm_c_int_internal(void *uim_lisp_integer);
 static void *uim_scm_make_int_internal(void *integer);
 static void *uim_scm_c_char_internal(void *uim_lisp_ch);
-static void *uim_scm_make_char_internal(intptr_t ch);
+static void *uim_scm_make_char_internal(void *ch);
 static const char *uim_scm_refer_c_str_internal(void *uim_lisp_str);
 static void *uim_scm_make_str_internal(const char *str);
 static void *uim_scm_make_str_directly_internal(char *str);
@@ -263,13 +263,13 @@ uim_scm_make_char(long ch)
 {
   assert(uim_scm_gc_any_contextp());
 
-  return (uim_lisp)uim_scm_call_with_gc_ready_stack((uim_gc_gate_func_ptr)uim_scm_make_char_internal, (void *)(intptr_t)ch);
+  return (uim_lisp)uim_scm_call_with_gc_ready_stack(uim_scm_make_char_internal, (void *)(intptr_t)ch);
 }
 
 static void *
-uim_scm_make_char_internal(intptr_t ch)
+uim_scm_make_char_internal(void *ch)
 {
-  return (void *)SCM_MAKE_CHAR((scm_ichar_t)ch);
+  return (void *)SCM_MAKE_CHAR((scm_ichar_t)(intptr_t)ch);
 }
 
 char *
@@ -706,8 +706,23 @@ uim_scm_array2list(void **ary, size_t len, uim_lisp (*conv)(void *))
 static void *
 uim_scm_array2list_internal(struct array2list_args *args)
 {
-  return (void *)scm_array2list(args->ary, args->len,
-				(ScmObj (*)(void *))args->conv);
+  ScmObj lst, elm;
+  ScmQueue q;
+  size_t i;
+
+  /* scm_array2list() isn't used because conv returns uim_lisp, not
+   * ScmObj. */
+  lst = SCM_NULL;
+  SCM_QUEUE_POINT_TO(q, lst);
+  for (i = 0; i < args->len; i++) {
+    if (args->conv)
+      elm = (ScmObj)args->conv(args->ary[i]);
+    else
+      elm = (ScmObj)args->ary[i];
+    SCM_QUEUE_ADD(q, elm);
+  }
+
+  return (void *)lst;
 }
 
 /* Only accepts proper list. */
@@ -730,8 +745,18 @@ uim_scm_list2array(uim_lisp lst, size_t *len, void *(*conv)(uim_lisp))
 static void *
 uim_scm_list2array_internal(struct list2array_args *args)
 {
-  return (void *)scm_list2array((ScmObj)args->lst, args->len,
-				(void *(*)(ScmObj))args->conv);
+  void **ary;
+  size_t i;
+
+  /* conv isn't passed to scm_list2array() because it takes uim_lisp,
+   * not ScmObj. */
+  ary = scm_list2array((ScmObj)args->lst, args->len, NULL);
+  if (args->conv) {
+    for (i = 0; i < *args->len; i++)
+      ary[i] = args->conv((uim_lisp)ary[i]);
+  }
+
+  return (void *)ary;
 }
 
 /* Pass through uim_lisp if (conv == NULL). */
