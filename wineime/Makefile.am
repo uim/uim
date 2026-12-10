@@ -4,6 +4,9 @@
 if WINEIME
 wineimedir = $(pkglibdir)
 wineime_DATA = wineime-bridge.exe
+# Writes "Ime File" of the IME, such as mzimeja or ATOK, into the
+# registry of the Wine prefix.
+wineime_SCRIPTS = wineime-register-ime.sh
 
 wineime-bridge.exe: wineime-bridge.c sexp.c keymap.c sexp.h keymap.h
 	$(WINEIME_CC) -O2 -Wall -Wextra -municode -D__USE_MINGW_ANSI_STDIO=1 \
@@ -37,5 +40,7 @@ EXTRA_DIST =				\
 	test-keymap.c			\
 	test-sexp.c			\
 	test/run.rb			\
+	test/test-register-ime.rb	\
 	test/test-wineime-bridge.rb	\
-	wineime-bridge.c
+	wineime-bridge.c		\
+	wineime-register-ime.sh

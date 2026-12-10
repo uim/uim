@@ -29,8 +29,9 @@ typing will come later.
 | `wineime-bridge.c` | The bridge (Win32/IMM32) |
 | `sexp.[ch]` | Reads and writes the S-expressions (portable C) |
 | `keymap.[ch]` | uim keys → virtual keys, scan codes and characters (portable C) |
+| `wineime-register-ime.sh` | Registers the IME in the Wine prefix (installed with the bridge) |
 | `test-sexp.c`, `test-keymap.c` | Unit tests of `sexp.c` and `keymap.c` |
-| `test/` | Tests of the bridge with Wine and an IME |
+| `test/` | Tests of the bridge and `wineime-register-ime.sh` with Wine and an IME |
 | `../scm/wineime*.scm` | The input method |
 | `../test/im/test-wineime.rb` | Tests of the input method with Wine and an IME, and with fake bridges |
 
@@ -38,7 +39,8 @@ typing will come later.
 
 `wineime-bridge.exe` is built when the C compiler of mingw-w64
 (`gcc-mingw-w64-x86-64-win32` of Debian) is found, and installed into
-the `pkglibdir` of uim, such as `/usr/lib/x86_64-linux-gnu/uim/`.
+the `pkglibdir` of uim, such as `/usr/lib/x86_64-linux-gnu/uim/`, with
+`wineime-register-ime.sh`.
 
 ```sh
 meson setup build -Dwineime=enabled   # -Dwineime_cc=... for another compiler
@@ -49,11 +51,35 @@ meson setup build -Dwineime=enabled   # -Dwineime_cc=... for another compiler
 
 imm32 of Wine loads the DLL named by `Ime File` of
 `HKLM\System\CurrentControlSet\Control\Keyboard Layouts\<HKL>`, such
-as `E0010411`, from `system32` of the Wine prefix. The installer of
-ATOK doesn't write it, as it registers ATOK only for TSF, which Wine
-doesn't have. Without it, or when the DLL can't be loaded, Wine uses
+as `04110411`, from `system32` of the Wine prefix. The installers of
+the IMEs don't write it. The installer of mzimeja doesn't finish on
+Wine, so its files are copied into the prefix as in [Tests](#tests).
+The installer of ATOK registers ATOK only for TSF, which Wine doesn't
+have. Without the value, or when the DLL can't be loaded, Wine uses
 its builtin IME silently, and the bridge answers Hello with `no-ime`
 or `ime-not-loaded`.
+
+`wineime-register-ime.sh` writes it, in the X session where uim runs:
+
+```sh
+WINEPREFIX=~/.wine-ime /usr/lib/x86_64-linux-gnu/uim/wineime-register-ime.sh
+```
+
+It asks the bridge for the keyboard layout that Wine uses, writes the
+IME of `system32` as its `Ime File`, and checks with the bridge that
+Wine loads it. The IME is the only `.IME` of `system32`, such as
+`mzimeja.ime`, the newest `ATOK*W.IME` when there are several, or
+`--ime`. It's the same as the following with the checks:
+
+```sh
+WINEPREFIX=~/.wine-ime wine reg add \
+  'HKLM\System\CurrentControlSet\Control\Keyboard Layouts\04110411' \
+  /v 'Ime File' /t REG_SZ /d mzimeja.ime /f
+```
+
+`--check` only shows what's there, `--unregister` removes it, and
+`--help` tells the rest. It exits with 2 when the bridge doesn't load
+the IME.
 
 ## Using the input method
 
@@ -245,6 +271,10 @@ installer, which `innoextract` extracts.
   as `ja_JP.UTF-8`.
 
 `WINE` is the command of Wine, `wine` by default.
+
+`meson test -C build wineime-register-ime` runs the tests of
+`wineime-register-ime.sh` with the same environment variables. They
+unregister and register the IME in a copy of the Wine prefix.
 
 `meson test -C build im` runs the tests of the input method in
 `../test/im/test-wineime.rb` with the same environment variables. The

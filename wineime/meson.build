@@ -18,6 +18,11 @@ if mingw_cc.found()
                                  build_by_default: true,
                                  install: true,
                                  install_dir: pkglibdir)
+  # Writes "Ime File" of the IME, such as mzimeja or ATOK, into the
+  # registry of the Wine prefix.
+  install_data('wineime-register-ime.sh',
+               install_dir: pkglibdir,
+               install_mode: 'rwxr-xr-x')
 endif
 install_data('README.md', install_dir: docdir / 'wineime', install_tag: 'doc')
 
@@ -41,9 +46,19 @@ if get_option('tests').allowed()
                                    get_option('tests').enabled()))
     test('wineime-bridge',
          ruby,
-         args: [files('test' / 'run.rb')],
+         args: [files('test' / 'run.rb'),
+                '--ignore-testcase=TestWineimeRegisterIME'],
          depends: wineime_bridge,
          env: {'WINEIME_BRIDGE': wineime_bridge.full_path()},
          suite: 'wineime')
+    # It copies the Wine prefix, and runs Wine many times.
+    test('wineime-register-ime',
+         ruby,
+         args: [files('test' / 'run.rb'),
+                '--testcase=TestWineimeRegisterIME'],
+         depends: wineime_bridge,
+         env: {'WINEIME_BRIDGE': wineime_bridge.full_path()},
+         suite: 'wineime',
+         timeout: 600)
   endif
 endif
