@@ -213,7 +213,7 @@ static char *extract_key_literal(const struct uim_custom_key *custom_key);
 static char *key_list_to_str(const struct uim_custom_key *const *list, const char *sep);
 
 static char ***uim_custom_table_get(const char *custom_sym, const char *getter_proc);
-static char *literalized_strdup(const char *str);
+static void uim_custom_table_free(char ***table);
 static char *row_list_to_str(const char *const *list);
 static char *table_to_str(const char** const *list, const char *sep);
 static struct uim_custom_choice **uim_custom_table_header_item_list(const char *custom_sym);
@@ -860,9 +860,6 @@ uim_custom_table_get(const char *custom_sym, const char *getter_proc)
       str = uim_scm_c_str(uim_scm_return_value());
       if (!str)
         return NULL;
-      custom_table[row][column] = malloc(sizeof(char) * (strlen(str) + 1));
-      if (!custom_table[row][column])
-        return NULL;
       custom_table[row][column] = str;
     }
   }
@@ -870,17 +867,18 @@ uim_custom_table_get(const char *custom_sym, const char *getter_proc)
   return custom_table;
 }
 
-static char *
-literalized_strdup(const char *str)
+static void
+uim_custom_table_free(char ***table)
 {
-  return strdup(literalize_string(str));
+  uim_scm_c_list_free((void **)table,
+		      (uim_scm_c_list_free_func)uim_custom_symbol_list_free);
 }
 
 static char *
 row_list_to_str(const char *const *list)
 {
   return c_list_to_str((const void *const *)list,
-                       (char *(*)(const void *))literalized_strdup, " ");
+                       (char *(*)(const void *))literalize_string, " ");
 }
 
 static char *
@@ -982,6 +980,9 @@ uim_custom_value_free(int custom_type, union uim_custom_value *custom_value)
   case UCustom_Key:
     uim_custom_key_list_free(custom_value->as_key);
     break;
+  case UCustom_Table:
+    uim_custom_table_free(custom_value->as_table);
+    break;
   }
   free(custom_value);
 }
@@ -1051,6 +1052,9 @@ uim_custom_range_free(int custom_type, union uim_custom_range *custom_range)
     break;
   case UCustom_OrderedList:
     uim_custom_choice_list_free(custom_range->as_olist.valid_items);
+    break;
+  case UCustom_Table:
+    uim_custom_choice_list_free(custom_range->as_table_header.valid_items);
     break;
   }
   free(custom_range);
