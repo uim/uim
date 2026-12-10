@@ -836,7 +836,9 @@ uim_custom_table_get(const char *custom_sym, const char *getter_proc)
   int row_count;
   int row;
 
-  UIM_EVAL_FSTRING1(NULL, "(length %s)", custom_sym);
+  UIM_EVAL_FSTRING3(NULL, "(define %s (%s '%s))",
+		    str_list_arg, getter_proc, custom_sym);
+  UIM_EVAL_FSTRING1(NULL, "(length %s)", str_list_arg);
   row_count = uim_scm_c_int(uim_scm_return_value());
 
   custom_table = (char ***)malloc(sizeof(char **) * (row_count + 1));
@@ -847,7 +849,7 @@ uim_custom_table_get(const char *custom_sym, const char *getter_proc)
   for (row = 0; row < row_count; row++) {
     int column_count;
     int column;
-    UIM_EVAL_FSTRING2(NULL, "(length (nth %d %s))", row, custom_sym);
+    UIM_EVAL_FSTRING2(NULL, "(length (nth %d %s))", row, str_list_arg);
     column_count = uim_scm_c_int(uim_scm_return_value());
 
     custom_table[row] = (char **)malloc(sizeof(char *) * (column_count + 1));
@@ -856,7 +858,7 @@ uim_custom_table_get(const char *custom_sym, const char *getter_proc)
     custom_table[row][column_count] = NULL;
     for (column = 0; column < column_count; column++) {
       char *str;
-      UIM_EVAL_FSTRING3(NULL, "(nth %d (nth %d %s))", column, row, custom_sym);
+      UIM_EVAL_FSTRING3(NULL, "(nth %d (nth %d %s))", column, row, str_list_arg);
       str = uim_scm_c_str(uim_scm_return_value());
       if (!str)
         return NULL;
