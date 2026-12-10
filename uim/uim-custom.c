@@ -46,6 +46,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -174,6 +175,7 @@ static int uim_sizeof_sexp_str(const char *tmpl, ...);
 static void **uim_scm_c_list(const char *list_repl, const char *mapper_proc,
                              uim_scm_c_list_conv_func conv_func);
 static char *uim_scm_c_str_failsafe(uim_lisp str);
+static void *uim_scm_c_int_as_ptr(uim_lisp integer);
 static char **uim_scm_c_str_list(const char *list_repl,
                                  const char *mapper_proc);
 static void uim_scm_c_list_free(void **list,
@@ -343,6 +345,14 @@ static char *
 uim_scm_c_str_failsafe(uim_lisp str)
 {
   return (uim_scm_truep(str)) ? uim_scm_c_str(str) : strdup("");
+}
+
+/* uim_scm_c_list() makes an array of pointers, so an integer is stored
+ * as a pointer. */
+static void *
+uim_scm_c_int_as_ptr(uim_lisp integer)
+{
+  return (void *)(intptr_t)uim_scm_c_int(integer);
 }
 
 static char **
@@ -688,7 +698,8 @@ static struct uim_custom_key **
 uim_custom_key_get(const char *custom_sym, const char *getter_proc)
 {
   char **key_literal_list, **key_label_list, **key_desc_list;
-  int *key_type_list, editor_type, list_len, i;
+  void **key_type_list;
+  int editor_type, list_len, i;
   struct uim_custom_key *custom_key, **custom_key_list;
 
   UIM_EVAL_FSTRING3(NULL, "(define %s ((if uim-custom-expand-key? custom-expand-key-references (lambda (l) l)) (%s '%s)))",
@@ -698,9 +709,9 @@ uim_custom_key_get(const char *custom_sym, const char *getter_proc)
 			    "(lambda (key) (if (symbol? key) (symbol->string key) key))",
 			    (uim_scm_c_list_conv_func)uim_scm_c_str);
   key_type_list =
-    (int *)uim_scm_c_list(str_list_arg,
-			  "(lambda (key) (if (symbol? key) 1 0))",
-			  (uim_scm_c_list_conv_func)uim_scm_c_int);
+    uim_scm_c_list(str_list_arg,
+		   "(lambda (key) (if (symbol? key) 1 0))",
+		   uim_scm_c_int_as_ptr);
   key_label_list =
     (char **)uim_scm_c_list(str_list_arg,
 			    "(lambda (key) (if (symbol? key) (custom-label key) #f))",
@@ -729,7 +740,7 @@ uim_custom_key_get(const char *custom_sym, const char *getter_proc)
   for (i = 0; i < list_len; i++) {
     char *literal, *label, *desc;
     int type;
-    type = (key_type_list[i] == 1) ? UCustomKey_Reference : UCustomKey_Regular;
+    type = ((intptr_t)key_type_list[i] == 1) ? UCustomKey_Reference : UCustomKey_Regular;
     literal = key_literal_list[i];
     label = key_label_list[i];
     desc = key_desc_list[i];
