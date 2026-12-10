@@ -90,6 +90,8 @@ prompt(EditLine *e)
 {
   uim_lisp p;
 
+  (void)e;
+
   p = uim_scm_callf("editline-prompt", "");
 
   /* libedit does not free the prompt str */

@@ -407,7 +407,7 @@ uim_helper_server_process_connection(int server_fd)
 
 
 int
-main(int argc, char **argv)
+main(void)
 {
   char path[MAXPATHLEN];
   int server_fd;
