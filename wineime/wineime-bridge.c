@@ -66,6 +66,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
+#include <wctype.h>
 
 #include "keymap.h"
 #include "sexp.h"
@@ -736,6 +737,30 @@ use_given_hkl(char *msg, size_t msgsz)
   }
   return NULL;
 }
+
+/*
+ * The layout that the bridge uses without --hkl: the current one if it
+ * has "Ime File", or the first one with it, or the current one. ImmIsIME
+ * of Wine is always TRUE, so this looks for "Ime File". This doesn't
+ * load the IME.
+ */
+static HKL
+default_layout(const char **why)
+{
+  HKL list[32];
+  int n = GetKeyboardLayoutList(32, list), i;
+  HKL cur = GetKeyboardLayout(0);
+  *why = "the current layout, which has \"Ime File\"";
+  if (ImmGetIMEFileNameW(cur, NULL, 0))
+    return cur;
+  *why = "the layout that has \"Ime File\"";
+  for (i = 0; i < n; i++)
+    if (ImmGetIMEFileNameW(list[i], NULL, 0))
+      return list[i];
+  *why = "the current layout";
+  return cur;
+}
+
 static const char *
 ime_init(char *msg, size_t msgsz)
 {
@@ -745,19 +770,11 @@ ime_init(char *msg, size_t msgsz)
     if (e)
       return e;
   } else {
+    const char *why;
+    HKL h = default_layout(&why);
+    if (h != GetKeyboardLayout(0))
+      ActivateKeyboardLayout(h, 0);
     G.hkl = GetKeyboardLayout(0);
-  }
-  /* ImmIsIME of Wine is always TRUE, so this looks for "Ime File". Not
-   * with --hkl. */
-  if (!G.hkl_str && !ImmGetIMEFileNameW(G.hkl, NULL, 0)) {
-    HKL list[32];
-    int n = GetKeyboardLayoutList(32, list), i;
-    for (i = 0; i < n; i++)
-      if (ImmGetIMEFileNameW(list[i], NULL, 0)) {
-        ActivateKeyboardLayout(list[i], 0);
-        G.hkl = GetKeyboardLayout(0);
-        break;
-      }
   }
   if (!ImmGetIMEFileNameW(G.hkl, f, MAX_PATH)) {
     snprintf(
@@ -1272,6 +1289,330 @@ drain_lines(void)
   }
 }
 
+/* ---------- registering the IME ---------- */
+
+/*
+ * --register-ime, --unregister-ime and --check-ime write, delete or show
+ * "Ime File" of a keyboard layout, which the installers of the IMEs don't
+ * write (see README.md), and check that imm32 loads the IME. They print
+ * for humans and don't read stdin.
+ */
+
+#define MAX_IMES 64
+
+enum ime_command {
+  IME_COMMAND_NONE,
+  IME_COMMAND_REGISTER,
+  IME_COMMAND_UNREGISTER,
+  IME_COMMAND_CHECK
+};
+
+static void
+say(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static void
+say(const char *fmt, ...)
+{
+  char buf[2048];
+  va_list ap;
+  int n;
+  va_start(ap, fmt);
+  n = vsnprintf(buf, sizeof buf - 1, fmt, ap);
+  va_end(ap);
+  if (n < 0)
+    return;
+  if (n > (int)sizeof buf - 2)
+    n = (int)sizeof buf - 2;
+  buf[n++] = '\n';
+  write_all(G.out, buf, (size_t)n);
+}
+
+/* UTF-8 of w in buf */
+static const char *
+u8(const WCHAR *w, char *buf, int size)
+{
+  if (!WideCharToMultiByte(CP_UTF8, 0, w, -1, buf, size, NULL, NULL))
+    buf[0] = '\0';
+  return buf;
+}
+
+/* a .IME of system32 */
+typedef struct
+{
+  WCHAR name[MAX_PATH];
+  DWORD error; /* of loading it: 0 if this bridge can load it */
+  long atok;   /* the version of ATOKnnW.IME, or -1 */
+} ime_file;
+
+/* the version of ATOKnnW.IME, or -1 */
+static long
+atok_version(const WCHAR *f)
+{
+  WCHAR *end;
+  long v;
+  if (_wcsnicmp(f, L"ATOK", 4) || !iswdigit(f[4]))
+    return -1;
+  v = wcstol(f + 4, &end, 10);
+  return _wcsicmp(end, L"W.IME") ? -1 : v;
+}
+
+/*
+ * The error of loading the DLL, or 0. An IME for another CPU fails with
+ * ERROR_BAD_EXE_FORMAT. DllMain isn't called.
+ */
+static DWORD
+load_error(const WCHAR *sys, const WCHAR *ime)
+{
+  WCHAR path[MAX_PATH];
+  HMODULE m;
+  swprintf(path, MAX_PATH, L"%ls\\%ls", sys, ime);
+  m = LoadLibraryExW(path, NULL, DONT_RESOLVE_DLL_REFERENCES);
+  if (!m)
+    return GetLastError() ? GetLastError() : ERROR_BAD_EXE_FORMAT;
+  FreeLibrary(m);
+  return 0;
+}
+
+static const char *
+load_error_text(DWORD error, char *buf, size_t size)
+{
+  if (error == ERROR_BAD_EXE_FORMAT)
+    snprintf(buf, size, "not a %d-bit DLL", (int)sizeof(void *) * 8);
+  else
+    snprintf(buf, size, "can't be loaded, error %lu", (unsigned long)error);
+  return buf;
+}
+
+/* The .IME of system32. Returns the number. */
+static int
+list_imes(const WCHAR *sys, ime_file *imes)
+{
+  WCHAR pattern[MAX_PATH];
+  WIN32_FIND_DATAW fd;
+  HANDLE h;
+  int n = 0;
+  swprintf(pattern, MAX_PATH, L"%ls\\*.ime", sys);
+  h = FindFirstFileW(pattern, &fd);
+  if (h == INVALID_HANDLE_VALUE)
+    return 0;
+  do {
+    if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || n >= MAX_IMES)
+      continue;
+    wcsncpy(imes[n].name, fd.cFileName, MAX_PATH - 1);
+    imes[n].error = load_error(sys, fd.cFileName);
+    imes[n].atok = atok_version(fd.cFileName);
+    n++;
+  } while (FindNextFileW(h, &fd));
+  FindClose(h);
+  return n;
+}
+
+static ime_file *
+find_ime(ime_file *imes, int n, const WCHAR *name)
+{
+  int i;
+  for (i = 0; i < n; i++)
+    if (!_wcsicmp(imes[i].name, name))
+      return &imes[i];
+  return NULL;
+}
+
+/*
+ * The IME to register, from the ones that this bridge can load:
+ *  - FILE of --register-ime=FILE.
+ *  - The only one, such as mzimeja.ime.
+ *  - The newest ATOKnnW.IME when all are ATOK, as ATOK may leave the
+ *    IMEs of its older versions.
+ *  - The registered one (cur) when it's one of them, so that running this
+ *    again doesn't change it.
+ * Otherwise, such as with ATOK and mzimeja, FILE is needed. NULL after an
+ * error.
+ */
+static const WCHAR *
+choose_ime(const WCHAR *given, ime_file *imes, int n, const WCHAR *cur)
+{
+  char a[MAX_PATH * 3], e[64];
+  ime_file *f, *best = NULL;
+  int i, usable = 0, atok = 0;
+  if (given) {
+    if (wcspbrk(given, L"\\/:")) {
+      logmsg("--register-ime takes a file name without a path (the IME is "
+             "loaded from system32)");
+      return NULL;
+    }
+    if (!(f = find_ime(imes, n, given))) {
+      logmsg("no %s in system32", u8(given, a, sizeof a));
+      return NULL;
+    }
+    if (f->error) {
+      logmsg("%s: %s",
+             u8(f->name, a, sizeof a),
+             load_error_text(f->error, e, sizeof e));
+      return NULL;
+    }
+    return f->name;
+  }
+  for (i = 0; i < n; i++) {
+    if (imes[i].error)
+      continue;
+    usable++;
+    if (imes[i].atok >= 0) {
+      atok++;
+      if (!best || imes[i].atok > best->atok)
+        best = &imes[i];
+    } else if (!best || best->atok < 0) {
+      best = &imes[i];
+    }
+  }
+  if (usable == 0) {
+    logmsg("no IME that this bridge can load in system32. Install the IME, "
+           "such as mzimeja.ime or ATOKnnW.IME, into this Wine prefix");
+    return NULL;
+  }
+  if (usable == 1)
+    return best->name;
+  if (atok == usable) {
+    say("several ATOK: using the newest");
+    return best->name;
+  }
+  f = cur[0] ? find_ime(imes, n, cur) : NULL;
+  if (f && !f->error) {
+    say("several IMEs: keeping the registered one (--register-ime=FILE "
+        "changes it)");
+    return f->name;
+  }
+  logmsg("several IMEs in system32. Choose one with --register-ime=FILE");
+  return NULL;
+}
+
+/* the key of a layout under HKLM */
+static void
+layout_key(HKL hkl, WCHAR *key, size_t size)
+{
+  swprintf(key,
+           size,
+           L"System\\CurrentControlSet\\Control\\Keyboard Layouts\\%08lX",
+           (unsigned long)(ULONG_PTR)hkl);
+}
+
+/* Loads the IME of the layout as Hello does. Returns 0 if it's ready or 2. */
+static int
+check_ime(HKL hkl)
+{
+  WCHAR hkl_str[16];
+  char msg[512], a[MAX_PATH * 3];
+  const char *e, *why;
+  HKL def;
+  say("loading the IME (answer the dialogs of the IME if they appear)");
+  swprintf(hkl_str, 16, L"%08lX", (unsigned long)(ULONG_PTR)hkl);
+  G.hkl_str = hkl_str;
+  e = ime_init(msg, sizeof msg);
+  if (e) {
+    say("%s: %s", e, msg);
+    if (!strcmp(e, "ime-not-loaded"))
+      say("WINEDEBUG=+imm,+module shows why");
+    return 2;
+  }
+  say("loaded         %s", u8(G.ime_file, a, sizeof a));
+  G.hkl_str = NULL;
+  def = default_layout(&why);
+  if (def != hkl) {
+    say("Without --hkl, the bridge uses %08lX (%s).",
+        (unsigned long)(ULONG_PTR)def,
+        why);
+    say("ready with --hkl=%s in wineime-bridge-options of uim",
+        u8(hkl_str, a, sizeof a));
+  } else {
+    say("ready");
+  }
+  return 0;
+}
+
+/* --register-ime, --unregister-ime and --check-ime. Returns the exit
+ * status: 0 on success, 1 on an error and 2 when the IME isn't loaded. */
+static int
+ime_command(enum ime_command command, const WCHAR *given)
+{
+  static ime_file imes[MAX_IMES];
+  WCHAR sys[MAX_PATH], key[128], cur[MAX_PATH] = {0};
+  char a[MAX_PATH * 3], e[64];
+  const WCHAR *ime = NULL;
+  const char *why = "--hkl";
+  HKL hkl;
+  LONG r;
+  int n, i;
+
+  if (!GetEnvironmentVariableW(L"DISPLAY", NULL, 0))
+    logmsg("warning: no DISPLAY. Wine decides the keyboard layout from the "
+           "keyboard of X, so use the same DISPLAY as uim");
+  GetSystemDirectoryW(sys, MAX_PATH);
+  n = list_imes(sys, imes);
+  say("IMEs in system32:%s", n ? "" : " (none)");
+  for (i = 0; i < n; i++)
+    if (imes[i].error)
+      say("  %s (%s)",
+          u8(imes[i].name, a, sizeof a),
+          load_error_text(imes[i].error, e, sizeof e));
+    else
+      say("  %s", u8(imes[i].name, a, sizeof a));
+  if (G.hkl_str) {
+    WCHAR *end;
+    unsigned long v = wcstoul(G.hkl_str, &end, 16);
+    if (wcslen(G.hkl_str) != 8 || *end || v == 0) {
+      logmsg("--hkl is 8 hexadecimal digits, such as 04110411");
+      return 1;
+    }
+    hkl = (HKL)(ULONG_PTR)v;
+  } else {
+    hkl = default_layout(&why);
+  }
+  layout_key(hkl, key, 128);
+  ImmGetIMEFileNameW(hkl, cur, MAX_PATH);
+  say("layout         %08lX (%s)", (unsigned long)(ULONG_PTR)hkl, why);
+  say("Ime File       %s", cur[0] ? u8(cur, a, sizeof a) : "(none)");
+  if (command == IME_COMMAND_REGISTER &&
+      !(ime = choose_ime(given, imes, n, cur)))
+    return 1;
+
+  switch (command) {
+  case IME_COMMAND_UNREGISTER:
+    if (!cur[0]) {
+      say("nothing to delete");
+      return 0;
+    }
+    r = RegDeleteKeyValueW(HKEY_LOCAL_MACHINE, key, L"Ime File");
+    if (r != ERROR_SUCCESS) {
+      logmsg("can't delete \"Ime File\" (error %ld)", (long)r);
+      return 1;
+    }
+    say("deleted");
+    return 0;
+  case IME_COMMAND_REGISTER:
+    if (!_wcsicmp(cur, ime)) {
+      say("already registered");
+      break;
+    }
+    r = RegSetKeyValueW(HKEY_LOCAL_MACHINE,
+                        key,
+                        L"Ime File",
+                        REG_SZ,
+                        ime,
+                        (DWORD)((wcslen(ime) + 1) * sizeof(WCHAR)));
+    if (r != ERROR_SUCCESS) {
+      logmsg("can't write \"Ime File\" (error %ld)", (long)r);
+      return 1;
+    }
+    say("registered     %s", u8(ime, a, sizeof a));
+    break;
+  default:
+    if (!cur[0]) {
+      say("not registered (--register-ime registers it)");
+      return 2;
+    }
+    break;
+  }
+  return check_ime(hkl);
+}
+
 /* ---------- main ---------- */
 
 static void
@@ -1289,7 +1630,20 @@ usage(void)
     "first with \"Ime File\")\n"
     "  --verbose           log requests and responses to stderr\n"
     "  --debug             enable DebugSleep (for testing the timeout)\n"
-    "  --version           print the version\n";
+    "  --version           print the version\n"
+    "These register the IME in the Wine prefix, print the result and exit:\n"
+    "  --register-ime[=FILE]  write FILE in system32 as \"Ime File\" of the "
+    "layout\n"
+    "                      (--hkl, or the one the bridge uses) and check that "
+    "it's\n"
+    "                      loaded. FILE: the only .IME, the newest "
+    "ATOKnnW.IME if\n"
+    "                      all are ATOK, or the registered one\n"
+    "  --unregister-ime    delete \"Ime File\" of the layout\n"
+    "  --check-ime         show \"Ime File\" of the layout and check that "
+    "it's loaded\n"
+    "  Exit status: 0 on success, 1 on an error, 2 when the IME isn't "
+    "loaded\n";
   write_all(GetStdHandle(STD_OUTPUT_HANDLE), u, sizeof u - 1);
 }
 
@@ -1298,6 +1652,8 @@ wmain(int argc, WCHAR **argv)
 {
   WNDCLASSW wc;
   int i;
+  enum ime_command command = IME_COMMAND_NONE;
+  const WCHAR *ime = NULL;
 
   memset(&G, 0, sizeof G);
   G.hinst = GetModuleHandleW(NULL);
@@ -1315,6 +1671,15 @@ wmain(int argc, WCHAR **argv)
       G.hello_timeout_ms = wcstoul(a + 16, NULL, 10);
     else if (!wcsncmp(a, L"--hkl=", 6))
       G.hkl_str = a + 6;
+    else if (!wcscmp(a, L"--register-ime"))
+      command = IME_COMMAND_REGISTER;
+    else if (!wcsncmp(a, L"--register-ime=", 15)) {
+      command = IME_COMMAND_REGISTER;
+      ime = a + 15;
+    } else if (!wcscmp(a, L"--unregister-ime"))
+      command = IME_COMMAND_UNREGISTER;
+    else if (!wcscmp(a, L"--check-ime"))
+      command = IME_COMMAND_CHECK;
     else if (!wcscmp(a, L"--verbose"))
       G.verbose = TRUE;
     else if (!wcscmp(a, L"--debug"))
@@ -1334,6 +1699,9 @@ wmain(int argc, WCHAR **argv)
       return 1;
     }
   }
+
+  if (command != IME_COMMAND_NONE)
+    return ime_command(command, ime);
 
   if (G.timeout_ms < 100)
     G.timeout_ms = 100;

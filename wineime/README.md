@@ -30,7 +30,7 @@ typing will come later.
 | `sexp.[ch]` | Reads and writes the S-expressions (portable C) |
 | `keymap.[ch]` | uim keys → virtual keys, scan codes and characters (portable C) |
 | `test-sexp.c`, `test-keymap.c` | Unit tests of `sexp.c` and `keymap.c` |
-| `test/` | Tests of the bridge with Wine and an IME |
+| `test/` | Tests of the bridge with Wine and an IME, including `--register-ime` |
 | `../scm/wineime*.scm` | The input method |
 | `../test/im/test-wineime.rb` | Tests of the input method with Wine and an IME, and with fake bridges |
 
@@ -49,11 +49,43 @@ meson setup build -Dwineime=enabled   # -Dwineime_cc=... for another compiler
 
 imm32 of Wine loads the DLL named by `Ime File` of
 `HKLM\System\CurrentControlSet\Control\Keyboard Layouts\<HKL>`, such
-as `E0010411`, from `system32` of the Wine prefix. The installer of
-ATOK doesn't write it, as it registers ATOK only for TSF, which Wine
-doesn't have. Without it, or when the DLL can't be loaded, Wine uses
+as `04110411`, from `system32` of the Wine prefix. The installers of
+the IMEs don't write it. The installer of mzimeja doesn't finish on
+Wine, so its files are copied into the prefix as in [Tests](#tests).
+The installer of ATOK registers ATOK only for TSF, which Wine doesn't
+have. Without the value, or when the DLL can't be loaded, Wine uses
 its builtin IME silently, and the bridge answers Hello with `no-ime`
 or `ime-not-loaded`.
+
+The bridge writes it with `--register-ime`, in the X session where uim
+runs, as Wine decides the keyboard layout from the keyboard of X:
+
+```sh
+WINEPREFIX=~/.wine-ime wine /usr/lib/x86_64-linux-gnu/uim/wineime-bridge.exe --register-ime
+```
+
+It writes the IME of `system32` as `Ime File` of the keyboard layout
+that the bridge uses (see `--hkl`), and checks that imm32 loads it. The
+IME is FILE of `--register-ime=FILE`, or one of the `.IME` of
+`system32` that the bridge can load, which are for the same CPU as the
+bridge, x64 by default:
+
+- the only one, such as `mzimeja.ime`,
+- the newest `ATOKnnW.IME` when all are ATOK, which may leave the IMEs
+  of its older versions, or
+- the registered one, so that `--register-ime` again doesn't change it.
+
+Otherwise, such as with ATOK and mzimeja, FILE is needed.
+
+| Option | |
+|---|---|
+| `--register-ime[=FILE]` | Writes `Ime File` and checks that the IME is loaded |
+| `--unregister-ime` | Deletes `Ime File` |
+| `--check-ime` | Shows `Ime File` and checks that the IME is loaded |
+
+They take the keyboard layout from `--hkl`, print the result, and exit
+with 0 on success, 1 on an error, or 2 when the IME isn't loaded. They
+don't read stdin.
 
 ## Using the input method
 
@@ -197,6 +229,7 @@ backslash can't be told from the one of the "ろ" key.
 | `--timeout=MS` | Gives up when the IME doesn't answer a request in MS ms (5000 by default): writes a `timeout` error and exits with 3. uim restarts the bridge or falls back to the direct input |
 | `--hello-timeout=MS` | The same for Hello, which loads the IME (30000 by default) |
 | `--hkl=XXXXXXXX` | Uses the keyboard layout XXXXXXXX (hexadecimal, as `hkl` of Hello) instead of the first one with `Ime File` |
+| `--register-ime[=FILE]`, `--unregister-ime`, `--check-ime` | Register the IME, and exit. See [Using an IME on Wine](#using-an-ime-on-wine) |
 | `--verbose` | Writes the requests and responses to stderr |
 | `--debug` | Enables `DebugSleep` |
 
@@ -245,6 +278,10 @@ installer, which `innoextract` extracts.
   as `ja_JP.UTF-8`.
 
 `WINE` is the command of Wine, `wine` by default.
+
+`meson test -C build wineime-register-ime` runs the tests of
+`--register-ime` with the same environment variables. They unregister
+and register the IME in a copy of the Wine prefix.
 
 `meson test -C build im` runs the tests of the input method in
 `../test/im/test-wineime.rb` with the same environment variables. The

@@ -37,5 +37,6 @@ EXTRA_DIST =				\
 	test-keymap.c			\
 	test-sexp.c			\
 	test/run.rb			\
+	test/test-register-ime.rb	\
 	test/test-wineime-bridge.rb	\
 	wineime-bridge.c
