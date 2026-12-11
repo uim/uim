@@ -404,28 +404,48 @@ literalize_string_internal(const char *str)
 static char *
 c_list_to_str(const void *const *list, char *(*mapper)(const void *elem), const char *sep)
 {
-  size_t buf_size;
-  char *buf, *str;
-  const void *const *elem;
+  size_t n_elems, n_strs, i, sep_len, len, buf_size;
+  char **strs, *buf, *p;
 
+  for (n_elems = 0; list[n_elems]; n_elems++)
+    ;
+  strs = (char **)malloc(sizeof(char *) * (n_elems + 1));
+  if (!strs)
+    return NULL;
+
+  /* mapper is called only once for each element, as it may be slow
+   * such as literalize_string(). */
+  buf = NULL;
+  sep_len = strlen(sep);
   buf_size = sizeof(char);
-  for (elem = list; *elem; elem++) {
-    if (elem != list)
-      buf_size += strlen(sep);
-    str = (*mapper)(*elem);
-    buf_size += strlen(str);
-    free(str);
+  for (n_strs = 0; n_strs < n_elems; n_strs++) {
+    strs[n_strs] = (*mapper)(list[n_strs]);
+    if (!strs[n_strs])
+      goto out;
+    if (n_strs > 0)
+      buf_size += sep_len;
+    buf_size += strlen(strs[n_strs]);
   }
-  buf = (char *)malloc(buf_size);
-  buf[0] = '\0';
 
-  for (elem = list; *elem; elem++) {
-    if (elem != list)
-      strlcat(buf, sep, buf_size);
-    str = (*mapper)(*elem);
-    strlcat(buf, str, buf_size);
-    free(str);
+  buf = (char *)malloc(buf_size);
+  if (!buf)
+    goto out;
+  p = buf;
+  for (i = 0; i < n_strs; i++) {
+    if (i > 0) {
+      memcpy(p, sep, sep_len);
+      p += sep_len;
+    }
+    len = strlen(strs[i]);
+    memcpy(p, strs[i], len);
+    p += len;
   }
+  *p = '\0';
+
+ out:
+  for (i = 0; i < n_strs; i++)
+    free(strs[i]);
+  free(strs);
 
   return buf;
 }
@@ -1584,6 +1604,8 @@ uim_custom_set(const struct uim_custom *custom)
     {
       char *val;
       val = choice_list_to_str((const struct uim_custom_choice *const *)custom->value->as_olist, " ");
+      if (!val)
+        return UIM_FALSE;
       UIM_EVAL_FSTRING2(NULL, "(custom-set-value! '%s '(%s))", custom->symbol, val);
       free(val);
     }
@@ -1592,6 +1614,8 @@ uim_custom_set(const struct uim_custom *custom)
     {
       char *val;
       val = key_list_to_str((const struct uim_custom_key *const *)custom->value->as_key, " ");
+      if (!val)
+        return UIM_FALSE;
       UIM_EVAL_FSTRING2(NULL, "(custom-set-value! '%s (map gui-key-str->key-str '(%s)))", custom->symbol, val);
       free(val);
     }
@@ -1600,6 +1624,8 @@ uim_custom_set(const struct uim_custom *custom)
     {
       char *val
         = table_to_str((const char ** const *)custom->value->as_table, ") (");
+      if (!val)
+        return UIM_FALSE;
       UIM_EVAL_FSTRING2(NULL, "(custom-set-value! '%s '((%s)))",
         custom->symbol, val);
       free(val);
