@@ -1,11 +1,11 @@
 00INDEX (This file)                contain the index.
 COMPATIBILITY                      Tracks API/ABI compatibility change
-ENV                                Environment variables
 HELPER-PROTOCOL                    Description of the helper message protocol
 KEY                                KEY customizationg guide
 action.md                          Reference of the action handling framework for input method developers
 custom.md                          Usage of uim-custom API for developers
 dot-uim.md                         Usage of the user customization file
+env.md                             Environment variables
 helper-candwin.md                  Protocol between candidatewindow apps and uim-xim
 karukan.md                         Japanese input method with neural kana-kanji conversion
 packaging.md                       Notes for packagers and system integrators
