@@ -35,6 +35,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <libintl.h>
 
 #include <sqlite3.h>
@@ -251,11 +252,20 @@ uim_sqlite3_column_text(uim_lisp pStmt_, uim_lisp iCol_)
 static uim_lisp
 uim_sqlite3_column_blob(uim_lisp pStmt_, uim_lisp iCol_)
 {
-  /* XXX */
-  const char *ret = sqlite3_column_blob(C_PTR(pStmt_), C_INT(iCol_));
-  if (ret)
-    return MAKE_STR(ret);
-  return uim_scm_f();
+  const void *blob;
+  int bytes;
+  char *str;
+
+  blob = sqlite3_column_blob(C_PTR(pStmt_), C_INT(iCol_));
+  if (!blob)
+    return uim_scm_f();
+  /* A BLOB may not be terminated by NUL. sqlite3_column_bytes() must
+   * be called after sqlite3_column_blob(). */
+  bytes = sqlite3_column_bytes(C_PTR(pStmt_), C_INT(iCol_));
+  str = uim_malloc(bytes + 1);
+  memcpy(str, blob, bytes);
+  str[bytes] = '\0';
+  return MAKE_STR_DIRECTLY(str);
 }
 static uim_lisp
 uim_sqlite3_column_type(uim_lisp pStmt_, uim_lisp iCol_)
