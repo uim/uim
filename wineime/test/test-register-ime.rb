@@ -1,3 +1,5 @@
+#!/usr/bin/env ruby
+#
 # Copyright (c) 2026 uim Project https://github.com/uim/uim
 #
 # All rights reserved.
@@ -25,10 +27,11 @@
 # OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
 # WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
 # OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+# ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-# These tests run wineime-register-ime.sh with the Wine prefix in
-# WINEIME_TEST_WINEPREFIX, whose IME is registered, and with
-# wineime-bridge.exe in WINEIME_BRIDGE. They're omitted when
+# These tests run wineime-bridge.exe in WINEIME_BRIDGE with
+# --register-ime, --unregister-ime and --check-ime on the Wine prefix in
+# WINEIME_TEST_WINEPREFIX, whose IME is registered. They're omitted when
 # WINEIME_TEST_WINEPREFIX isn't set. The ones that change the registry
 # use a copy of the Wine prefix, as the other tests may use it at the
 # same time.
@@ -38,62 +41,50 @@ require "open3"
 require "tmpdir"
 
 class TestWineimeRegisterIME < Test::Unit::TestCase
-  SCRIPT = File.join(__dir__, "..", "wineime-register-ime.sh")
-
   def setup
     @wineprefix = ENV["WINEIME_TEST_WINEPREFIX"]
-    omit("WINEIME_TEST_WINEPREFIX isn't set") if @wineprefix.nil?
+    if @wineprefix.nil? or @wineprefix.empty?
+      omit("WINEIME_TEST_WINEPREFIX isn't set")
+    end
+    @wine = ENV["WINE"] || "wine"
     @bridge = ENV["WINEIME_BRIDGE"]
     omit("WINEIME_BRIDGE isn't set") if @bridge.nil?
   end
 
-  # [exit status, output] of wineime-register-ime.sh.
-  def register_ime(*arguments, wineprefix: @wineprefix)
-    env = {
-      "WINEPREFIX" => wineprefix,
-      "WINE" => ENV["WINE"] || "wine",
-    }
-    output, status = Open3.capture2e(env,
-                                     "bash", SCRIPT,
-                                     "--bridge", @bridge,
-                                     *arguments)
+  # [exit status, output] of the bridge.
+  def run_bridge(*arguments, wineprefix: @wineprefix)
+    env = {"WINEPREFIX" => wineprefix}
+    env["WINEDEBUG"] = "-all" unless ENV.key?("WINEDEBUG")
+    output, status = Open3.capture2e(env, @wine, @bridge, *arguments)
     [status.exitstatus, output]
   end
 
   # The layout and the IME that are registered now: [hkl, ime].
   def registered(wineprefix: @wineprefix)
-    status, output = register_ime("--check", wineprefix: wineprefix)
+    status, output = run_bridge("--check-ime", wineprefix: wineprefix)
     assert_equal(0, status, output)
     [
       output[/^layout +(\h{8}) /, 1],
-      output[/^Ime File now +(\S+)$/, 1],
+      output[/^Ime File +(\S+)$/, 1],
     ]
   end
 
   def test_check
-    status, output = register_ime("--check")
+    status, output = run_bridge("--check-ime")
     assert_equal([0, "ready"],
-                 [status, output.lines.grep(/\Aready/).first&.chomp],
+                 [status, output.lines.last&.chomp],
                  output)
   end
 
   def test_already_registered
     hkl, ime = registered
-    status, output = register_ime("--hkl", hkl, "--ime", ime)
-    assert_equal([0, true, true],
+    status, output = run_bridge("--hkl=#{hkl}", "--register-ime=#{ime}")
+    assert_equal([0, true, "ready"],
                  [
                    status,
                    output.include?("already registered\n"),
-                   output.include?("ready\n"),
+                   output.lines.last&.chomp,
                  ],
-                 output)
-  end
-
-  def test_dry_run
-    hkl, ime = registered
-    status, output = register_ime("--hkl", hkl, "--unregister", "--dry-run")
-    assert_equal([0, true, [hkl, ime]],
-                 [status, output.include?("(dry-run)"), registered],
                  output)
   end
 
@@ -118,67 +109,155 @@ class TestWineimeRegisterIME < Test::Unit::TestCase
     copy_wineprefix do |wineprefix|
       hkl, ime = registered(wineprefix: wineprefix)
 
-      status, output = register_ime("--hkl", hkl, "--unregister",
-                                    wineprefix: wineprefix)
+      status, output = run_bridge("--hkl=#{hkl}", "--unregister-ime",
+                                  wineprefix: wineprefix)
       assert_equal([0, true],
                    [status, output.include?("deleted\n")],
                    output)
 
-      status, output = register_ime("--hkl", hkl, "--check",
-                                    wineprefix: wineprefix)
+      status, output = run_bridge("--hkl=#{hkl}", "--check-ime",
+                                  wineprefix: wineprefix)
       assert_equal([2, true],
                    [status, output.include?("not registered")],
                    output)
 
       # The only IME of system32, such as mzimeja.ime, is registered
-      # without --ime.
-      options = []
-      options += ["--ime", ime] if ime_files(wineprefix).size > 1
-      status, output = register_ime("--hkl", hkl, *options,
-                                    wineprefix: wineprefix)
-      assert_equal([0, true, true, [hkl, ime]],
+      # without its name.
+      option = "--register-ime"
+      option += "=#{ime}" if ime_files(wineprefix).size > 1
+      status, output = run_bridge("--hkl=#{hkl}", option,
+                                  wineprefix: wineprefix)
+      assert_equal([0, true, "ready", [hkl, ime]],
                    [
                      status,
-                     output.include?("registered\n"),
-                     output.include?("ready\n"),
+                     output.include?("registered     #{ime}\n"),
+                     output.lines.last&.chomp,
                      registered(wineprefix: wineprefix),
                    ],
                    output)
     end
   end
 
+  def test_unregister_nothing
+    status, output = run_bridge("--hkl=00000409", "--unregister-ime")
+    assert_equal([0, true],
+                 [status, output.include?("nothing to delete\n")],
+                 output)
+  end
+
+  # Copies the IME of the Wine prefix as each of names in system32, and
+  # removes the IME if keep_ime is false.
+  def copy_ime(wineprefix, names, keep_ime: true)
+    _, ime = registered(wineprefix: wineprefix)
+    path = File.join(system32(wineprefix), ime)
+    names.each do |name|
+      FileUtils.cp(path, File.join(system32(wineprefix), name))
+    end
+    FileUtils.rm(path) unless keep_ime
+  end
+
   def test_several_imes
     copy_wineprefix do |wineprefix|
-      FileUtils.touch(File.join(system32(wineprefix), "wineime-test1.ime"))
-      FileUtils.touch(File.join(system32(wineprefix), "wineime-test2.ime"))
-      status, output = register_ime("--hkl", "04110411",
-                                    wineprefix: wineprefix)
+      hkl, = registered(wineprefix: wineprefix)
+      copy_ime(wineprefix, ["wineime-test.ime"])
+      run_bridge("--hkl=#{hkl}", "--unregister-ime", wineprefix: wineprefix)
+      status, output = run_bridge("--hkl=#{hkl}", "--register-ime",
+                                  wineprefix: wineprefix)
       assert_equal([1, true],
                    [status, output.include?("several IMEs")],
                    output)
     end
   end
 
-  def test_not_wine_prefix
-    Dir.mktmpdir do |dir|
-      status, output = register_ime("--check", wineprefix: dir)
+  # Running --register-ime again doesn't change the IME.
+  def test_several_imes_registered
+    copy_wineprefix do |wineprefix|
+      hkl, ime = registered(wineprefix: wineprefix)
+      copy_ime(wineprefix, ["ATOK33W.IME"])
+      status, output = run_bridge("--hkl=#{hkl}", "--register-ime",
+                                  wineprefix: wineprefix)
+      assert_equal([0, true, [hkl, ime]],
+                   [
+                     status,
+                     output.include?("keeping the registered one"),
+                     registered(wineprefix: wineprefix),
+                   ],
+                   output)
+    end
+  end
+
+  # ATOK may leave the IMEs of its older versions. The IME of the Wine
+  # prefix plays ATOK.
+  def test_newest_atok
+    copy_wineprefix do |wineprefix|
+      hkl, = registered(wineprefix: wineprefix)
+      copy_ime(wineprefix, ["ATOK9W.IME", "ATOK33W.IME", "ATOK31W.IME"],
+               keep_ime: false)
+      status, output = run_bridge("--hkl=#{hkl}", "--register-ime",
+                                  wineprefix: wineprefix)
+      assert_equal([0, true, [hkl, "ATOK33W.IME"]],
+                   [
+                     status,
+                     output.include?("using the newest"),
+                     registered(wineprefix: wineprefix),
+                   ],
+                   output)
+    end
+  end
+
+  # A .IME that the bridge can't load isn't chosen.
+  def test_broken_ime
+    copy_wineprefix do |wineprefix|
+      hkl, ime = registered(wineprefix: wineprefix)
+      FileUtils.touch(File.join(system32(wineprefix), "wineime-test.ime"))
+      run_bridge("--hkl=#{hkl}", "--unregister-ime", wineprefix: wineprefix)
+      status, output = run_bridge("--hkl=#{hkl}", "--register-ime",
+                                  wineprefix: wineprefix)
+      assert_equal([0, true, [hkl, ime]],
+                   [
+                     status,
+                     output.match?(/^  wineime-test\.ime \(not a \d+-bit DLL\)$/),
+                     registered(wineprefix: wineprefix),
+                   ],
+                   output)
+    end
+  end
+
+  # An IME for another CPU isn't registered. A 32-bit DLL of Wine is
+  # used as the 64-bit bridge can't load it.
+  def test_ime_for_another_cpu
+    dll = File.join(@wineprefix, "drive_c", "windows", "syswow64",
+                    "imm32.dll")
+    omit("no 32-bit DLL in #{dll}") unless File.exist?(dll)
+    copy_wineprefix do |wineprefix|
+      FileUtils.cp(dll, File.join(system32(wineprefix), "wineime-test.ime"))
+      status, output = run_bridge("--hkl=04110411",
+                                  "--register-ime=wineime-test.ime",
+                                  wineprefix: wineprefix)
       assert_equal([1, true],
-                   [status, output.include?("isn't a Wine prefix")],
+                   [status, output.include?("wineime-test.ime: not a 64-bit DLL")],
                    output)
     end
   end
 
   def test_ime_with_path
-    status, output = register_ime("--ime", "C:\\windows\\system32\\x.ime")
+    status, output = run_bridge("--register-ime=C:\\windows\\system32\\x.ime")
     assert_equal([1, true],
                  [status, output.include?("without a path")],
                  output)
   end
 
   def test_no_ime_file
-    status, output = register_ime("--ime", "nonexistent.ime")
+    status, output = run_bridge("--register-ime=nonexistent.ime")
     assert_equal([1, true],
-                 [status, output.include?("no nonexistent.ime in ")],
+                 [status, output.include?("no nonexistent.ime in system32")],
+                 output)
+  end
+
+  def test_invalid_hkl
+    status, output = run_bridge("--hkl=0411", "--check-ime")
+    assert_equal([1, true],
+                 [status, output.include?("8 hexadecimal digits")],
                  output)
   end
 end

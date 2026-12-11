@@ -18,11 +18,6 @@ if mingw_cc.found()
                                  build_by_default: true,
                                  install: true,
                                  install_dir: pkglibdir)
-  # Writes "Ime File" of the IME, such as mzimeja or ATOK, into the
-  # registry of the Wine prefix.
-  install_data('wineime-register-ime.sh',
-               install_dir: pkglibdir,
-               install_mode: 'rwxr-xr-x')
 endif
 install_data('README.md', install_dir: docdir / 'wineime', install_tag: 'doc')
 

@@ -29,9 +29,8 @@ typing will come later.
 | `wineime-bridge.c` | The bridge (Win32/IMM32) |
 | `sexp.[ch]` | Reads and writes the S-expressions (portable C) |
 | `keymap.[ch]` | uim keys → virtual keys, scan codes and characters (portable C) |
-| `wineime-register-ime.sh` | Registers the IME in the Wine prefix (installed with the bridge) |
 | `test-sexp.c`, `test-keymap.c` | Unit tests of `sexp.c` and `keymap.c` |
-| `test/` | Tests of the bridge and `wineime-register-ime.sh` with Wine and an IME |
+| `test/` | Tests of the bridge with Wine and an IME, including `--register-ime` |
 | `../scm/wineime*.scm` | The input method |
 | `../test/im/test-wineime.rb` | Tests of the input method with Wine and an IME, and with fake bridges |
 
@@ -39,8 +38,7 @@ typing will come later.
 
 `wineime-bridge.exe` is built when the C compiler of mingw-w64
 (`gcc-mingw-w64-x86-64-win32` of Debian) is found, and installed into
-the `pkglibdir` of uim, such as `/usr/lib/x86_64-linux-gnu/uim/`, with
-`wineime-register-ime.sh`.
+the `pkglibdir` of uim, such as `/usr/lib/x86_64-linux-gnu/uim/`.
 
 ```sh
 meson setup build -Dwineime=enabled   # -Dwineime_cc=... for another compiler
@@ -59,27 +57,35 @@ have. Without the value, or when the DLL can't be loaded, Wine uses
 its builtin IME silently, and the bridge answers Hello with `no-ime`
 or `ime-not-loaded`.
 
-`wineime-register-ime.sh` writes it, in the X session where uim runs:
+The bridge writes it with `--register-ime`, in the X session where uim
+runs, as Wine decides the keyboard layout from the keyboard of X:
 
 ```sh
-WINEPREFIX=~/.wine-ime /usr/lib/x86_64-linux-gnu/uim/wineime-register-ime.sh
+WINEPREFIX=~/.wine-ime wine /usr/lib/x86_64-linux-gnu/uim/wineime-bridge.exe --register-ime
 ```
 
-It asks the bridge for the keyboard layout that Wine uses, writes the
-IME of `system32` as its `Ime File`, and checks with the bridge that
-Wine loads it. The IME is the only `.IME` of `system32`, such as
-`mzimeja.ime`, the newest `ATOK*W.IME` when there are several, or
-`--ime`. It's the same as the following with the checks:
+It writes the IME of `system32` as `Ime File` of the keyboard layout
+that the bridge uses (see `--hkl`), and checks that imm32 loads it. The
+IME is FILE of `--register-ime=FILE`, or one of the `.IME` of
+`system32` that the bridge can load, which are for the same CPU as the
+bridge, x64 by default:
 
-```sh
-WINEPREFIX=~/.wine-ime wine reg add \
-  'HKLM\System\CurrentControlSet\Control\Keyboard Layouts\04110411' \
-  /v 'Ime File' /t REG_SZ /d mzimeja.ime /f
-```
+- the only one, such as `mzimeja.ime`,
+- the newest `ATOKnnW.IME` when all are ATOK, which may leave the IMEs
+  of its older versions, or
+- the registered one, so that `--register-ime` again doesn't change it.
 
-`--check` only shows what's there, `--unregister` removes it, and
-`--help` tells the rest. It exits with 2 when the bridge doesn't load
-the IME.
+Otherwise, such as with ATOK and mzimeja, FILE is needed.
+
+| Option | |
+|---|---|
+| `--register-ime[=FILE]` | Writes `Ime File` and checks that the IME is loaded |
+| `--unregister-ime` | Deletes `Ime File` |
+| `--check-ime` | Shows `Ime File` and checks that the IME is loaded |
+
+They take the keyboard layout from `--hkl`, print the result, and exit
+with 0 on success, 1 on an error, or 2 when the IME isn't loaded. They
+don't read stdin.
 
 ## Using the input method
 
@@ -223,6 +229,7 @@ backslash can't be told from the one of the "ろ" key.
 | `--timeout=MS` | Gives up when the IME doesn't answer a request in MS ms (5000 by default): writes a `timeout` error and exits with 3. uim restarts the bridge or falls back to the direct input |
 | `--hello-timeout=MS` | The same for Hello, which loads the IME (30000 by default) |
 | `--hkl=XXXXXXXX` | Uses the keyboard layout XXXXXXXX (hexadecimal, as `hkl` of Hello) instead of the first one with `Ime File` |
+| `--register-ime[=FILE]`, `--unregister-ime`, `--check-ime` | Register the IME, and exit. See [Using an IME on Wine](#using-an-ime-on-wine) |
 | `--verbose` | Writes the requests and responses to stderr |
 | `--debug` | Enables `DebugSleep` |
 
@@ -273,8 +280,8 @@ installer, which `innoextract` extracts.
 `WINE` is the command of Wine, `wine` by default.
 
 `meson test -C build wineime-register-ime` runs the tests of
-`wineime-register-ime.sh` with the same environment variables. They
-unregister and register the IME in a copy of the Wine prefix.
+`--register-ime` with the same environment variables. They unregister
+and register the IME in a copy of the Wine prefix.
 
 `meson test -C build im` runs the tests of the input method in
 `../test/im/test-wineime.rb` with the same environment variables. The
