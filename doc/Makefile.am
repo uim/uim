@@ -1,12 +1,12 @@
 EXTRA_DIST = \
 	00INDEX \
 	COMPATIBILITY \
-	ENV \
 	HELPER-PROTOCOL \
 	KEY \
 	action.md \
 	custom.md \
 	dot-uim.md \
+	env.md \
 	helper-candwin.md \
 	karukan.md \
 	packaging.md \
@@ -31,12 +31,12 @@ docdocdir = $(docdir)/doc
 docdoc_DATA = \
 	00INDEX \
 	COMPATIBILITY \
-	ENV \
 	HELPER-PROTOCOL \
 	KEY \
 	action.md \
 	custom.md \
 	dot-uim.md \
+	env.md \
 	karukan.md \
 	packaging.md \
 	plugin.md \
