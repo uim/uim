@@ -784,13 +784,17 @@ uim_scm_array2vector_internal(struct array2vector_args *args)
   size_t i;
 
   vec = scm_malloc(args->len * sizeof(ScmObj));
-  for (i = 0; i < args->len; i++)
-    vec[i] = (ScmObj)args->conv(args->ary[i]);
+  for (i = 0; i < args->len; i++) {
+    if (args->conv)
+      vec[i] = (ScmObj)args->conv(args->ary[i]);
+    else
+      vec[i] = (ScmObj)args->ary[i];
+  }
 
   return (void *)(uintptr_t)SCM_MAKE_VECTOR(vec, args->len);
 }
 
-/* Only accepts proper list. */
+/* Pass through uim_lisp if (conv == NULL). */
 void **
 uim_scm_vector2array(uim_lisp vec, size_t *len, void *(*conv)(uim_lisp))
 {
@@ -823,8 +827,12 @@ uim_scm_vector2array_internal(struct vector2array_args *args)
   *args->len = len;
 
   ary = scm_malloc(len * sizeof(void *));
-  for (i = 0; i < len; i++)
-    ary[i] = args->conv((uim_lisp)vec[i]);
+  for (i = 0; i < len; i++) {
+    if (args->conv)
+      ary[i] = args->conv((uim_lisp)vec[i]);
+    else
+      ary[i] = (void *)vec[i];
+  }
 
   return ary;
 }
