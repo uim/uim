@@ -97,14 +97,14 @@ if get_option('tests').allowed()
   # the tests are enabled explicitly.
   wayland_test_required = (get_option('wayland').enabled() and
                            get_option('tests').enabled())
-  ruby = find_program('ruby', required: wayland_test_required)
+  ruby = find_program('ruby', disabler: true, required: wayland_test_required)
   wayland_core_xml = (wayland_scanner.get_variable(pkgconfig: 'pkgdatadir') /
                       'wayland.xml')
   have_wayland_core_xml = fs.is_file(wayland_core_xml)
   if wayland_test_required and not have_wayland_core_xml
     error('wayland.xml is required to test uim-wayland')
   endif
-  if ruby.found() and have_wayland_core_xml
+  if have_wayland_core_xml
     test('uim-wayland',
          ruby,
          args: [files('test' / 'run.rb')],

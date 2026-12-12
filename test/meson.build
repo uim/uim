@@ -50,33 +50,33 @@ im_driver = executable('im-driver',
                        include_directories: uim_include_directories,
                        link_with: [libuim_scm, libuim])
 # Ruby is required only when the tests are enabled explicitly.
-ruby = find_program('ruby', required: get_option('tests').enabled())
-if ruby.found()
-  im_test_env = uim_build_tree_env + {
-    'IM_DRIVER': im_driver.full_path(),
-    # ~/.uim and the user's customizations stay out of the test.
-    'LIBUIM_VANILLA': '2',
-  }
-  im_test_depends = [im_driver]
-  if mingw_cc.found()
-    # The tests of wineime run the bridge on Wine when
-    # WINEIME_TEST_WINEPREFIX is a Wine prefix with an IME.
-    im_test_env += {'WINEIME_BRIDGE': wineime_bridge.full_path()}
-    im_test_depends += [wineime_bridge]
-  endif
-  if rime.found()
-    # The tests of Rime use the schemas that are installed.
-    im_test_env += {
-      'RIME_SHARED_DATA_DIR': rime.get_variable(pkgconfig: 'pkgdatadir'),
-    }
-  endif
-  test('im',
-       ruby,
-       args: [files('im' / 'run.rb')],
-       depends: im_test_depends,
-       env: im_test_env,
-       # Each test starts im-driver. It takes about 4 minutes on the
-       # slowest job of CI.
-       timeout: 600,
-       suite: 'uim')
+ruby = find_program('ruby',
+                    disabler: true,
+                    required: get_option('tests').enabled())
+im_test_env = uim_build_tree_env + {
+  'IM_DRIVER': im_driver.full_path(),
+  # ~/.uim and the user's customizations stay out of the test.
+  'LIBUIM_VANILLA': '2',
+}
+im_test_depends = [im_driver]
+if mingw_cc.found()
+  # The tests of wineime run the bridge on Wine when
+  # WINEIME_TEST_WINEPREFIX is a Wine prefix with an IME.
+  im_test_env += {'WINEIME_BRIDGE': wineime_bridge.full_path()}
+  im_test_depends += [wineime_bridge]
 endif
+if rime.found()
+  # The tests of Rime use the schemas that are installed.
+  im_test_env += {
+    'RIME_SHARED_DATA_DIR': rime.get_variable(pkgconfig: 'pkgdatadir'),
+  }
+endif
+test('im',
+     ruby,
+     args: [files('im' / 'run.rb')],
+     depends: im_test_depends,
+     env: im_test_env,
+     # Each test starts im-driver. It takes about 4 minutes on the
+     # slowest job of CI.
+     timeout: 600,
+     suite: 'uim')

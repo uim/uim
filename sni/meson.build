@@ -12,10 +12,10 @@ if get_option('tests').allowed()
   # support and the tests are enabled explicitly.
   sni_test_required = (get_option('sni').enabled() and
                        get_option('tests').enabled())
-  ruby = find_program('ruby', required: sni_test_required)
+  ruby = find_program('ruby', disabler: true, required: sni_test_required)
   dbus_daemon = find_program('dbus-daemon', required: sni_test_required)
-  have_ruby_dbus = (ruby.found() and
-                    run_command(ruby, '-e', 'require "dbus"',
+  # A disabler without Ruby, which skips the tests.
+  have_ruby_dbus = (run_command(ruby, '-e', 'require "dbus"',
                                 check: false).returncode() == 0)
   if sni_test_required and not have_ruby_dbus
     error('ruby-dbus is required to test uim-sni')
