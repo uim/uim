@@ -257,7 +257,7 @@
 ;; helper protocol message handlings
 ;;
 
-;; See doc/HELPER-PROTOCOL for the protocol specification
+;; See doc/helper-protocol.md for the protocol specification
 
 (define indication-compose-label
   (lambda (indication)

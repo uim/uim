@@ -1,5 +1,4 @@
 00INDEX (This file)                contain the index.
-HELPER-PROTOCOL                    Description of the helper message protocol
 KEY                                KEY customizationg guide
 action.md                          Reference of the action handling framework for input method developers
 compatibility.md                   Tracks API/ABI compatibility change
@@ -7,6 +6,7 @@ custom.md                          Usage of uim-custom API for developers
 dot-uim.md                         Usage of the user customization file
 env.md                             Environment variables
 helper-candwin.md                  Protocol between candidatewindow apps and uim-xim
+helper-protocol.md                 Description of the helper message protocol
 karukan.md                         Japanese input method with neural kana-kanji conversion
 packaging.md                       Notes for packagers and system integrators
 plugin.md                          Description of the plugin

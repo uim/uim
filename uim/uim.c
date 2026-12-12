@@ -1083,7 +1083,7 @@ uim_prop_activate(uim_context uc, const char *str)
 /* Tentative name. I followed above uim_prop_update_custom, but prop 
 would not be proper to this function. */
 /*
- * As I described in doc/HELPER-PROTOCOL, it had wrongly named by my
+ * As I described in doc/helper-protocol.md, it had wrongly named by my
  * misunderstanding about what is the 'property' of uim. It should be
  * renamed along with corresponding procol names when an appropriate
  * time has come.  -- YamaKen 2005-09-12

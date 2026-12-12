@@ -1730,7 +1730,7 @@ Add 'indication_id' attribute to the message to support icons on
 toolbars. And a special indication_id "separator" is also defined.
 
 The message format have been incompatible with former one. Helper program
-developers, please read doc/HELPER-PROTOCOL and follow the change.
+developers, please read doc/helper-protocol.md and follow the change.
 
 ## Rename is-set-ugid? to follow the Scheme naming convention
 
