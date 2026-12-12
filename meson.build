@@ -1,6 +1,6 @@
 project('uim',
         'c',
-        version: '2.0.1',
+        version: '2.0.2',
         license: 'BSD-3-Clause',
         # They are installed into licensedir with these paths.
         license_files: [
