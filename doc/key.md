@@ -93,24 +93,22 @@ And some advanced rules.
 
 ## Customization guide
 
-We have no GUI-based customization tool yet. Try following
-steps for now.
+You can customize key-bindings with uim-pref such as uim-pref-gtk3
+and uim-pref-qt6. A key-binding in uim-pref is a custom variable of
+the key type such as `generic-on-key`, which defines the key
+predicate `generic-on-key?`. `uim-custom-cli --list` lists them, and
+`uim-custom-cli` sets them. See [uim-custom-cli.md](uim-custom-cli.md).
 
-1. Collect predefined key-bindings
+```console
+$ uim-custom-cli --save generic-on-key '("<Control>j" "zenkaku-hankaku")'
+```
 
-   ```console
-   $ fgrep -h '(define-key' /usr/share/uim/*.scm >> ~/.uim
-   ```
+You can also use define-key in ~/.uim. It overrides the
+settings by uim-pref. See [dot-uim.md](dot-uim.md).
 
-   - '/usr/share/uim' is varied by your installation settings
-
-2. Edit your own .uim
-
-   Rewrite the collected definitions for you.
-
-## Examples
-
-To be described.
+```scheme
+(define-key generic-on-key? '("<Control>j" "zenkaku-hankaku"))
+```
 
 ## FAQ
 
