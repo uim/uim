@@ -1,5 +1,5 @@
 EXTRA_DIST = \
-	00INDEX \
+	README.md \
 	action.md \
 	compatibility.md \
 	custom.md \
@@ -29,7 +29,7 @@ EXTRA_DIST = \
 # source as Meson does.
 docdocdir = $(docdir)/doc
 docdoc_DATA = \
-	00INDEX \
+	README.md \
 	action.md \
 	compatibility.md \
 	custom.md \

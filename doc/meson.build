@@ -1,5 +1,5 @@
 docs = [
-  '00INDEX',
+  'README.md',
   'action.md',
   'compatibility.md',
   'custom.md',
