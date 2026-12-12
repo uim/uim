@@ -1992,8 +1992,11 @@ table_pref_dialog_response_cb(GtkDialog *dialog, gint action,
     /* the number of column may differ from row to row */
     for (column = 0; column < n_columns; column++) {
       GValue value = {0, };
+      gboolean is_null;
       gtk_tree_model_get_value(model, &iter, column, &value);
-      if (!g_value_get_string(&value)) {
+      is_null = !g_value_get_string(&value);
+      g_value_unset(&value);
+      if (is_null) {
         n_columnsForRow = column;
         break;
       }
@@ -2007,6 +2010,7 @@ table_pref_dialog_response_cb(GtkDialog *dialog, gint action,
       gtk_tree_model_get_value(model, &iter, column, &value);
       str = g_value_get_string(&value);
       custom_table[row][column] = strdup(str ? str : "");
+      g_value_unset(&value);
     }
     gtk_tree_model_iter_next(model, &iter);
   }
@@ -2111,6 +2115,7 @@ create_table_tree_view(struct uim_custom *custom)
       g_value_init(&value, G_TYPE_STRING);
       g_value_set_string(&value, expanded ? NULL : custom_table[row][column]);
       gtk_list_store_set_value(list_store, &iter, column, &value);
+      g_value_unset(&value);
     }
   }
   gtk_tree_view_set_model(GTK_TREE_VIEW(tree_view), GTK_TREE_MODEL(list_store));
