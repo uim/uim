@@ -50,6 +50,12 @@ uim is installed under `/usr/local` by default. Use
 `meson setup --prefix=/usr build` or `./configure --prefix=/usr` to
 install it under `/usr`.
 
+## Documents
+
+See [doc/README.md](doc/README.md) for the documents for users,
+packagers and developers. They are also installed into
+`share/doc/uim/doc/` of the prefix.
+
 ## Acknowledgements
 
 Part of this software had been funded by IPA (https://www.ipa.go.jp/)
