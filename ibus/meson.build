@@ -30,13 +30,13 @@ if get_option('tests').allowed()
   # are enabled explicitly.
   ibus_test_required = (get_option('ibus').enabled() and
                         get_option('tests').enabled())
-  ruby = find_program('ruby', required: ibus_test_required)
+  ruby = find_program('ruby', disabler: true, required: ibus_test_required)
   ibus_daemon = find_program('ibus-daemon',
                              dirs: ['/usr/libexec', '/usr/lib/ibus'],
                              required: ibus_test_required)
   dbus_run_session = find_program('dbus-run-session',
                                   required: ibus_test_required)
-  if ruby.found() and ibus_daemon.found() and dbus_run_session.found()
+  if ibus_daemon.found() and dbus_run_session.found()
     test('ibus-engine-uim',
          dbus_run_session,
          args: ['--', ruby, files('test' / 'run.rb')],
