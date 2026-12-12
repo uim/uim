@@ -1974,6 +1974,7 @@ table_pref_dialog_response_cb(GtkDialog *dialog, gint action,
     }
     free(custom_table[row]);
   }
+  free(custom_table);
 
   model = gtk_tree_view_get_model(GTK_TREE_VIEW(tree_view));
   n_rows = gtk_tree_model_iter_n_children(model, NULL);
@@ -2515,6 +2516,7 @@ uim_pref_gtk_set_default_value(GtkWidget *widget)
         }
         free(custom_table[row]);
       }
+      free(custom_table);
       default_table = defval->as_table;
       for (row = 0; default_table[row]; row++)
         ;

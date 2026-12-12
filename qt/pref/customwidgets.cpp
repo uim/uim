@@ -1254,6 +1254,7 @@ void CustomTable::setDefault()
         }
         free( custom_table[row] );
     }
+    free( custom_table );
     char ***default_table = m_custom->default_value->as_table;
     int row;
     for ( row = 0; default_table[row]; row++ )
@@ -1402,6 +1403,7 @@ char ***TableEditForm::table() const
         }
         free( custom_table[row] );
     }
+    free( custom_table );
 
     int rowCount = m_table->rowCount();
     custom_table = (char ***)malloc( sizeof(char **) * ( rowCount + 1 ) );
