@@ -1,5 +1,391 @@
 # NEWS
 
+## 2.0.1 - 2026-12-12
+
+### Incompatible changes
+
+  * Qt 3: Dropped support. Qt 3 reached EOL long ago and no
+    distribution that ships the Qt 3 helpers and immodule of uim was
+    found.
+    * [GH-239](https://github.com/uim/uim/issues/239)
+    * [GH-653](https://github.com/uim/uim/issues/653)
+
+  * Qt 4: Dropped support. Qt 4 reached EOL in 2015. The sources
+    shared by Qt 5 and Qt 6 moved from `qt4/` to `qt/`.
+    * [GH-240](https://github.com/uim/uim/issues/240)
+    * [GH-667](https://github.com/uim/uim/issues/667)
+    * [GH-672](https://github.com/uim/uim/issues/672)
+    * [GH-676](https://github.com/uim/uim/issues/676)
+    * [GH-680](https://github.com/uim/uim/issues/680)
+
+  * Removed the "right" value of `candidate-window-position`. Each
+    bridge placed the candidate window at a different place for it
+    and no input method used it.
+    * [GH-555](https://github.com/uim/uim/issues/555)
+    * [GH-563](https://github.com/uim/uim/issues/563)
+    * Reported by yamam
+
+  * Removed `action_separator`. It has never worked since it was
+    added in 2004.
+    * [GH-602](https://github.com/uim/uim/issues/602)
+
+  * Meson: Installed `installed-modules.scm` and `loader.scm`, the
+    registry of the input method modules, into
+    `localstatedir/lib/uim` such as `/var/lib/uim` instead of
+    `datadir/uim` by default. `-Dmodule_registry_dir` changes it.
+    Autotools has `--with-module-registry-dir` and its default is
+    still `datadir/uim`.
+    * [GH-41](https://github.com/uim/uim/issues/41)
+    * [GH-600](https://github.com/uim/uim/issues/600)
+    * Reported by Ryo ONODERA
+
+  * Installed the license files and the documents into
+    `share/doc/uim/`. Packages that install them by themselves need
+    to update.
+    * [GH-585](https://github.com/uim/uim/issues/585)
+    * [GH-590](https://github.com/uim/uim/issues/590)
+
+  * Removed the obsolete documents such as `INSTALL`, `RELNOTE` and
+    `doc/00INDEX`, merged `NEWS` into `NEWS.md` and renamed the
+    other documents to Markdown files such as `README.md` and
+    `doc/env.md`. See `doc/README.md` for the list of the documents.
+    * [GH-595](https://github.com/uim/uim/issues/595)
+    * [GH-597](https://github.com/uim/uim/issues/597)
+    * [GH-603](https://github.com/uim/uim/issues/603)
+    * [GH-694](https://github.com/uim/uim/issues/694)
+    * [GH-695](https://github.com/uim/uim/issues/695)
+    * [GH-697](https://github.com/uim/uim/issues/697)
+    * [GH-699](https://github.com/uim/uim/issues/699)
+    * [GH-702](https://github.com/uim/uim/issues/702)
+    * [GH-705](https://github.com/uim/uim/issues/705)
+    * [GH-706](https://github.com/uim/uim/issues/706)
+    * [GH-707](https://github.com/uim/uim/issues/707)
+    * [GH-709](https://github.com/uim/uim/issues/709)
+    * [GH-741](https://github.com/uim/uim/issues/741)
+    * [GH-743](https://github.com/uim/uim/issues/743)
+    * [GH-744](https://github.com/uim/uim/issues/744)
+    * [GH-745](https://github.com/uim/uim/issues/745)
+    * [GH-747](https://github.com/uim/uim/issues/747)
+    * [GH-748](https://github.com/uim/uim/issues/748)
+
+### Improvements
+
+  * Added Rime support. Rime (librime) is an input method engine for
+    Chinese that has schemas such as Pinyin with tones, Bopomofo and
+    Cangjie. See `doc/rime.md`.
+    * [GH-31](https://github.com/uim/uim/issues/31)
+    * [GH-606](https://github.com/uim/uim/issues/606)
+    * [GH-612](https://github.com/uim/uim/issues/612)
+    * [GH-614](https://github.com/uim/uim/issues/614)
+    * [GH-615](https://github.com/uim/uim/issues/615)
+    * [GH-616](https://github.com/uim/uim/issues/616)
+    * [GH-617](https://github.com/uim/uim/issues/617)
+    * [GH-618](https://github.com/uim/uim/issues/618)
+    * [GH-620](https://github.com/uim/uim/issues/620)
+    * [GH-624](https://github.com/uim/uim/issues/624)
+    * Reported by panzerito
+
+  * Added Karukan support. Karukan is a Japanese input method with
+    neural kana-kanji conversion. See `doc/karukan.md`.
+    * [GH-566](https://github.com/uim/uim/issues/566)
+    * [GH-568](https://github.com/uim/uim/issues/568)
+    * [GH-569](https://github.com/uim/uim/issues/569)
+    * [GH-572](https://github.com/uim/uim/issues/572)
+    * [GH-582](https://github.com/uim/uim/issues/582)
+    * [GH-613](https://github.com/uim/uim/issues/613)
+
+  * Added wineime, an input method that uses a Windows IME such as
+    ATOK through Wine. See `wineime/README.md`.
+    * [GH-665](https://github.com/uim/uim/issues/665)
+    * [GH-674](https://github.com/uim/uim/issues/674)
+    * [GH-679](https://github.com/uim/uim/issues/679)
+    * [GH-692](https://github.com/uim/uim/issues/692)
+    * [GH-696](https://github.com/uim/uim/issues/696)
+    * [GH-701](https://github.com/uim/uim/issues/701)
+    * [GH-712](https://github.com/uim/uim/issues/712)
+    * [GH-713](https://github.com/uim/uim/issues/713)
+    * [GH-716](https://github.com/uim/uim/issues/716)
+    * [GH-721](https://github.com/uim/uim/issues/721)
+    * [GH-726](https://github.com/uim/uim/issues/726)
+    * [GH-729](https://github.com/uim/uim/issues/729)
+    * [GH-731](https://github.com/uim/uim/issues/731)
+    * [GH-735](https://github.com/uim/uim/issues/735)
+    * [GH-737](https://github.com/uim/uim/issues/737)
+    * Patch by omote-masahito
+
+  * Added `uim-sni` that shows the uim status in StatusNotifierItem
+    trays such as the ones of Waybar, swaybar and KDE Plasma. See
+    `doc/uim-sni.md`.
+    * [GH-564](https://github.com/uim/uim/issues/564)
+    * [GH-567](https://github.com/uim/uim/issues/567)
+    * [GH-570](https://github.com/uim/uim/issues/570)
+    * [GH-573](https://github.com/uim/uim/issues/573)
+    * [GH-581](https://github.com/uim/uim/issues/581)
+
+  * Told left and right modifier keys such as `Shift_L_key` and
+    `Shift_R_key` with the GTK 3, GTK 4, Qt 5 and Qt 6 immodules,
+    uim-xim, uim-wayland and ibus-engine-uim. See `doc/key.md`.
+    * [GH-610](https://github.com/uim/uim/issues/610)
+
+  * Added `im-receive-modifier-keys!` for an input method that uses a
+    modifier key alone such as Shift.
+    * [GH-611](https://github.com/uim/uim/issues/611)
+
+  * Didn't choose an input method by name when the command that it
+    needs isn't available, such as mozc without
+    `mozc_emacs_helper`. The default input method is used instead.
+    * [GH-565](https://github.com/uim/uim/issues/565)
+
+  * Mozc: Added the icons.
+    * [GH-575](https://github.com/uim/uim/issues/575)
+
+  * SKK: Added `skk-show-dcomp-conversion` to show the conversion of
+    the word of dynamic completion.
+    * [GH-626](https://github.com/uim/uim/issues/626)
+    * Patch by yamam
+
+  * SKK: Added `skk-dcomp-include-exact-match?` to complete a word
+    that equals the input in dynamic completion.
+    * [GH-673](https://github.com/uim/uim/issues/673)
+    * Patch by yamam
+
+  * GTK 3, GTK 4, Qt 5 and Qt 6: Placed the candidate window at the
+    start of the preedit for the "left" value of
+    `candidate-window-position` as documented.
+    * [GH-555](https://github.com/uim/uim/issues/555)
+    * [GH-559](https://github.com/uim/uim/issues/559)
+    * [GH-560](https://github.com/uim/uim/issues/560)
+    * [GH-587](https://github.com/uim/uim/issues/587)
+    * Reported by yamam
+
+  * GTK 4: Shared one connection to the helper server in a process
+    and handled helper messages only in the focused context.
+    * [GH-553](https://github.com/uim/uim/issues/553)
+    * [GH-554](https://github.com/uim/uim/issues/554)
+    * [GH-557](https://github.com/uim/uim/issues/557)
+    * Patch by shitamo
+
+  * Qt 5 and Qt 6: Used the icon theme of the desktop for the
+    toolbar.
+    * [GH-686](https://github.com/uim/uim/issues/686)
+
+  * XIM: Accepted an absolute path in `UIM_CANDWIN_PROG`.
+    * [GH-276](https://github.com/uim/uim/issues/276)
+    * [GH-591](https://github.com/uim/uim/issues/591)
+    * Reported by omote-masahito
+
+  * XIM: Used `UIM_CANDWIN_PROG` without the default candidate window
+    too, and used the Qt 6 or Qt 5 candidate window by default
+    without GTK 3.
+    * [GH-592](https://github.com/uim/uim/issues/592)
+    * [GH-593](https://github.com/uim/uim/issues/593)
+    * [GH-660](https://github.com/uim/uim/issues/660)
+
+  * uim-fep: Added `--candidate-window` to show the candidates in a
+    window near the preedit.
+    * [GH-561](https://github.com/uim/uim/issues/561)
+    * [GH-598](https://github.com/uim/uim/issues/598)
+    * [GH-628](https://github.com/uim/uim/issues/628)
+    * Patch by yamam
+
+  * uim-fep: Supported the focus, the delayed candidate window, the
+    text around the insertion point and the release of the context
+    for input methods.
+    * [GH-579](https://github.com/uim/uim/issues/579)
+    * [GH-586](https://github.com/uim/uim/issues/586)
+    * [GH-607](https://github.com/uim/uim/issues/607)
+    * [GH-678](https://github.com/uim/uim/issues/678)
+    * Patch by yamam
+
+  * uim-fep and uim-im-switcher-cli: Reported the input methods that
+    are installed but disabled with how to enable them.
+    * [GH-596](https://github.com/uim/uim/issues/596)
+    * Patch by yamam
+
+  * Meson: Built the Qt 5, Qt 6 and TQt immodules and helpers, the
+    KDE Plasma 5 widget, the uim applet for the TDE panel and
+    `uim.desktop`. Autotools is deprecated.
+    * [GH-589](https://github.com/uim/uim/issues/589)
+    * [GH-599](https://github.com/uim/uim/issues/599)
+    * [GH-625](https://github.com/uim/uim/issues/625)
+    * [GH-634](https://github.com/uim/uim/issues/634)
+    * [GH-636](https://github.com/uim/uim/issues/636)
+    * [GH-639](https://github.com/uim/uim/issues/639)
+    * [GH-640](https://github.com/uim/uim/issues/640)
+    * [GH-643](https://github.com/uim/uim/issues/643)
+    * [GH-644](https://github.com/uim/uim/issues/644)
+    * [GH-646](https://github.com/uim/uim/issues/646)
+    * [GH-648](https://github.com/uim/uim/issues/648)
+    * [GH-659](https://github.com/uim/uim/issues/659)
+    * [GH-666](https://github.com/uim/uim/issues/666)
+    * [GH-668](https://github.com/uim/uim/issues/668)
+    * [GH-671](https://github.com/uim/uim/issues/671)
+    * [GH-675](https://github.com/uim/uim/issues/675)
+    * [GH-682](https://github.com/uim/uim/issues/682)
+    * [GH-683](https://github.com/uim/uim/issues/683)
+    * [GH-687](https://github.com/uim/uim/issues/687)
+
+  * Updated SigScheme to 1.0.2. It suppresses false positives of
+    Valgrind on the stack scan of the GC.
+    * [GH-60](https://github.com/uim/uim/issues/60)
+    * [GH-605](https://github.com/uim/uim/issues/605)
+    * [GH-715](https://github.com/uim/uim/issues/715)
+    * Reported by Simon Richter
+
+  * Documents: Added `doc/action.md`, the reference of the action
+    handling framework, and described how to define customs in
+    `doc/custom.md`. Updated the other documents for the current
+    code.
+    * [GH-3](https://github.com/uim/uim/issues/3)
+    * [GH-4](https://github.com/uim/uim/issues/4)
+    * [GH-601](https://github.com/uim/uim/issues/601)
+    * [GH-604](https://github.com/uim/uim/issues/604)
+    * [GH-700](https://github.com/uim/uim/issues/700)
+    * [GH-703](https://github.com/uim/uim/issues/703)
+    * [GH-704](https://github.com/uim/uim/issues/704)
+    * [GH-708](https://github.com/uim/uim/issues/708)
+    * [GH-710](https://github.com/uim/uim/issues/710)
+    * [GH-711](https://github.com/uim/uim/issues/711)
+    * [GH-742](https://github.com/uim/uim/issues/742)
+    * [GH-746](https://github.com/uim/uim/issues/746)
+    * [GH-752](https://github.com/uim/uim/issues/752)
+    * Reported by YamaKen
+
+  * Japanese, French, Korean and Georgian: Updated translations.
+    * [GH-622](https://github.com/uim/uim/issues/622)
+
+### Fixes
+
+  * Fixed a build failure on 32-bit platforms: `tutcode.scm` failed
+    to load.
+    * [GH-715](https://github.com/uim/uim/issues/715)
+    * https://bugs.debian.org/1156510
+
+  * Fixed a bug that `file-write` killed the application by
+    `SIGPIPE` when the helper process of an input method such as
+    mozc had exited.
+    * [GH-552](https://github.com/uim/uim/issues/552)
+
+  * Fixed memory leaks in `file-poll`, `file-read`, the text around
+    the cursor, the m17nlib and SKK plugins, the customs of the table
+    type, the table editor of the preference tools and the table
+    window of the Qt candidate window.
+    * [GH-571](https://github.com/uim/uim/issues/571)
+    * [GH-580](https://github.com/uim/uim/issues/580)
+    * [GH-629](https://github.com/uim/uim/issues/629)
+    * [GH-630](https://github.com/uim/uim/issues/630)
+    * [GH-631](https://github.com/uim/uim/issues/631)
+    * [GH-632](https://github.com/uim/uim/issues/632)
+    * [GH-718](https://github.com/uim/uim/issues/718)
+    * [GH-736](https://github.com/uim/uim/issues/736)
+    * [GH-750](https://github.com/uim/uim/issues/750)
+    * [GH-751](https://github.com/uim/uim/issues/751)
+    * Reported by lv34flower
+
+  * Fixed an assertion failure in `uim_custom_save_custom()`, which
+    `uim-custom-cli --save` uses.
+    * [GH-583](https://github.com/uim/uim/issues/583)
+
+  * Fixed a bug that "Defaults" of the preference tools didn't
+    enable the input methods installed after `enabled-im-list` was
+    saved.
+    * [GH-577](https://github.com/uim/uim/issues/577)
+    * [GH-584](https://github.com/uim/uim/issues/584)
+    * Reported by yamam
+
+  * Fixed a bug that "Defaults" of the GTK 3 preference tool didn't
+    set a table such as `ja-rk-rule-table-basic` back to the default.
+    * [GH-734](https://github.com/uim/uim/issues/734)
+
+  * Fixed a bug that the second and later keys of a key custom such
+    as `generic-commit-key` got a wrong type on 64-bit platforms.
+    * [GH-730](https://github.com/uim/uim/issues/730)
+
+  * Fixed a bug that `sqlite3-column-blob` read over a BLOB.
+    * [GH-740](https://github.com/uim/uim/issues/740)
+
+  * Fixed a crash of `uim_scm_array2vector()` and
+    `uim_scm_vector2array()` without `conv`.
+    * [GH-739](https://github.com/uim/uim/issues/739)
+
+  * uim-helper-server: Detached from the session of the launcher, so
+    that a hangup of it doesn't kill the helper server.
+    * [GH-578](https://github.com/uim/uim/issues/578)
+    * Patch by yamam
+
+  * uim-fep: Fixed the missing "残り" in the ddskk mode.
+    * [GH-556](https://github.com/uim/uim/issues/556)
+    * Patch by yamam
+
+  * XIM: Fixed a crash and lost keys with a client that uses an
+    unsupported input style such as WezTerm.
+    * [GH-562](https://github.com/uim/uim/issues/562)
+    * Patch by Takahiro Yoshizawa
+
+  * GTK 4: Fixed a bug that the toolbar didn't show the state of the
+    input method.
+    * [GH-554](https://github.com/uim/uim/issues/554)
+
+  * GTK 4: Reported the cursor position in the preedit in characters
+    instead of bytes.
+    * [GH-558](https://github.com/uim/uim/issues/558)
+
+  * Qt 5 and Qt 6: Fixed a bug that dead keys and the Compose key
+    didn't work.
+    * [GH-693](https://github.com/uim/uim/issues/693)
+
+  * Qt 5 and Qt 6: Committed what's composed when the focus leaves a
+    widget.
+    * [GH-621](https://github.com/uim/uim/issues/621)
+
+  * Qt 5 and Qt 6: Fixed a bug that switching the input method of
+    the whole application or the system was ignored before the
+    candidate window was shown.
+    * [GH-664](https://github.com/uim/uim/issues/664)
+
+  * Qt 5, Qt 6 and TQt: Fixed a crash of the toolbar with an input
+    method that has an empty field such as the m17n-lib ones.
+    * [GH-658](https://github.com/uim/uim/issues/658)
+    * [GH-661](https://github.com/uim/uim/issues/661)
+    * [GH-662](https://github.com/uim/uim/issues/662)
+
+  * Qt 5 and Qt 6: Fixed garbled candidates in the candidate window
+    for uim-xim.
+    * [GH-594](https://github.com/uim/uim/issues/594)
+
+  * Qt 5 and Qt 6: Accepted Japanese, Korean and dead keys in the key
+    grab dialog of the preference tool, and fixed a crash with a key
+    without text.
+    * [GH-669](https://github.com/uim/uim/issues/669)
+    * [GH-670](https://github.com/uim/uim/issues/670)
+
+  * Qt 5 and Qt 6: Fixed a bug that the character palette accepted
+    the focus.
+    * [GH-214](https://github.com/uim/uim/issues/214)
+    * [GH-690](https://github.com/uim/uim/issues/690)
+
+  * Meson: Fixed a build failure with Qt 6 without its private
+    headers.
+    * [GH-608](https://github.com/uim/uim/issues/608)
+    * [GH-609](https://github.com/uim/uim/issues/609)
+    * Reported by yamam
+
+  * Emacs: Fixed a bug that M-x was undefined with a minor mode that
+    binds a key with ESC such as `inf-ruby-minor-mode`.
+    * [GH-619](https://github.com/uim/uim/issues/619)
+
+### Thanks
+
+  * yamam
+  * shitamo
+  * Takahiro Yoshizawa
+  * omote-masahito
+  * panzerito
+  * Ryo ONODERA
+  * Simon Richter
+  * lv34flower
+  * YamaKen
+
 ## 2.0.0 - 2026-11-12
 
 ### Incompatible changes
