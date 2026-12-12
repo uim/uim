@@ -65,7 +65,7 @@
 (test-false (string-find '("foo" "bar" "baz") "quux"))
 (test-end)
 
-;; See "Specification changes of utility procedures" of doc/COMPATIBILITY
+;; See "Specification changes of utility procedures" of doc/compatibility.md
 (test-begin "string-split-uim-1.5")
 ;; ordinary split
 (test-equal '("h" "geh" "ge")

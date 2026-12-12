@@ -1,7 +1,7 @@
 /*
   uim-im-switcher.h: provides optional input method switching feature
 
-  Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -33,7 +33,7 @@
 */
 
 /* This API is still preliminary and under discussion. See 'New
-   IM-switching related API' section of doc/COMPATIBILITY for further
+   IM-switching related API' section of doc/compatibility.md for further
    information
 */
 
