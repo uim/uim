@@ -77,7 +77,7 @@ correct:
 ## Configuring key bindings
 
 To configure key bindings in ~/.uim, write 'define-key' forms. See
-also doc/KEY for further information
+also doc/key.md for further information
 
 Be careful about following two issues.
 
