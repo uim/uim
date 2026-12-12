@@ -262,7 +262,7 @@ SKK:
 - A context that has no widget shows `widget_fallback`, which shows
   "unknown".
 
-See `doc/HELPER-PROTOCOL` for the messages.
+See `doc/helper-protocol.md` for the messages.
 
 ## Test
 

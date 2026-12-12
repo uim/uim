@@ -1,12 +1,12 @@
 docs = [
   '00INDEX',
-  'HELPER-PROTOCOL',
   'KEY',
   'action.md',
   'compatibility.md',
   'custom.md',
   'dot-uim.md',
   'env.md',
+  'helper-protocol.md',
   'karukan.md',
   'packaging.md',
   'plugin.md',
