@@ -744,19 +744,23 @@
   (skk-context-set-dcomp-word! sc word)
   (skk-context-set-dcomp-conversion!
    sc
-   (if (and
-        (not (eq? skk-show-dcomp-conversion 'off))
-        (not (string=? word ""))
-        (skk-lib-get-entry skk-dic word "" "" skk-use-numeric-conversion?))
-       (skk-lib-eval-candidate
-        (skk-lib-remove-annotation
-         (skk-lib-get-nth-candidate
-          skk-dic
-          0
-          (cons word "")
-          ""
-          skk-use-numeric-conversion?)))
-       "")))
+   (if (eq? skk-show-dcomp-conversion 'off)
+       ""
+       (skk-word-conversion word))))
+
+;; the conversion of the first candidate of word, "" if word has no entry
+(define (skk-word-conversion word)
+  (if (and (not (string=? word ""))
+           (skk-lib-get-entry skk-dic word "" "" skk-use-numeric-conversion?))
+      (skk-lib-eval-candidate
+       (skk-lib-remove-annotation
+        (skk-lib-get-nth-candidate
+         skk-dic
+         0
+         (cons word "")
+         ""
+         skk-use-numeric-conversion?)))
+      ""))
 
 (define (skk-rk-output-entries str)
   (cond
@@ -942,8 +946,24 @@
 
 ;; callers pass the active leaf, so a parent with a child is never passed here
 (define (skk-should-show-dcomp-conversion? sc)
-  (and (eq? (skk-context-state sc) 'skk-state-kanji)
-       (not (string=? (skk-context-dcomp-conversion sc) ""))))
+  (and (or (eq? (skk-context-state sc) 'skk-state-kanji)
+           (eq? (skk-context-state sc) 'skk-state-completion))
+       (not (string=? (skk-shown-dcomp-conversion sc) ""))))
+
+;; the conversion of the shown candidate: the completion's while completing
+(define (skk-shown-dcomp-conversion sc)
+  (if (eq? (skk-context-state sc) 'skk-state-completion)
+      (skk-word-conversion (skk-get-current-completion sc))
+      (skk-context-dcomp-conversion sc)))
+
+;; pushes the shown conversion to the preedit when the option asks for it
+(define (skk-pushback-dcomp-conversion-preedit sc)
+  (if (and (eq? skk-show-dcomp-conversion 'preedit)
+           (skk-should-show-dcomp-conversion? sc))
+      (im-pushback-preedit
+       sc (or skk-preedit-attr-dcomp-conversion ; styles written before this element lack it
+              preedit-underline)
+       (string-append "=>" (skk-shown-dcomp-conversion sc)))))
 
 (define skk-do-update-preedit
   (lambda (sc)
@@ -1002,13 +1022,7 @@
 	    (im-pushback-preedit
 	     sc skk-preedit-attr-dcomp
 	     (skk-dcomp-word-tail sc))
-            (if (and (eq? skk-show-dcomp-conversion 'preedit)
-                     (skk-should-show-dcomp-conversion? sc))
-                (im-pushback-preedit
-                 sc (or skk-preedit-attr-dcomp-conversion ; styles written before this element lack it
-                        preedit-underline)
-                 (string-append "=>"
-                                (skk-context-dcomp-conversion sc))))
+	    (skk-pushback-dcomp-conversion-preedit sc)
 	    (set! with-dcomp-word? #t)
 	     ))
       ;; conv-body + okuri
@@ -1089,7 +1103,8 @@
 		 comp
 		 (skk-make-string 
 		  (skk-context-head sc)
-		  (skk-context-kana-mode sc))))))
+		  (skk-context-kana-mode sc))))
+            (skk-pushback-dcomp-conversion-preedit sc)))
       ;; okuri mark
       (if (or
 	   (eq? stat 'skk-state-okuri)
@@ -1171,7 +1186,7 @@
           (if (and
                (eq? skk-show-dcomp-conversion 'candidate-window)
                (skk-should-show-dcomp-conversion? sc))
-              (skk-context-dcomp-conversion sc)
+              (skk-shown-dcomp-conversion sc)
               ""))
          (shown (skk-get-dcomp-candidate sc)))
     (if (not (string=? wanted shown))

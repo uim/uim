@@ -737,6 +737,30 @@ class SKKTest < Test::Unit::TestCase
                      preedit)
       end
 
+      def test_completion_shown
+        commit_kana("sankann")
+        commit_kana("sanka")
+        @driver.type("S")
+        @driver.press("C-i")
+        @driver.press("C-i")
+        assert_equal([
+                       [UNDERLINE, "▽"],
+                       [UNDERLINE, "さんかん"],
+                       [UNDERLINE, "=>参観"],
+                     ],
+                     preedit)
+      end
+
+      def test_completion_commit
+        commit_kana("sankann")
+        commit_kana("sanka")
+        @driver.type("S")
+        @driver.press("C-i")
+        @driver.press("C-i")
+        @driver.press("C-A-j")
+        assert_equal(["参観", []], [@driver.commits.last, preedit])
+      end
+
       def test_no_candidate_window
         commit_kana("kisetsu")
         @driver.type("Ki")
@@ -925,6 +949,7 @@ class SKKTest < Test::Unit::TestCase
             assert_equal([
                            [UNDERLINE, "▽"],
                            [UNDERLINE, "さんかん"],
+                           [UNDERLINE, "=>参観"],
                          ],
                          preedit)
           end
@@ -972,6 +997,25 @@ class SKKTest < Test::Unit::TestCase
                        [UNDERLINE, "せつ"],
                      ],
                      preedit)
+      end
+
+      def test_completion_shown
+        commit_kana("sankann")
+        commit_kana("sanka")
+        @driver.type("S")
+        @driver.press("C-i")
+        @driver.press("C-i")
+        assert_equal(["参観"], @driver.candidates)
+      end
+
+      def test_completion_commit
+        commit_kana("sankann")
+        commit_kana("sanka")
+        @driver.type("S")
+        @driver.press("C-i")
+        @driver.press("C-i")
+        @driver.press("C-A-j")
+        assert_equal(["参観", nil], [@driver.commits.last, @driver.candidates])
       end
 
       def test_replace
