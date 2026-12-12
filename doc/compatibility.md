@@ -7,7 +7,7 @@ Each change consist of following fields. All fields are required.
 
 - Summary
 
-  Short description of the change
+  Short description of the change. It's the heading of the change
 
 - Affects
 
@@ -39,6 +39,9 @@ Each change consist of following fields. All fields are required.
   describe such new revision numbers as 'ac40' to distinguish from
   old one. 'ac' stands for 'after compromised'.
 
+  Leave it empty for the changes in Git. Refer to the pull requests in
+  Related instead
+
 - Date
 
   When the change committed into the repository
@@ -50,22 +53,48 @@ Each change consist of following fields. All fields are required.
 - Related
 
   What issues are related to this change. Describe in free format. But if
-  you refer items in the bug tracking system, describe them as "bug #1450,
-  #1451"
+  you refer issues or pull requests on GitHub, describe them as "#607,
+  #608". Use nested list items to describe multiple items in separated
+  lines
 
 - URL
 
-  Write URL(s). Use subsequent line(s) with 2 space prefix to describe
-  multiple URLs (i.e. describe one URL per line)
+  Write URL(s). Use nested list items to describe multiple URLs (i.e.
+  describe one URL per item)
 
 - Changes
 
   Which functions or structs have been changed. Describe one item per line
-  with 2 space prefix for clear view
+  in a code block after "Changes:" for clear view. Omit it if nothing is
+  changed
 
 - Description
 
-  Detailed description of the change
+  Detailed description of the change. Describe it after Changes
+  without a label
+
+For example:
+
+````markdown
+## Add foo
+
+- Affects: IM developers
+- Updates: Scheme API
+- Version: 2.0.1
+- Revision:
+- Date: 2026-12-12
+- Modifier: Your Name
+- Related: #607
+- URL:
+
+Changes:
+
+```text
+(new) foo
+```
+
+foo does ...
+````
 
 The changes are described below in most recently updated order.
 
