@@ -1,5 +1,4 @@
 00INDEX (This file)                contain the index.
-KEY                                KEY customizationg guide
 action.md                          Reference of the action handling framework for input method developers
 compatibility.md                   Tracks API/ABI compatibility change
 custom.md                          Usage of uim-custom API for developers
@@ -8,6 +7,7 @@ env.md                             Environment variables
 helper-candwin.md                  Protocol between candidatewindow apps and uim-xim
 helper-protocol.md                 Description of the helper message protocol
 karukan.md                         Japanese input method with neural kana-kanji conversion
+key.md                             KEY customizationg guide
 packaging.md                       Notes for packagers and system integrators
 plugin.md                          Description of the plugin
 rime.md                            Chinese input methods of Rime

@@ -1,6 +1,5 @@
 EXTRA_DIST = \
 	00INDEX \
-	KEY \
 	action.md \
 	compatibility.md \
 	custom.md \
@@ -9,6 +8,7 @@ EXTRA_DIST = \
 	helper-candwin.md \
 	helper-protocol.md \
 	karukan.md \
+	key.md \
 	packaging.md \
 	plugin.md \
 	rime.md \
@@ -30,7 +30,6 @@ EXTRA_DIST = \
 docdocdir = $(docdir)/doc
 docdoc_DATA = \
 	00INDEX \
-	KEY \
 	action.md \
 	compatibility.md \
 	custom.md \
@@ -38,6 +37,7 @@ docdoc_DATA = \
 	env.md \
 	helper-protocol.md \
 	karukan.md \
+	key.md \
 	packaging.md \
 	plugin.md \
 	test.md \

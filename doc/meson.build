@@ -1,6 +1,5 @@
 docs = [
   '00INDEX',
-  'KEY',
   'action.md',
   'compatibility.md',
   'custom.md',
@@ -8,6 +7,7 @@ docs = [
   'env.md',
   'helper-protocol.md',
   'karukan.md',
+  'key.md',
   'packaging.md',
   'plugin.md',
   'test.md',
