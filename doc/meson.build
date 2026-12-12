@@ -1,9 +1,9 @@
 docs = [
   '00INDEX',
-  'COMPATIBILITY',
   'HELPER-PROTOCOL',
   'KEY',
   'action.md',
+  'compatibility.md',
   'custom.md',
   'dot-uim.md',
   'env.md',

@@ -1,4 +1,4 @@
-;;; Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+;;; Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -118,7 +118,7 @@
 (test-eq #t (apply proc-and '(#t #t #t)))
 (test-end)
 
-;; See "Specification changes of utility procedures" of doc/COMPATIBILITY
+;; See "Specification changes of utility procedures" of doc/compatibility.md
 (test-begin "sublist-uim-1.5")
 (setup)
 ;; 0

@@ -1,8 +1,8 @@
 00INDEX (This file)                contain the index.
-COMPATIBILITY                      Tracks API/ABI compatibility change
 HELPER-PROTOCOL                    Description of the helper message protocol
 KEY                                KEY customizationg guide
 action.md                          Reference of the action handling framework for input method developers
+compatibility.md                   Tracks API/ABI compatibility change
 custom.md                          Usage of uim-custom API for developers
 dot-uim.md                         Usage of the user customization file
 env.md                             Environment variables
