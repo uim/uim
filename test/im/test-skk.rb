@@ -685,10 +685,10 @@ class SKKTest < Test::Unit::TestCase
       end
     end
 
-    sub_test_case("skk-show-dcomp-conversion: 'preedit") do
+    sub_test_case("skk-show-completion-conversion: 'preedit") do
       def scheme
         super + <<~SCHEME
-          (set! skk-show-dcomp-conversion 'preedit)
+          (set! skk-show-completion-conversion 'preedit)
         SCHEME
       end
 
@@ -735,6 +735,30 @@ class SKKTest < Test::Unit::TestCase
                        [UNDERLINE, "=>仮名"],
                      ],
                      preedit)
+      end
+
+      def test_completion_shown
+        commit_kana("sankann")
+        commit_kana("sanka")
+        @driver.type("S")
+        @driver.press("C-i")
+        @driver.press("C-i")
+        assert_equal([
+                       [UNDERLINE, "▽"],
+                       [UNDERLINE, "さんかん"],
+                       [UNDERLINE, "=>参観"],
+                     ],
+                     preedit)
+      end
+
+      def test_completion_commit
+        commit_kana("sankann")
+        commit_kana("sanka")
+        @driver.type("S")
+        @driver.press("C-i")
+        @driver.press("C-i")
+        @driver.press("C-A-j")
+        assert_equal(["参観", []], [@driver.commits.last, preedit])
       end
 
       def test_no_candidate_window
@@ -925,6 +949,7 @@ class SKKTest < Test::Unit::TestCase
             assert_equal([
                            [UNDERLINE, "▽"],
                            [UNDERLINE, "さんかん"],
+                           [UNDERLINE, "=>参観"],
                          ],
                          preedit)
           end
@@ -950,10 +975,10 @@ class SKKTest < Test::Unit::TestCase
       end
     end
 
-    sub_test_case("skk-show-dcomp-conversion: 'candidate-window") do
+    sub_test_case("skk-show-completion-conversion: 'candidate-window") do
       def scheme
         super + <<~SCHEME
-          (set! skk-show-dcomp-conversion 'candidate-window)
+          (set! skk-show-completion-conversion 'candidate-window)
         SCHEME
       end
 
@@ -972,6 +997,25 @@ class SKKTest < Test::Unit::TestCase
                        [UNDERLINE, "せつ"],
                      ],
                      preedit)
+      end
+
+      def test_completion_shown
+        commit_kana("sankann")
+        commit_kana("sanka")
+        @driver.type("S")
+        @driver.press("C-i")
+        @driver.press("C-i")
+        assert_equal(["参観"], @driver.candidates)
+      end
+
+      def test_completion_commit
+        commit_kana("sankann")
+        commit_kana("sanka")
+        @driver.type("S")
+        @driver.press("C-i")
+        @driver.press("C-i")
+        @driver.press("C-A-j")
+        assert_equal(["参観", nil], [@driver.commits.last, @driver.candidates])
       end
 
       def test_replace
@@ -1060,10 +1104,10 @@ class SKKTest < Test::Unit::TestCase
     end
   end
 
-  sub_test_case("skk-show-dcomp-conversion: 'preedit") do
+  sub_test_case("skk-show-completion-conversion: 'preedit") do
     def scheme
       super + <<~SCHEME
-        (set! skk-show-dcomp-conversion 'preedit)
+        (set! skk-show-completion-conversion 'preedit)
       SCHEME
     end
 
@@ -1071,6 +1115,94 @@ class SKKTest < Test::Unit::TestCase
       commit_kana("kisetsu")
       @driver.type("Ki")
       assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "き"]], preedit)
+    end
+
+    def test_completion_conversion
+      commit_kana("kisetsu")
+      @driver.type("Ki")
+      @driver.press("C-i")
+      assert_equal([
+                     [UNDERLINE, "▽"],
+                     [UNDERLINE, "きせつ"],
+                     [UNDERLINE, "=>季節"],
+                   ],
+                   preedit)
+    end
+  end
+
+  sub_test_case("skk-show-completion-conversion: 'candidate-window") do
+    def scheme
+      super + <<~SCHEME
+        (set! skk-show-completion-conversion 'candidate-window)
+      SCHEME
+    end
+
+    def test_completion_conversion
+      commit_kana("kisetsu")
+      @driver.type("Ki")
+      @driver.press("C-i")
+      assert_equal(["季節"], @driver.candidates)
+    end
+  end
+
+  sub_test_case("skk-show-dcomp-conversion (deprecated): 'preedit") do
+    def scheme
+      super + <<~SCHEME
+        (set! skk-show-dcomp-conversion 'preedit)
+      SCHEME
+    end
+
+    def test_completion_conversion
+      commit_kana("kisetsu")
+      @driver.type("Ki")
+      @driver.press("C-i")
+      assert_equal([
+                     [UNDERLINE, "▽"],
+                     [UNDERLINE, "きせつ"],
+                     [UNDERLINE, "=>季節"],
+                   ],
+                   preedit)
+    end
+  end
+
+  sub_test_case("skk-show-dcomp-conversion (deprecated): 'candidate-window") do
+    def scheme
+      super + <<~SCHEME
+        (set! skk-show-dcomp-conversion 'candidate-window)
+      SCHEME
+    end
+
+    def test_completion_conversion
+      commit_kana("kisetsu")
+      @driver.type("Ki")
+      @driver.press("C-i")
+      assert_equal([
+                     [UNDERLINE, "▽"],
+                     [UNDERLINE, "きせつ"],
+                   ],
+                   preedit)
+      assert_equal(["季節"], @driver.candidates)
+    end
+  end
+
+  sub_test_case("skk-show-completion-conversion and skk-show-dcomp-conversion") do
+    def scheme
+      super + <<~SCHEME
+        (set! skk-show-completion-conversion 'candidate-window)
+        (set! skk-show-dcomp-conversion 'preedit)
+      SCHEME
+    end
+
+    def test_completion_conversion
+      commit_kana("kisetsu")
+      @driver.type("Ki")
+      @driver.press("C-i")
+      assert_equal([
+                     [UNDERLINE, "▽"],
+                     [UNDERLINE, "きせつ"],
+                   ],
+                   preedit)
+      assert_equal(["季節"], @driver.candidates)
     end
   end
 
