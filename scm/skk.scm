@@ -744,7 +744,7 @@
   (skk-context-set-dcomp-word! sc word)
   (skk-context-set-dcomp-conversion!
    sc
-   (if (eq? skk-show-dcomp-conversion 'off)
+   (if (eq? skk-show-completion-conversion 'off)
        ""
        (skk-word-conversion word))))
 
@@ -958,7 +958,7 @@
 
 ;; pushes the shown conversion to the preedit when the option asks for it
 (define (skk-pushback-dcomp-conversion-preedit sc)
-  (if (and (eq? skk-show-dcomp-conversion 'preedit)
+  (if (and (eq? skk-show-completion-conversion 'preedit)
            (skk-should-show-dcomp-conversion? sc))
       (im-pushback-preedit
        sc (or skk-preedit-attr-dcomp-conversion ; styles written before this element lack it
@@ -1184,7 +1184,7 @@
 (define (skk-update-dcomp-candidate-window sc)
   (let* ((wanted
           (if (and
-               (eq? skk-show-dcomp-conversion 'candidate-window)
+               (eq? skk-show-completion-conversion 'candidate-window)
                (skk-should-show-dcomp-conversion? sc))
               (skk-shown-dcomp-conversion sc)
               ""))

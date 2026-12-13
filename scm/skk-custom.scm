@@ -539,20 +539,20 @@
   (N_ "Use pending romaji for completion")
   (N_ "When on, completion and dynamic completion also use the kana that the pending romaji may become. When off, completion uses the confirmed head and the kana of a pending \"n\" but no other pending romaji. Dynamic completion isn't offered while romaji is pending."))
 
-(define-custom 'skk-show-dcomp-conversion 'off
+(define-custom 'skk-show-completion-conversion 'off
   '(skk-advanced)
   (list 'choice
 	(list 'off
 	      (N_ "Off")
-	      (N_ "Do not show the predicted conversion of dynamic completion"))
+	      (N_ "Do not show the conversion of completion"))
 	(list 'preedit
 	      (N_ "Preedit")
-	      (N_ "Show the predicted conversion as \"=>\" followed by the conversion in the preedit"))
+	      (N_ "Show the conversion as \"=>\" followed by the conversion in the preedit"))
 	(list 'candidate-window
 	      (N_ "Candidate window")
-	      (N_ "Show the predicted conversion in the candidate window")))
-  (N_ "Show the predicted conversion of dynamic completion")
-  (N_ "The predicted conversion can be committed with skk-commit-with-conv-completion-key."))
+	      (N_ "Show the conversion in the candidate window")))
+  (N_ "Show the conversion of completion")
+  (N_ "The conversion can be committed with skk-commit-with-conv-completion-key."))
 
 (define-custom 'skk-dcomp-include-exact-match? #f
   '(skk-advanced)
