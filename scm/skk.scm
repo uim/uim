@@ -738,13 +738,37 @@
     (if skk-dcomp-activate?
         (skk-set-dcomp-word! sc ""))))
 
+;; The deprecated skk-show-dcomp-conversion is honored with a one-time
+;; warning while skk-show-completion-conversion is 'off. It is kept bound
+;; so that user settings can still set it.
+(define skk-show-dcomp-conversion
+  (if (symbol-bound? 'skk-show-dcomp-conversion)
+      skk-show-dcomp-conversion
+      'off))
+
+(define skk-show-dcomp-conversion-warned? #f)
+
+(define (skk-completion-conversion-mode)
+  (cond
+   ((not (eq? skk-show-completion-conversion 'off))
+    skk-show-completion-conversion)
+   ((eq? skk-show-dcomp-conversion 'off)
+    'off)
+   (else
+    (if (not skk-show-dcomp-conversion-warned?)
+        (begin
+          (set! skk-show-dcomp-conversion-warned? #t)
+          (uim-notify-info
+           (_ "skk: skk-show-dcomp-conversion is deprecated. Use skk-show-completion-conversion instead."))))
+    skk-show-dcomp-conversion)))
+
 ;; the predicted conversion costs a dictionary lookup per keystroke, so it is
 ;; only looked up when the option may show it
 (define (skk-set-dcomp-word! sc word)
   (skk-context-set-dcomp-word! sc word)
   (skk-context-set-dcomp-conversion!
    sc
-   (if (eq? skk-show-completion-conversion 'off)
+   (if (eq? (skk-completion-conversion-mode) 'off)
        ""
        (skk-word-conversion word))))
 
@@ -958,7 +982,7 @@
 
 ;; pushes the shown conversion to the preedit when the option asks for it
 (define (skk-pushback-dcomp-conversion-preedit sc)
-  (if (and (eq? skk-show-completion-conversion 'preedit)
+  (if (and (eq? (skk-completion-conversion-mode) 'preedit)
            (skk-should-show-dcomp-conversion? sc))
       (im-pushback-preedit
        sc (or skk-preedit-attr-dcomp-conversion ; styles written before this element lack it
@@ -1184,7 +1208,7 @@
 (define (skk-update-dcomp-candidate-window sc)
   (let* ((wanted
           (if (and
-               (eq? skk-show-completion-conversion 'candidate-window)
+               (eq? (skk-completion-conversion-mode) 'candidate-window)
                (skk-should-show-dcomp-conversion? sc))
               (skk-shown-dcomp-conversion sc)
               ""))

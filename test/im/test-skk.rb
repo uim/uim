@@ -1145,6 +1145,67 @@ class SKKTest < Test::Unit::TestCase
     end
   end
 
+  sub_test_case("skk-show-dcomp-conversion (deprecated): 'preedit") do
+    def scheme
+      super + <<~SCHEME
+        (set! skk-show-dcomp-conversion 'preedit)
+      SCHEME
+    end
+
+    def test_completion_conversion
+      commit_kana("kisetsu")
+      @driver.type("Ki")
+      @driver.press("C-i")
+      assert_equal([
+                     [UNDERLINE, "▽"],
+                     [UNDERLINE, "きせつ"],
+                     [UNDERLINE, "=>季節"],
+                   ],
+                   preedit)
+    end
+  end
+
+  sub_test_case("skk-show-dcomp-conversion (deprecated): 'candidate-window") do
+    def scheme
+      super + <<~SCHEME
+        (set! skk-show-dcomp-conversion 'candidate-window)
+      SCHEME
+    end
+
+    def test_completion_conversion
+      commit_kana("kisetsu")
+      @driver.type("Ki")
+      @driver.press("C-i")
+      assert_equal([
+                     [UNDERLINE, "▽"],
+                     [UNDERLINE, "きせつ"],
+                   ],
+                   preedit)
+      assert_equal(["季節"], @driver.candidates)
+    end
+  end
+
+  sub_test_case("skk-show-completion-conversion and skk-show-dcomp-conversion") do
+    def scheme
+      super + <<~SCHEME
+        (set! skk-show-completion-conversion 'candidate-window)
+        (set! skk-show-dcomp-conversion 'preedit)
+      SCHEME
+    end
+
+    def test_completion_conversion
+      commit_kana("kisetsu")
+      @driver.type("Ki")
+      @driver.press("C-i")
+      assert_equal([
+                     [UNDERLINE, "▽"],
+                     [UNDERLINE, "きせつ"],
+                   ],
+                   preedit)
+      assert_equal(["季節"], @driver.candidates)
+    end
+  end
+
   private
   # skkserv replaces the local dictionary, so the candidates come from
   # FakeSKKServer.

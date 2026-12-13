@@ -6517,6 +6517,14 @@ msgstr ""
 "skk: skk-ja-rk-ruleは無視されます。代わりにja-rk-rule-basicかja-rk-rule-"
 "additionalを使ってください。"
 
+#: scm/skk.scm:762
+msgid ""
+"skk: skk-show-dcomp-conversion is deprecated. Use skk-show-completion-"
+"conversion instead."
+msgstr ""
+"skk: skk-show-dcomp-conversionは非推奨です。skk-show-completion-conversionを"
+"使ってください。"
+
 #: scm/tcode.scm:1645
 msgid "T-Code"
 msgstr "T-Code"
