@@ -825,7 +825,8 @@
    (rk-lib-find-partial-seqs seq (rk-context-rule rkc))))
 
 ;; RULES holds only the rules whose keys extend SEQ, which keeps each lookup
-;; in the recursion off the whole rule table
+;; in the recursion off the whole rule table. expect-seq may list a key more
+;; than once, so the keys are made unique to walk each subtree only once.
 (define (skk-rk-expected-outputs-among seq rules)
   (apply append
          (map (lambda (key)
@@ -839,7 +840,7 @@
                         next
                         (rk-lib-find-partial-seqs next rules))
                        '()))))
-              (rk-lib-expect-seq seq rules))))
+              (delete-duplicates (rk-lib-expect-seq seq rules)))))
 
 ;; while romaji is pending, the completion of the confirmed head followed by
 ;; any kana the romaji may become. With the option off, no dcomp word is offered.
