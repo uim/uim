@@ -1137,7 +1137,10 @@
 		 (skk-make-string 
 		  (skk-context-head sc)
 		  (skk-context-kana-mode sc))))
-            (skk-pushback-dcomp-conversion-preedit sc)))
+            (if skk-show-cursor-on-preedit?
+                (im-pushback-preedit sc preedit-cursor ""))
+            (skk-pushback-dcomp-conversion-preedit sc)
+            (set! with-dcomp-word? #t)))
       ;; okuri mark
       (if (or
 	   (eq? stat 'skk-state-okuri)
