@@ -820,18 +820,27 @@
 ;; recursively from the partial sequences among them. A rule with a residual
 ;; key is taken as is, since the residual is not extended further.
 (define (skk-rk-expected-outputs rkc seq)
-  (let ((rule (rk-context-rule rkc)))
-    (apply append
-           (map (lambda (key)
-                  (let* ((next (append seq (list key)))
-                         (matched (rk-lib-find-seq next rule))
-                         (residual (and matched (not (null? (cdar matched))))))
-                    (append
-                     (if matched (list (cadr matched)) '())
-                     (if (not residual)
-                         (skk-rk-expected-outputs rkc next)
-                         '()))))
-                (rk-lib-expect-seq seq rule)))))
+  (skk-rk-expected-outputs-among
+   seq
+   (rk-lib-find-partial-seqs seq (rk-context-rule rkc))))
+
+;; RULES holds only the rules whose keys extend SEQ, which keeps each lookup
+;; in the recursion off the whole rule table. expect-seq may list a key more
+;; than once, so the keys are made unique to walk each subtree only once.
+(define (skk-rk-expected-outputs-among seq rules)
+  (apply append
+         (map (lambda (key)
+                (let* ((next (append seq (list key)))
+                       (matched (rk-lib-find-seq next rules))
+                       (residual (and matched (not (null? (cdar matched))))))
+                  (append
+                   (if matched (list (cadr matched)) '())
+                   (if (not residual)
+                       (skk-rk-expected-outputs-among
+                        next
+                        (rk-lib-find-partial-seqs next rules))
+                       '()))))
+              (delete-duplicates (rk-lib-expect-seq seq rules)))))
 
 ;; while romaji is pending, the completion of the confirmed head followed by
 ;; any kana the romaji may become. With the option off, no dcomp word is offered.
