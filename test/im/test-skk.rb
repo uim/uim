@@ -1128,6 +1128,23 @@ class SKKTest < Test::Unit::TestCase
                    ],
                    preedit)
     end
+
+    sub_test_case("with cursor on preedit") do
+      def scheme
+        super + <<~SCHEME
+          (set! skk-show-cursor-on-preedit? #t)
+        SCHEME
+      end
+
+      def test_cursor_is_before_conversion
+        commit_kana("kisetsu")
+        @driver.type("Ki")
+        @driver.press("C-i")
+        assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "きせつ"], [CURSOR, ""],
+                      [UNDERLINE, "=>季節"]],
+                     @driver.preedit)
+      end
+    end
   end
 
   sub_test_case("skk-show-completion-conversion: 'candidate-window") do
