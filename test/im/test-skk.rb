@@ -35,6 +35,7 @@ require_relative "im-driver"
 module SKKFixture
   DICTIONARY_TEXT = <<~DICTIONARY
     ;; okuri-ari entries.
+    かんj /感/[じ/感/]/
     ;; okuri-nasi entries.
     #がつ /月/
     あか /赤/
@@ -42,7 +43,7 @@ module SKKFixture
     あんぜん /安全/
     か /蚊/
     かな /仮名/
-    かんじ /漢字/感じ/幹事/
+    かんじ /漢字/幹事/
     きせつ /季節/
     さんか /参加/
     さんかん /参観/
@@ -165,14 +166,14 @@ class SKKTest < Test::Unit::TestCase
   def test_next_candidate
     @driver.type("Kanji")
     @driver.press("space", "space")
-    assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "感じ"]],
+    assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "幹事"]],
                  preedit)
   end
 
   def test_commit
     @driver.type("Kanji")
     @driver.press("space", "space", "return")
-    assert_equal([["感じ"], []],
+    assert_equal([["幹事"], []],
                  [@driver.commits, preedit])
   end
 
@@ -840,6 +841,16 @@ class SKKTest < Test::Unit::TestCase
                      preedit)
       end
 
+      def test_cancel_okuri_ari_conversion
+        commit_kana("Kanji")
+        @driver.type("KanJi")
+        @driver.press("return")
+        @driver.type("KanJi")
+        @driver.press("C-g")
+        assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "かんじ"], [UNDERLINE, "=>漢字"]],
+                     preedit)
+      end
+
       sub_test_case("skk-preedit-attr-dcomp-conversion: preedit-reverse") do
         def scheme
           super + <<~SCHEME
@@ -1039,6 +1050,16 @@ class SKKTest < Test::Unit::TestCase
         @driver.type("Ki")
         @driver.press("C-g")
         assert_equal([[], nil], [preedit, @driver.candidates])
+      end
+
+      def test_cancel_okuri_ari_conversion
+        commit_kana("Kanji")
+        @driver.type("KanJi")
+        @driver.press("return")
+        @driver.type("KanJi")
+        @driver.press("C-g")
+        assert_equal([["漢字"], [[UNDERLINE, "▽"], [UNDERLINE, "かんじ"]]],
+                     [@driver.candidates, preedit])
       end
 
       def test_typed_completely
