@@ -327,6 +327,15 @@ class SKKTest < Test::Unit::TestCase
                    preedit)
     end
 
+    def test_purged_word
+      commit_kana("kanji")
+      purge_kana("kanji")
+      @driver.type("Ka")
+      @driver.press("C-i")
+      assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "か"]],
+                   preedit)
+    end
+
     def test_cancel_no_candidate
       commit_kana("sankou")
       @driver.type("Sans")
@@ -557,6 +566,29 @@ class SKKTest < Test::Unit::TestCase
                        [UNDERLINE, "さん"],
                        [UNDERLINE, "k"],
                        [UNDERLINE, "か"],
+                     ],
+                     preedit)
+      end
+
+      def test_purged_word
+        commit_kana("kanji")
+        purge_kana("kanji")
+        @driver.press("K")
+        assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "k"]],
+                     preedit)
+      end
+
+      def test_purged_word_with_learned_candidate
+        commit_kana("kanji")
+        # Learn the second candidate too.
+        @driver.type("Kanji")
+        @driver.press("space", "space", "return")
+        purge_kana("kanji")
+        @driver.press("K")
+        assert_equal([
+                       [UNDERLINE, "▽"],
+                       [UNDERLINE, "k"],
+                       [UNDERLINE, "かんじ"],
                      ],
                      preedit)
       end
@@ -1261,6 +1293,15 @@ class SKKTest < Test::Unit::TestCase
     @driver.press("S-q")
     @driver.type(text)
     @driver.press("space", "return")
+  end
+
+  # Purge the first candidate of the word from the personal dictionary.
+  def purge_kana(text)
+    @driver.press("S-q")
+    @driver.type(text)
+    @driver.press("space", "S-x")
+    @driver.type("yes")
+    @driver.press("return")
   end
 
   # skk shows empty segments too, for example for the cursor and the

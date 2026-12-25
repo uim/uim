@@ -1803,6 +1803,18 @@ is_purged_only(struct skk_cand_array *ca)
   return 0;
 }
 
+/*
+ * Whether the word is offered by completion. A word whose learned candidates
+ * are all purged isn't, even if the dictionary has other candidates for it.
+ */
+static int
+is_completable(struct skk_cand_array *ca)
+{
+  if (ca->nr_cands == 0)
+    return 0;
+  return !(ca->nr_real_cands == 1 && is_purged_cand(ca->cands[0]));
+}
+
 static int
 match_to_discarding_index(int indices[], int n)
 {
@@ -2577,6 +2589,8 @@ make_comp_array_from_cache(dic_info *di, struct skk_comp_array *ca,
         suffix_matches(sl->head + hlen, suffixes_) &&
 	/* and sl is okuri-nasi line */
 	sl->okuri_head == '\0' &&
+        /* and its learned candidates aren't all purged */
+        is_completable(&sl->cands[0]) &&
 	/* exclude some entries */
 	sl->state & SKK_LINE_USE_FOR_COMPLETION) {
       ca->nr_comps++;
@@ -2996,6 +3010,8 @@ search_dcomp_word(dic_info *skk_dic, const char *confirmed, uim_lisp suffixes_,
 
   for (sl = skk_dic->head.next; sl; sl = sl->next) {
     if (sl->okuri_head != '\0' || !(sl->state & SKK_LINE_USE_FOR_COMPLETION))
+      continue;
+    if (!is_completable(&sl->cands[0]))
       continue;
     if (!include_exact && !exact_sl && clen > 0 &&
         !strcmp(sl->head, confirmed))
