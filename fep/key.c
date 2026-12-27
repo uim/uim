@@ -74,6 +74,7 @@
 
 static int strcmp_prefix(const char *str, int str_len, const char *prefix);
 static int csi_sequence_length(const char *str, int str_len);
+static int parse_csi_u(const char *str, unsigned int *key, unsigned int *mod, unsigned int *event_type);
 static int csi_tilde_key2ukey(unsigned int key);
 static int csi_final_key2ukey(char key);
 
@@ -171,10 +172,10 @@ int *escape_sequence2key(const char *str, int str_len)
 
     len = 0;
     rval[0] = UKey_Other;
-    if (sscanf(str, "\033[%u;%u:%uu%n", &key, &mod, &event_type, &len) == 3 && len > 0) {
+    if ((len = parse_csi_u(str, &key, &mod, &event_type)) > 0) {
       /*
-       * CSI-u / Kitty keyboard protocol style key event with event type:
-       *   CSI key ; modifiers : event-type u
+       * CSI-u / Kitty keyboard protocol style key event:
+       *   CSI key[:shifted[:base]] [; modifiers[:event-type]] u
        *
        * event-type:
        *   KEY_EVENT_PRESS(1)   = press
@@ -189,31 +190,16 @@ int *escape_sequence2key(const char *str, int str_len)
       if ((event_type == KEY_EVENT_PRESS || event_type == KEY_EVENT_REPEAT) && key <= 0x7f) {
         rval[0] = tty2key((char)key);
       }
-    } else if ((sscanf(str, "\033[%u;%uu%n",    &key, &mod, &len) == 2 && len > 0) ||
-               (sscanf(str, "\033[27;%u;%u~%n", &mod, &key, &len) == 2 && len > 0)) {
+    } else if (sscanf(str, "\033[27;%u;%u~%n", &mod, &key, &len) == 2 && len > 0) {
       /*
        * Modified ordinary character keys:
-       *   CSI key ; modifiers u       (CSI-u / fixterms style)
        *   CSI 27 ; modifiers ; key ~  (xterm modifyOtherKeys style)
        *
-       * The literal 27 in the second form is the xterm modifyOtherKeys
-       * introducer for ordinary character keys.  The actual key code is
-       * the third parameter.
+       * The literal 27 is the xterm modifyOtherKeys introducer for
+       * ordinary character keys.  The actual key code is the third
+       * parameter.
        */
       parsed = TRUE;
-      if (key <= 0x7f) {
-        rval[0] = tty2key((char)key);
-      }
-    } else if (sscanf(str, "\033[%uu%n", &key, &len) == 1 && len > 0) {
-      /*
-       * CSI-u / Kitty keyboard protocol style key event without modifiers:
-       *   CSI key u
-       *
-       * The modifiers and event type are omitted.  Treat this as an
-       * unmodified key press.
-       */
-      parsed = TRUE;
-      mod = 1;
       if (key <= 0x7f) {
         rval[0] = tty2key((char)key);
       }
@@ -308,6 +294,74 @@ int *escape_sequence2key(const char *str, int str_len)
   }
   rval[1] = len;
   return rval;
+}
+
+/*
+ * Return whether str is just one complete CSI sequence.
+ */
+int is_csi_sequence(const char *str, int str_len)
+{
+  return str_len > 0 && csi_sequence_length(str, str_len) == str_len;
+}
+
+/*
+ * Parse CSI key[:shifted[:base]] [; modifiers[:event-type]] u and return its
+ * length, or 0 if str isn't such a sequence.
+ *
+ * key is the unshifted key even while Shift is pressed.  When Shift is the
+ * only one of Shift, Alt and Ctrl, set *key to the character to input, as
+ * terminals do without the protocol.
+ */
+static int parse_csi_u(const char *str, unsigned int *key, unsigned int *mod, unsigned int *event_type)
+{
+  unsigned int shifted = 0;
+  int pos = 0;
+  int n = 0;
+
+  *mod = 1;
+  *event_type = KEY_EVENT_PRESS;
+
+  if (sscanf(str, "\033[%u%n", key, &pos) != 1) {
+    return 0;
+  }
+  if (str[pos] == ':') {
+    pos++;
+    /* shifted may be omitted, as in CSI key::base */
+    if (sscanf(str + pos, "%u%n", &shifted, &n) == 1) {
+      pos += n;
+    }
+    if (str[pos] == ':') {
+      /* the key in the US layout isn't used */
+      pos++;
+      pos += strspn(str + pos, "0123456789");
+    }
+  }
+  if (str[pos] == ';') {
+    pos++;
+    if (sscanf(str + pos, "%u%n", mod, &n) != 1) {
+      return 0;
+    }
+    pos += n;
+    if (str[pos] == ':') {
+      pos++;
+      if (sscanf(str + pos, "%u%n", event_type, &n) != 1) {
+        return 0;
+      }
+      pos += n;
+    }
+  }
+  if (str[pos] != 'u') {
+    return 0;
+  }
+
+  if (*mod > 0 && ((*mod - 1) & (MOD_SHIFT | MOD_ALT | MOD_CTRL)) == MOD_SHIFT) {
+    if (shifted > 0) {
+      *key = shifted;
+    } else if (*key >= 'a' && *key <= 'z') {
+      *key += 'A' - 'a';
+    }
+  }
+  return pos + 1;
 }
 
 static int csi_sequence_length(const char *str, int str_len)

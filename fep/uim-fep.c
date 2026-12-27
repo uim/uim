@@ -1339,7 +1339,9 @@ static void main_loop(void)
       debug(("read \"%s\"\n", buf));
 
 #define LARGE_INPUT_THRESHOLD 13
-      if (len >= LARGE_INPUT_THRESHOLD && !g_opt.print_key) {
+      /* a single key event can reach the threshold, e.g. CSI 107:75;130u */
+      if (len >= LARGE_INPUT_THRESHOLD && !g_opt.print_key &&
+          !is_csi_sequence(buf, len)) {
         /* ペーストなどで大量に入力されたときは変換しない */
         if (!g_start_preedit) {
           write(s_master, buf, len);
@@ -1347,7 +1349,7 @@ static void main_loop(void)
       } else {
 
         int i;
-        char master_buf[LARGE_INPUT_THRESHOLD];
+        char master_buf[sizeof(buf)];
         int master_buf_len = 0;
         int key_continue = FALSE;
         int start_i;
