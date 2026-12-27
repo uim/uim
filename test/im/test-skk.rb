@@ -170,6 +170,32 @@ class SKKTest < Test::Unit::TestCase
                  preedit)
   end
 
+  def test_all_candidates_purged
+    # Learn and purge both 漢字 and 幹事.
+    commit_kana("kanji")
+    @driver.type("Kanji")
+    @driver.press("space", "space", "return")
+    2.times do
+      @driver.type("Kanji")
+      @driver.press("space", "S-x")
+      @driver.type("yes")
+      @driver.press("return")
+    end
+    # Restart to load the purged words from the personal dictionary.
+    @driver.stop
+    @driver.start
+    @driver.press("S-space")
+    @driver.type("Kanji")
+    @driver.press("space")
+    assert_equal([
+                   [UNDERLINE, "▼"],
+                   [UNDERLINE, "かんじ"],
+                   [UNDERLINE, "【"],
+                   [UNDERLINE, "】"],
+                 ],
+                 preedit)
+  end
+
   def test_commit
     @driver.type("Kanji")
     @driver.press("space", "space", "return")

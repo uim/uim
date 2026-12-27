@@ -1789,12 +1789,19 @@ is_purged_only(struct skk_cand_array *ca)
     int nr_purged = nr_purged_words(purged_words);
     /* going to compare words beyond nr_real_cands */
     for (i = ca->nr_real_cands; i < ca->nr_cands; i++) {
+      int matched = 0;
+
+      /* a candidate is purged when it equals any of the purged words */
       for (j = 0; j < nr_purged; j++) {
-	/* return false if there is any different candidate */
-	if (strcmp(ca->cands[i], purged_words[j])) {
-	  free_allocated_purged_words(purged_words);
-	  return 0;
-	}
+        if (!strcmp(ca->cands[i], purged_words[j])) {
+          matched = 1;
+          break;
+        }
+      }
+      /* return false if there is any candidate not purged */
+      if (!matched) {
+        free_allocated_purged_words(purged_words);
+        return 0;
       }
     }
     free_allocated_purged_words(purged_words);
