@@ -493,6 +493,13 @@ class SKKTest < Test::Unit::TestCase
       assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "さんかん"]],
                    preedit)
     end
+
+    def test_cancel_no_candidate
+      commit_kana("kanji")
+      @driver.type("Ka")
+      @driver.press("C-i", "C-A-i", "C-g")
+      assert_equal([], preedit)
+    end
   end
 
   sub_test_case("skk-dcomp-activate?: #t") do
@@ -961,6 +968,19 @@ class SKKTest < Test::Unit::TestCase
                            [UNDERLINE, "▽"],
                            [UNDERLINE, "さんかん"],
                            [UNDERLINE, "=>参観"],
+                         ],
+                         preedit)
+          end
+
+          def test_cancel_after_new_completion
+            commit_kana("sankann")
+            commit_kana("sanka")
+            @driver.type("Sa")
+            @driver.press("C-i", "C-A-i", "C-g")
+            assert_equal([
+                           [UNDERLINE, "▽"],
+                           [UNDERLINE, "さんか"],
+                           [UNDERLINE, "=>参加"],
                          ],
                          preedit)
           end
