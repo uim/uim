@@ -89,6 +89,19 @@ written with test-unit of Ruby. They need Ruby and test-unit.
 `LIBUIM_VANILLA` to 2, so that neither `~/.uim` nor the user's
 customizations affect the tests.
 
+Most of the time of a test is spent on initializing libuim. With
+`IM_DRIVER_FORK=1`, each thread of the tests initializes libuim only
+once and forks `im-driver` from it for each test, which is faster:
+
+```console
+$ IM_DRIVER_FORK=1 meson test -C build im
+```
+
+Only the initialization is shared, so it finds almost the same bugs.
+It's opt-in because applications don't share it, and because an input
+method may use a library that doesn't work after `fork()`. A test that
+gives `env:` to `IMDriver.new` always starts its own `im-driver`.
+
 A test starts `im-driver` in `setup` and stops it after the test. The
 input methods that aren't built are omitted with
 `IMDriver.available?`. This is a part of test/im/test-elatin.rb:

@@ -37,7 +37,12 @@ class IMDriver
     CURSOR = 4
   end
 
+  # The processes of "im-driver --fork" that no test is using.
+  @idle_servers = []
+
   class << self
+    attr_reader :idle_servers
+
     # Whether IM is built. Some input methods such as canna are built
     # only when they're enabled.
     def available?(im)
@@ -82,15 +87,32 @@ class IMDriver
     program = ENV["IM_DRIVER"]
     raise("IM_DRIVER is not set") if program.nil?
 
-    @io = IO.popen(@env, [program, @im, "(begin #{@scheme})"], "r+")
+    scheme = "(begin #{@scheme})"
+    @fork = fork?
+    if @fork
+      @io = self.class.idle_servers.pop || IO.popen([program, "--fork"], "r+")
+      @io.write("start #{@im} #{scheme.bytesize}\n#{scheme}")
+    else
+      @io = IO.popen(@env, [program, @im, scheme], "r+")
+    end
     read_until("ready")
   end
 
   def stop
     return if @io.nil?
-    @io.close_write
-    @io.read
-    @io.close
+    if @fork
+      @io.puts("quit")
+      loop do
+        line = @io.gets
+        raise("im-driver --fork exited") if line.nil?
+        break if line == "exit\n"
+      end
+      release_server
+    else
+      @io.close_write
+      @io.read
+      @io.close
+    end
   end
 
   def press(*keys)
@@ -137,6 +159,17 @@ class IMDriver
   end
 
   private
+  # libuim reads the environment variables when it's initialized, so a
+  # test that sets them needs its own process.
+  def fork?
+    ENV["IM_DRIVER_FORK"] == "1" and @env.empty?
+  end
+
+  def release_server
+    self.class.idle_servers << @io
+    @io = nil
+  end
+
   def run(command)
     @io.puts(command)
     read_until("end")
@@ -145,6 +178,10 @@ class IMDriver
   def read_until(terminator)
     loop do
       line = @io.gets
+      if @fork and line == "exit\n"
+        release_server
+        line = nil
+      end
       raise("im-driver exited before #{terminator}") if line.nil?
       name, *values = line.chomp.split("\t", -1)
       case name

@@ -36,8 +36,16 @@
  * does to the standard output, a line for each.
  *
  * Usage: im-driver IM-NAME SCHEME
+ *        im-driver --fork
  *
  * SCHEME is evaluated before the input method starts, to configure it.
+ *
+ * With --fork, libuim is initialized only once, and the input method
+ * runs in a child process forked for each of this command:
+ *   start IM-NAME SIZE
+ *                  SIZE bytes of SCHEME follow the line.
+ * The child process takes the commands below until "quit". "exit" is
+ * written when it has exited.
  *
  * Commands:
  *   key NAME       Press and release a key such as "a", "space",
@@ -55,6 +63,7 @@
  *   custom NAME VALUE
  *                  Set the custom NAME to VALUE such as "\"luna_pinyin\""
  *                  as uim-custom-cli does.
+ *   quit           Quit as at the end of the input.
  *
  * Output lines, separated by tabs:
  *   preedit[ ATTR TEXT]...
@@ -77,6 +86,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 #include <uim/uim.h>
 #include <uim/uim-scm.h>
@@ -267,13 +279,17 @@ text_delete_cb(void *ptr, enum UTextArea text_id, enum UTextOrigin origin,
   return 0;
 }
 
+static int run(const char *im, const char *scheme);
+static int run_in_children(void);
+
 int
 main(int argc, char **argv)
 {
-  char line[256];
+  int fork_mode = (argc == 2 && strcmp(argv[1], "--fork") == 0);
 
-  if (argc != 3) {
-    fprintf(stderr, "Usage: %s IM-NAME SCHEME\n", argv[0]);
+  if (argc != 3 && !fork_mode) {
+    fprintf(stderr, "Usage: %s IM-NAME SCHEME\n       %s --fork\n",
+            argv[0], argv[0]);
     return EXIT_FAILURE;
   }
 
@@ -284,10 +300,21 @@ main(int argc, char **argv)
     fprintf(stderr, "uim_init() failed\n");
     return EXIT_FAILURE;
   }
-  uim_scm_eval_c_string(argv[2]);
-  uc = uim_create_context(NULL, "UTF-8", NULL, argv[1], uim_iconv, commit_cb);
+  if (fork_mode)
+    return run_in_children();
+  return run(argv[1], argv[2]);
+}
+
+/* Runs the input method IM until "quit" or the end of the input. */
+static int
+run(const char *im, const char *scheme)
+{
+  char line[256];
+
+  uim_scm_eval_c_string(scheme);
+  uc = uim_create_context(NULL, "UTF-8", NULL, im, uim_iconv, commit_cb);
   if (!uc) {
-    fprintf(stderr, "can't create a context of %s\n", argv[1]);
+    fprintf(stderr, "can't create a context of %s\n", im);
     uim_quit();
     return EXIT_FAILURE;
   }
@@ -309,6 +336,8 @@ main(int argc, char **argv)
     int key, state;
 
     line[strcspn(line, "\n")] = '\0';
+    if (strcmp(line, "quit") == 0)
+      break;
     argument = strchr(line, ' ');
     if (!argument) {
       fprintf(stderr, "invalid command: %s\n", line);
@@ -344,6 +373,49 @@ main(int argc, char **argv)
   }
 
   uim_release_context(uc);
+  uim_quit();
+  return EXIT_SUCCESS;
+}
+
+/*
+ * Runs an input method in a child process for each "start". The child
+ * process shares the input and the output. The test waits for "ready"
+ * and "exit", so that neither process reads the input of the other.
+ */
+static int
+run_in_children(void)
+{
+  char line[256];
+
+  while (fgets(line, sizeof(line), stdin)) {
+    char im[64];
+    char *scheme;
+    size_t size;
+    pid_t pid;
+
+    if (sscanf(line, "start %63s %zu", im, &size) != 2) {
+      fprintf(stderr, "invalid command: %s", line);
+      return EXIT_FAILURE;
+    }
+    scheme = malloc(size + 1);
+    if (!scheme || fread(scheme, 1, size, stdin) != size) {
+      fprintf(stderr, "can't read the scheme\n");
+      return EXIT_FAILURE;
+    }
+    scheme[size] = '\0';
+
+    pid = fork();
+    if (pid < 0) {
+      perror("fork");
+      return EXIT_FAILURE;
+    }
+    if (pid == 0)
+      exit(run(im, scheme));
+    free(scheme);
+    waitpid(pid, NULL, 0);
+    printf("exit\n");
+  }
+
   uim_quit();
   return EXIT_SUCCESS;
 }
