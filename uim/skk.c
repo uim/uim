@@ -3496,6 +3496,12 @@ static void purge_candidate(dic_info *skk_dic, struct skk_cand_array *ca, int nt
     if (nth == -1)
       return;
 
+    /* only the real candidates are saved, so make it one of them */
+    if (nth >= ca->nr_real_cands) {
+      reorder_candidate(skk_dic, ca, ca->cands[nth]);
+      nth = 0;
+    }
+
     str = uim_strdup(ca->cands[nth]);
 
     if ((i = get_purged_cand_index(ca)) == -1) {
@@ -3506,6 +3512,8 @@ static void purge_candidate(dic_info *skk_dic, struct skk_cand_array *ca, int nt
       push_purged_word(skk_dic, ca, i, 1, str);
       remove_candidate_from_array(skk_dic, ca, nth);
     }
+    /* the line isn't saved yet if none of its candidates are learned */
+    ca->line->state |= SKK_LINE_NEED_SAVE;
 
 #if 0
     /* Disabled since we use okuri specific ignoing words */
@@ -3604,7 +3612,7 @@ skk_purge_candidate(uim_lisp skk_dic_, uim_lisp head_and_okuri_head_,
       k++;
     }
   }
-  if (i < ca->nr_real_cands)
+  if (i < ca->nr_cands)
     purge_candidate(skk_dic, ca, i);
 
   return uim_scm_t();

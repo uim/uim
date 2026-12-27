@@ -196,6 +196,22 @@ class SKKTest < Test::Unit::TestCase
                  preedit)
   end
 
+  def test_purged_unlearned_candidate
+    # Purge 漢字 without learning it.
+    @driver.type("Kanji")
+    @driver.press("space", "S-x")
+    @driver.type("yes")
+    @driver.press("return")
+    # Restart to check that it's saved to the personal dictionary.
+    @driver.stop
+    @driver.start
+    @driver.press("S-space")
+    @driver.type("Kanji")
+    @driver.press("space")
+    assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "幹事"]],
+                 preedit)
+  end
+
   def test_commit
     @driver.type("Kanji")
     @driver.press("space", "space", "return")
