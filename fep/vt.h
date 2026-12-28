@@ -61,9 +61,9 @@ void vt_quit(void);
 #define vt_feed(data, len) ((void)0)
 #define vt_resize(cols, rows) ((void)0)
 #define vt_scroll_up(row, col) ((void)0)
-#define vt_insert_chars(row, col, n) ((void)0)
+#define vt_insert_chars(row, col, n) ((void)(col))
 #define vt_delete_chars(row, col, n) ((void)0)
-#define vt_restore_region(row, col, width, guard_col) 0
+#define vt_restore_region(row, col, width, guard_col) ((void)(guard_col), 0)
 #define vt_is_wide_tail(row, col, is_tail) ((*(is_tail) = 0), 1)
 #define vt_put_background_space(row, col) 1
 #define vt_get_surrounding_text(row, col, former_count, latter_count, skip_cols, former, latter) 0

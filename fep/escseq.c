@@ -394,7 +394,7 @@ void fixtty(void)
   put_cursor_invisible();
   /* 最下行から開始したときのためにスクロール */
   if (g_opt.status_type == LASTLINE) {
-    write(g_win_out, "\n", strlen("\n"));
+    write_all(g_win_out, "\n", strlen("\n"));
   }
 
   if (!s_init) {
@@ -521,7 +521,8 @@ struct point_tag get_cursor_position(void)
   char ibuf[300];
   ssize_t len = 0;
   ssize_t read_len = 0;
-  char *escseq = ibuf - 1;
+  /* The last escape sequence found in ibuf */
+  char *escseq = NULL;
   int loop_count = 0;
 
   assert(!g_opt.no_report_cursor);
@@ -530,10 +531,11 @@ struct point_tag get_cursor_position(void)
     return s_cursor;
   }
 
-  write(g_win_out, "\033[6n", strlen("\033[6n"));
+  write_all(g_win_out, "\033[6n", strlen("\033[6n"));
 
   while (TRUE) {
     char *next_escseq;
+    char *search;
     retry:
     len += (read_len = read_stdin(ibuf + len, sizeof(ibuf) - len));
     if (read_len == 0) {
@@ -547,12 +549,11 @@ struct point_tag get_cursor_position(void)
     debug_write2(ibuf, len);
     debug2(("\"\n"));
 
-    if (escseq != ibuf - 1) {
-      escseq--;
-    }
+    /* Read the last one again because it may have been incomplete. */
+    search = escseq != NULL ? escseq : ibuf;
 
     /* NULが入っているかもしれないので strchr ではなく memchr */
-    while ((next_escseq = memchr(escseq + 1, ESCAPE_CODE, len - (escseq - ibuf) - 1)) != NULL) {
+    while ((next_escseq = memchr(search, ESCAPE_CODE, len - (search - ibuf))) != NULL) {
       int i = 1;
       int row = UNDEFINED;
       int col = UNDEFINED;
@@ -561,6 +562,7 @@ struct point_tag get_cursor_position(void)
       int escseq_len;
 
       escseq = next_escseq;
+      search = escseq + 1;
       escseq_len = len - (escseq - ibuf);
 
       if ((int)strlen("\033[0;0R") > escseq_len) {
@@ -1055,7 +1057,7 @@ void put_delete(int n)
  */
 void put_crlf(void)
 {
-  write(g_win_out, "\r\n", strlen("\r\n"));
+  write_all(g_win_out, "\r\n", strlen("\r\n"));
   s_cursor.col = 0;
   s_cursor.row++;
   if (s_cursor.row >= g_win->ws_row) {
@@ -1111,7 +1113,7 @@ void put_erase(int n)
 
   s_cursor.col += n;
   assert(s_cursor.col <= g_win->ws_col || g_opt.no_report_cursor);
-  write(g_win_out, spaces, n);
+  write_all(g_win_out, spaces, n);
 
   free(spaces);
   debug(("<put erase %d>", n));
@@ -1169,7 +1171,7 @@ void put_uim_str(const char *str, int attr)
 
   s_cursor.col += strwidth(str);
   assert(s_cursor.col <= g_win->ws_col || g_opt.no_report_cursor);
-  write(g_win_out, str, strlen(str));
+  write_all(g_win_out, str, strlen(str));
   debug(("<put_uim_str \"%s\">", str));
 }
 
@@ -1211,7 +1213,7 @@ void put_uim_str_no_color_len(const char *str, int attr, int len)
 void put_terminal_bytes(const char *str, int len)
 {
   if (len > 0) {
-    write(g_win_out, str, len);
+    write_all(g_win_out, str, len);
   }
 }
 
@@ -1256,7 +1258,7 @@ void put_pty_str(const char *str, int len)
   }
   change_attr(&s_attr, &s_attr_pty);
   /* put_exit_uim_mode(); */
-  write(g_win_out, str, len);
+  write_all(g_win_out, str, len);
   set_attr(str, len);
   g_commit = FALSE;
   s_cursor.row = s_cursor.col = UNDEFINED;
@@ -1306,6 +1308,6 @@ void escseq_winch(void)
 static int my_putchar(int c)
 {
   char ch = c;
-  write(g_win_out, &ch, 1);
+  write_all(g_win_out, &ch, 1);
   return c;
 }
