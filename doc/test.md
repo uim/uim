@@ -35,6 +35,9 @@ IBus engine and uim.el. The other tests run only with Meson.
 $ meson test -C build im --test-args="-t ELatinTest -n test_commit"
 ```
 
+`im` is split into parts that Meson runs in parallel, so it's listed
+several times. `im` runs all of them.
+
 ## Tests of the Scheme files
 
 The unit tests for *.scm written for uim are in test/ except
@@ -126,6 +129,11 @@ The Scheme given to `IMDriver.new` is evaluated before the input
 method starts, so it can configure the input method with `set!`.
 `press` takes the names of keys such as `space`, `return` and `C-j`.
 `type` types each character of a string.
+
+The tests run in parallel, so use a temporary directory and a port
+that the OS chooses. If tests have to share something, add the name in
+their file and class, such as `foo` of test-foo.rb and `FooTest`, to
+`SERIAL_TESTS` of test/im/run.rb.
 
 To add a test, add test/im/test-foo.rb. test/im/run.rb finds it, so
 it doesn't need to be added to test/meson.build. Add it to

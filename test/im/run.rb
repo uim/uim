@@ -33,4 +33,42 @@ $VERBOSE = true
 
 require "test/unit"
 
-exit(Test::Unit::AutoRunner.run(true, __dir__))
+# IM_TEST_SHARD such as "2/16" runs only the second of 16 parts of the
+# tests, so that the parts can run in parallel.
+index, count = ENV.fetch("IM_TEST_SHARD", "1/1").split("/").collect {|n| Integer(n, 10)}
+
+# These tests share files: Anthy may use ~/.anthy/, and wineime uses the
+# Wine prefix of WINEIME_TEST_WINEPREFIX. Each of them is kept in one part
+# so that its tests don't run in parallel. This matches the names of both
+# the files and the classes.
+SERIAL_TESTS = /anthy|wineime/i
+
+runner = Test::Unit::AutoRunner.new(true)
+runner.base = __dir__
+# The order has to be the same in all parts, but the one of the files in
+# a directory isn't guaranteed. SERIAL_TESTS come first so that the other
+# tests are assigned to the other parts.
+runner.default_test_paths = Dir.glob("test-*.rb", base: __dir__).sort_by do |path|
+  [path.match?(SERIAL_TESTS) ? 0 : 1, path]
+end
+runner.prepare
+runner.process_args(ARGV)
+
+# This comes after the filters of the options such as --name, so that
+# only the tests that they select are counted.
+n_tests = Hash.new(0)
+# Each test is assigned to the part that has the fewest tests.
+sizes = Array.new(count, 0)
+parts = Hash.new {|hash, key| hash[key] = sizes.index(sizes.min)}
+runner.filters << lambda do |test|
+  part = parts[test.class.name[SERIAL_TESTS] || test.name]
+  sizes[part] += 1
+  in_this_part = part == index - 1
+  n_tests[in_this_part] += 1
+  in_this_part
+end
+
+passed = runner.run
+# test-unit fails without tests, but they may be only in the other parts.
+passed = true if n_tests[true].zero? and n_tests[false].positive?
+exit(passed)

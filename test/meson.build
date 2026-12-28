@@ -71,12 +71,19 @@ if rime.found()
     'RIME_SHARED_DATA_DIR': rime.get_variable(pkgconfig: 'pkgdatadir'),
   }
 endif
-test('im',
-     ruby,
-     args: [files('im' / 'run.rb')],
-     depends: im_test_depends,
-     env: im_test_env,
-     # Each test starts im-driver. It takes about 4 minutes on the
-     # slowest job of CI.
-     timeout: 600,
-     suite: 'uim')
+# Each test starts im-driver, which takes time, so the tests are split
+# into parts that run in parallel. They have the same name so that
+# "meson test im" runs all of them. Meson limits the number of parts
+# running at once to the number of CPUs by default.
+im_test_shards = 16
+foreach i : range(1, im_test_shards + 1)
+  test('im',
+       ruby,
+       args: [files('im' / 'run.rb')],
+       depends: im_test_depends,
+       env: im_test_env + {
+         'IM_TEST_SHARD': '@0@/@1@'.format(i, im_test_shards),
+       },
+       timeout: 600,
+       suite: 'uim')
+endforeach
