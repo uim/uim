@@ -38,6 +38,8 @@ foreach definition : [
   test(definition[0],
        programs['uim-sh'],
        args: [meson.current_source_dir() / definition[0]],
+       # This depends on the plugins too.
+       depends: installed_modules,
        env: test_environment,
        should_fail: definition[1],
        suite: 'uim')
@@ -58,7 +60,8 @@ im_test_env = uim_build_tree_env + {
   # ~/.uim and the user's customizations stay out of the test.
   'LIBUIM_VANILLA': '2',
 }
-im_test_depends = [im_driver]
+# installed_modules depends on the plugins too.
+im_test_depends = [im_driver, installed_modules]
 if mingw_cc.found()
   # The tests of wineime run the bridge on Wine when
   # WINEIME_TEST_WINEPREFIX is a Wine prefix with an IME.
