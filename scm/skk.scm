@@ -1600,6 +1600,17 @@
                       (skk-flush sc)))
                 (skk-flush sc)))))))
 
+;; Whether the key is a character to be input. Keys such as arrows and
+;; keys with a modifier other than shift aren't.
+(define skk-character-key?
+  (lambda (key key-state)
+    (and (ichar-graphic? key)
+         (not (or (control-key-mask key-state)
+                  (alt-key-mask key-state)
+                  (meta-key-mask key-state)
+                  (super-key-mask key-state)
+                  (hyper-key-mask key-state))))))
+
 (define skk-proc-state-kanji
   (lambda (c key key-state)
     (let* ((sc (skk-find-descendant-context c))
@@ -1702,7 +1713,7 @@
 	      (else
 	       ;; append latin string
 	       (begin
-		 (if (ichar-graphic? key)
+                 (if (skk-character-key? key key-state)
 		     (let* ((s (charcode->string key))
 			    (p (cons s (cons s (cons s s)))))
 		       (skk-append-string sc p))))))
@@ -1740,6 +1751,7 @@
 	       #f))
 	   #t)
        (if (and (skk-ichar-upper-case? key)
+                (skk-character-key? key key-state)
 		(not (null? (skk-context-head sc))))
 	   (let ((key-str (charcode->string (skk-ichar-downcase key))))
 	     (set! res (skk-rk-push-key-match-without-new-seq rkc key-str))
@@ -1794,6 +1806,7 @@
 		   (skk-flush sc)))
 	     #f)
 	   #t)
+       (skk-character-key? key key-state)
        (begin
 	 (set! key (skk-ichar-downcase key))  
 	 (set! stat (skk-context-state sc))
@@ -2295,6 +2308,7 @@
 		   (skk-proc-state-direct c key key-state)))
 	     #f)
 	   #t)
+       (skk-character-key? key key-state)
        (begin
 	 (if (string=? (skk-context-okuri-head sc) "")
              (if (skk-rk-pending? sc)
@@ -2388,7 +2402,7 @@
 	     #f)
 	   #t)
        ;; append latin string
-       (if (ichar-graphic? key)
+       (if (skk-character-key? key key-state)
 	   (let* ((s (charcode->string key))
 		  (p (cons s (cons s (cons s s)))))
 	     (skk-append-string sc p)

@@ -163,6 +163,38 @@ class SKKTest < Test::Unit::TestCase
                  preedit)
   end
 
+  def test_control_key_in_kanji_state
+    @driver.type("K")
+    @driver.press("C-a")
+    @driver.type("a")
+    assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "か"]],
+                 preedit)
+  end
+
+  def test_control_shift_key_in_kanji_state
+    @driver.type("Kan")
+    @driver.press("C-S-J")
+    @driver.type("ji")
+    assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "かんじ"]],
+                 preedit)
+  end
+
+  def test_control_key_in_latin_conversion
+    @driver.type("/ab")
+    @driver.press("C-a")
+    @driver.type("c")
+    assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "abc"]],
+                 preedit)
+  end
+
+  def test_arrow_key_in_okuri_state
+    @driver.type("KanJ")
+    @driver.press("left")
+    @driver.type("i")
+    assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "感"], [UNDERLINE, "じ"]],
+                 preedit)
+  end
+
   def test_next_candidate
     @driver.type("Kanji")
     @driver.press("space", "space")
@@ -246,6 +278,22 @@ class SKKTest < Test::Unit::TestCase
     def test_input
       @driver.type("kyaxyz")
       assert_equal(["きゃ"], @driver.commits)
+    end
+  end
+
+  sub_test_case("skk-kcode-input-key?: \\") do
+    def scheme
+      super + <<~'SCHEME'
+        (define-key skk-kcode-input-key? "\\")
+      SCHEME
+    end
+
+    def test_control_key_in_kcode_state
+      @driver.type("\\30")
+      @driver.press("C-a")
+      @driver.type("21")
+      assert_equal([[UNDERLINE, "JIS "], [UNDERLINE, "3021"]],
+                   preedit)
     end
   end
 
