@@ -977,6 +977,12 @@ static const struct tracked_pty_sequence s_tracked_pty_sequences[] = {
   { "\033[r", 3, PTY_SEQUENCE_SCROLL_REGION_RESET } /* Reset the scroll region. */
 };
 
+/* Return whether the child is in a synchronized update. */
+int is_child_synchronized_update(void)
+{
+  return s_synchronized_update;
+}
+
 /* Return whether the pending bytes can still form a tracked sequence. */
 static int pending_pty_sequence_is_prefix(void)
 {

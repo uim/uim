@@ -112,6 +112,7 @@ extern uim_context g_context;
 
 void done(int exit_value);
 void write_all(int fd, const char *buf, size_t len);
+int is_child_synchronized_update(void);
 void init_candidate_window_position(void);
 
 #ifdef DEBUG
