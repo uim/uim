@@ -1808,7 +1808,7 @@ is_purged_only(struct skk_cand_array *ca)
  * are all purged isn't, even if the dictionary has other candidates for it.
  */
 static int
-is_completable(struct skk_cand_array *ca)
+is_completable(const struct skk_cand_array *ca)
 {
   if (ca->nr_cands == 0)
     return 0;
