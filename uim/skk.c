@@ -468,6 +468,20 @@ convert_skkserv_buffer(enum skk_dictionary_encoding to_encoding,
   return 1;
 }
 
+/*
+ * Whether head is the head of an okuri-ari entry. A numeric one is like
+ * "#かいだt", unlike the okuri-nasi "#cm".
+ */
+static int
+is_okuri_ari_head(const char *head, const char *last)
+{
+  if (!skk_islower(*last))
+    return 0;
+  if (head[0] == '#')
+    return !skk_isascii(last[-1]);
+  return !skk_isascii(head[0]) || head[0] == '>';
+}
+
 static int
 is_okuri(const char *line_str, int line_len)
 {
@@ -478,9 +492,7 @@ is_okuri(const char *line_str, int line_len)
     return 0;
   /* check previous character */
   b--;
-  if (skk_isalpha(*b) && (!skk_isascii(line_str[0]) || line_str[0] == '>'))
-    return 1;
-  return 0;
+  return is_okuri_ari_head(line_str, b);
 }
 
 static int
@@ -3766,7 +3778,7 @@ parse_dic_line(dic_info *di, char *line, int is_personal)
   }
 
   *sep = '\0';
-  if ((!skk_isascii(buf[0]) || buf[0] == '>') && skk_islower(sep[-1])) {
+  if (is_okuri_ari_head(buf, &sep[-1])) {
     /* okuri-ari entry */
     char okuri_head = sep[-1];
     sep[-1] = '\0';
