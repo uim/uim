@@ -1,5 +1,5 @@
 /* 
-  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -210,6 +210,9 @@ struct skk_comp_array {
 
 /* XXX should create skk.h */
 static uim_lisp skk_replace_numeric(uim_lisp head_);
+static uim_lisp skk_get_nth_candidate(uim_lisp skk_dic_, uim_lisp nth_,
+                                      uim_lisp head_and_okuri_head_,
+                                      uim_lisp okuri_, uim_lisp numeric_conv_);
 
 static uim_lisp restore_numeric(const char *s, uim_lisp numlst_);
 static char *replace_numeric(const char *str);
@@ -1788,40 +1791,6 @@ free_allocated_purged_words(char **p)
   free(p);
 }
 
-static int
-is_purged_only(struct skk_cand_array *ca)
-{
-  int i, j;
-  char **purged_words;
-
-  if (ca->nr_real_cands > 1)
-    return 0;
-
-  if ((purged_words = get_purged_words(ca->cands[0])) != NULL) {
-    int nr_purged = nr_purged_words(purged_words);
-    /* going to compare words beyond nr_real_cands */
-    for (i = ca->nr_real_cands; i < ca->nr_cands; i++) {
-      int matched = 0;
-
-      /* a candidate is purged when it equals any of the purged words */
-      for (j = 0; j < nr_purged; j++) {
-        if (!strcmp(ca->cands[i], purged_words[j])) {
-          matched = 1;
-          break;
-        }
-      }
-      /* return false if there is any candidate not purged */
-      if (!matched) {
-        free_allocated_purged_words(purged_words);
-        return 0;
-      }
-    }
-    free_allocated_purged_words(purged_words);
-    return 1;
-  }
-  return 0;
-}
-
 /*
  * Whether the word is offered by completion. A word whose learned candidates
  * are all purged isn't, even if the dictionary has other candidates for it.
@@ -1846,25 +1815,20 @@ match_to_discarding_index(int indices[], int n)
   return 0;
 }
 
+/*
+ * Returns whether the word has a candidate to convert to. Even a word in the
+ * dictionary has none if all of its candidates are purged, or if they need
+ * numeric conversion with #4 and the number itself isn't in the dictionary.
+ */
 static uim_lisp
 skk_get_entry(uim_lisp skk_dic_, uim_lisp head_, uim_lisp okuri_head_,
 	      uim_lisp okuri_, uim_lisp numeric_conv_)
 {
-  struct skk_cand_array *ca;
-  dic_info *skk_dic = NULL;
+  uim_lisp cand_ = skk_get_nth_candidate(skk_dic_, MAKE_INT(0),
+                                         uim_scm_cons(head_, okuri_head_),
+                                         okuri_, numeric_conv_);
 
-  if (PTRP(skk_dic_))
-    skk_dic = C_PTR(skk_dic_);
-
-  ca = find_cand_array_lisp(skk_dic, head_, okuri_head_, okuri_, 0, numeric_conv_);
-
-  if (ca && ca->nr_cands > 0 && !is_purged_only(ca))
-      return uim_scm_t();
-
-  if (TRUEP(numeric_conv_))
-    return skk_get_entry(skk_dic_, head_, okuri_head_, okuri_, uim_scm_f());
-
-  return uim_scm_f();
+  return MAKE_BOOL(cand_ != uim_scm_null());
 }
 
 static uim_lisp

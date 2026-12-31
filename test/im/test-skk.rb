@@ -1,4 +1,4 @@
-# Copyright (c) 2026 uim Project https://github.com/uim/uim
+# Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 #
 # All rights reserved.
 #
@@ -39,6 +39,7 @@ module SKKFixture
     #ねんぶr /#1年振/
     ;; okuri-nasi entries.
     #がつ /月/
+    p# /#4/
     あか /赤/
     あと /後/
     あんぜん /安全/
@@ -1432,6 +1433,14 @@ class SKKTest < Test::Unit::TestCase
       @driver.press("S-q")
       @driver.type("5nenbuRi")
       assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "５年振"], [UNDERLINE, "り"]],
+                   preedit)
+    end
+
+    def test_no_candidate
+      @driver.type("/p999")
+      @driver.press("space")
+      assert_equal([[UNDERLINE, "▼"], [UNDERLINE, "p#"],
+                    [UNDERLINE, "【"], [UNDERLINE, "】"]],
                    preedit)
     end
 
