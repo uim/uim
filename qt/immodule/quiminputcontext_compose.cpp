@@ -214,6 +214,11 @@ bool Compose::handle_qkey(const QKeyEvent *event)
         }
     }
 
+    // The keysym on X11 and Wayland. Qt::Key_* above is upper case and
+    // can't tell keysyms out of Latin-1 such as Cyrillic_ghe.
+    if (event->nativeVirtualKey() != 0)
+        xkeysym = event->nativeVirtualKey();
+
     int type = event->type();
     bool press = (type == QEvent::KeyPress);
     return handleKey(xkeysym, xstate, press);
