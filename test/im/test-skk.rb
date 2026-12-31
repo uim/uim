@@ -38,7 +38,9 @@ module SKKFixture
     かんj /感/[じ/感/]/
     #ねんぶr /#1年振/
     ;; okuri-nasi entries.
+    #-# /#4#1番地/
     #がつ /月/
+    125 /東京都葛飾区/
     p# /#4/
     あか /赤/
     あと /後/
@@ -1441,6 +1443,13 @@ class SKKTest < Test::Unit::TestCase
       @driver.press("space")
       assert_equal([[UNDERLINE, "▼"], [UNDERLINE, "p#"],
                     [UNDERLINE, "【"], [UNDERLINE, "】"]],
+                   preedit)
+    end
+
+    def test_mixed_methods
+      @driver.type("/125-3")
+      @driver.press("space")
+      assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "東京都葛飾区３番地"]],
                    preedit)
     end
 

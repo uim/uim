@@ -2290,6 +2290,16 @@ get_nth(int nth, uim_lisp lst_)
   return CAR(lst_);
 }
 
+/* returns a copy of lst_ without the nth element, which must exist */
+static uim_lisp
+remove_nth(int nth, uim_lisp lst_)
+{
+  /* nth start from 1 */
+  if (nth == 1)
+    return CDR(lst_);
+  return CONS(CAR(lst_), remove_nth(nth - 1, CDR(lst_)));
+}
+
 static int
 get_purged_cand_index(struct skk_cand_array *ca)
 {
@@ -2403,6 +2413,8 @@ skk_get_nth_candidate(uim_lisp skk_dic_, uim_lisp nth_,
 		memcpy(&str[mark], subca->cands[j], sublen);
 
 		str_ = MAKE_STR_DIRECTLY(str);
+                /* the number of #4 is already used */
+                numlst_ = remove_nth(method_place, numlst_);
 		return skk_merge_replaced_numeric_str(str_, numlst_);
 	      }
 	      k++;
