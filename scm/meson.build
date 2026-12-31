@@ -174,20 +174,20 @@ module_names += [
 ]
 # uim-module-manager loads the modules to list their input methods, so
 # it needs the plugins they use.
-custom_target('installed-modules.scm',
-              command: [
-                programs['uim-module-manager'],
-                '--path', '@OUTDIR@',
-                '--register', module_names,
-              ],
-              depends: plugins,
-              # This doesn't use scm/ in the build tree because it
-              # generates files there.
-              env: uim_build_tree_env + {
-                'LIBUIM_SCM_FILES': meson.current_source_dir(),
-                'UIM_DISABLE_NOTIFY': '1',
-              },
-              input: scm_files,
-              install: true,
-              install_dir: prefix / module_registry_dir,
-              output: ['installed-modules.scm', 'loader.scm'])
+installed_modules = custom_target('installed-modules.scm',
+                                  command: [
+                                    programs['uim-module-manager'],
+                                    '--path', '@OUTDIR@',
+                                    '--register', module_names,
+                                  ],
+                                  depends: plugins,
+                                  # This doesn't use scm/ in the build tree because it
+                                  # generates files there.
+                                  env: uim_build_tree_env + {
+                                    'LIBUIM_SCM_FILES': meson.current_source_dir(),
+                                    'UIM_DISABLE_NOTIFY': '1',
+                                  },
+                                  input: scm_files,
+                                  install: true,
+                                  install_dir: prefix / module_registry_dir,
+                                  output: ['installed-modules.scm', 'loader.scm'])
