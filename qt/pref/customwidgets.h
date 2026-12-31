@@ -294,6 +294,7 @@ protected:
     int pressed_keyval;
     Qt::KeyboardModifiers pressed_keystate;
     QChar pressed_unichar;
+    quint32 pressed_native_key;
     QString m_keystr; 
 };
 

@@ -270,8 +270,11 @@ bool QUimPlatformInputContext::filterEvent(const QEvent *event)
     if (keyevent->modifiers() & Qt::AltModifier)
         modifier |= UMod_Alt;
 #ifdef Q_OS_UNIX
+    // Qt::MetaModifier is for Super on X11 and Wayland. The Meta keys
+    // usually share Mod1 with the Alt keys, so Qt::AltModifier is
+    // used for them. GTK and XIM use UMod_Super for Super too.
     if (keyevent->modifiers() & Qt::MetaModifier)
-        modifier |= UMod_Meta;
+        modifier |= UMod_Super;
 #endif
 
     int key = 0;
@@ -393,16 +396,16 @@ bool QUimPlatformInputContext::filterEvent(const QEvent *event)
                     break;
                 case Qt::Key_Meta:
                     key = modifierKey(nativeKey, XK_Meta_L, XK_Meta_R,
-                                      UKey_Meta,
+                                      UKey_Super,
                                       UKey_Meta_L, UKey_Meta_R);
                     // Qt::Key_Meta is for Super too.
-                    if (key == UKey_Meta)
+                    if (key == UKey_Super)
                         key = modifierKey(nativeKey, XK_Super_L, XK_Super_R,
-                                          UKey_Meta,
-                                          UKey_Meta_L, UKey_Meta_R);
+                                          UKey_Super,
+                                          UKey_Super_L, UKey_Super_R);
 #ifdef Q_OS_UNIX
                     if (type == QEvent::KeyPress)
-                        modifier &= ~UMod_Meta;
+                        modifier &= ~UMod_Super;
 #endif
                     break;
                 case Qt::Key_CapsLock:

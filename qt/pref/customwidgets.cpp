@@ -47,6 +47,8 @@
 #include <QtWidgets/QTreeWidgetItem>
 #include <QtWidgets/QVBoxLayout>
 
+#include <X11/keysym.h>
+
 inline static QString _FU8( const char string[] ) 
 {
     return QString::fromUtf8(string);
@@ -905,7 +907,8 @@ KeyGrabDialog::KeyGrabDialog( QWidget *parent )
     : QDialog( parent ),
       pressed_keyval( 0 ),
       pressed_keystate( Qt::NoModifier ),
-      pressed_unichar ( 0 )
+      pressed_unichar ( 0 ),
+      pressed_native_key( 0 )
 {
     QLabel *l = new QLabel( _("Press keys to grab (e.g. <Control>a)"), this );
 
@@ -922,6 +925,8 @@ void KeyGrabDialog::keyPressEvent( QKeyEvent *e )
     // Keys such as F1 and Henkan have no text.
     const QString text = e->text();
     pressed_unichar = text.isEmpty() ? QChar() : text.at(0);
+    // The keysym on X11 and Wayland.
+    pressed_native_key = e->nativeVirtualKey();
 }
 
 void KeyGrabDialog::keyReleaseEvent( QKeyEvent *e )
@@ -952,8 +957,10 @@ void KeyGrabDialog::setKeyStr()
         keystr += "<Control>";
     if( mod & Qt::AltModifier )
         keystr += "<Alt>";
+    // Qt::MetaModifier is for Super on X11 and Wayland. The immodule
+    // sends it as Super too.
     if( mod & Qt::MetaModifier )
-        keystr += "<Meta>";
+        keystr += "<Super>";
 
     switch( keyval ) {
     case Qt::Key_Space:
@@ -1167,7 +1174,12 @@ void KeyGrabDialog::setKeyStr()
         keystr += "Alt_key";
         break;
     case Qt::Key_Meta:
-        keystr += "Meta_key";
+        // Qt::Key_Meta is for Super too.
+        if( pressed_native_key == XK_Meta_L ||
+            pressed_native_key == XK_Meta_R )
+            keystr += "Meta_key";
+        else
+            keystr += "Super_key";
         break;
     case Qt::Key_Super_L:
     case Qt::Key_Super_R:
