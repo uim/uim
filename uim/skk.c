@@ -2246,6 +2246,7 @@ find_numeric_conv_method4_mark(const char *cand, int *nth)
 
   len = strlen(cand);
 
+  *nth = 0;
   p = strstr(cand, "#4");
   if (p) {
     for (i = 0; i < len; i++) {
