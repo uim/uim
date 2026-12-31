@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -839,7 +839,7 @@ convert_key_event(guint keyval, GdkModifierType mod, int *ukey, int *umod)
   else if (keyval >= GDK_KEY_F1 && keyval <= GDK_KEY_F35)
     *ukey = keyval - GDK_KEY_F1 + UKey_F1;
   else if (keyval >= GDK_KEY_KP_0 && keyval <= GDK_KEY_KP_9)
-    *ukey = keyval - GDK_KEY_KP_0 + UKey_0;
+    *ukey = keyval - GDK_KEY_KP_0 + UKey_KP_0;
   else if (keyval >= GDK_KEY_dead_grave && keyval <= GDK_KEY_dead_horn)
     *ukey = keyval - GDK_KEY_dead_grave + UKey_Dead_Grave;
   else if (keyval >= GDK_KEY_Kanji && keyval <= GDK_KEY_Eisu_toggle)
@@ -910,6 +910,30 @@ convert_key_event(guint keyval, GdkModifierType mod, int *ukey, int *umod)
       break;
     case GDK_KEY_Mode_switch:
       *ukey = UKey_Mode_switch;
+      break;
+    case GDK_KEY_KP_Decimal:
+      *ukey = UKey_KP_Decimal;
+      break;
+    case GDK_KEY_KP_Separator:
+      *ukey = UKey_KP_Separator;
+      break;
+    case GDK_KEY_KP_Add:
+      *ukey = UKey_KP_Add;
+      break;
+    case GDK_KEY_KP_Subtract:
+      *ukey = UKey_KP_Subtract;
+      break;
+    case GDK_KEY_KP_Multiply:
+      *ukey = UKey_KP_Multiply;
+      break;
+    case GDK_KEY_KP_Divide:
+      *ukey = UKey_KP_Divide;
+      break;
+    case GDK_KEY_KP_Equal:
+      *ukey = UKey_KP_Equal;
+      break;
+    case GDK_KEY_KP_Enter:
+      *ukey = UKey_KP_Enter;
       break;
     case GDK_KEY_Shift_L:
       *ukey = UKey_Shift_L;
