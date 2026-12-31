@@ -2291,8 +2291,15 @@
 	   #t)
        (if (skk-backspace-key? key key-state)
 	   (begin
-	     (rk-backspace rkc)
-	     (skk-back-to-kanji-state sc)
+             ;; delete the pending romaji first, then the okurigana
+             (if (not (rk-backspace rkc))
+                 (let ((okuri (skk-context-okuri sc)))
+                   (if (pair? okuri)
+                       (skk-context-set-okuri! sc (cdr okuri)))))
+             ;; stay in okuri state while something is left after "*"
+             (if (and (null? (skk-context-okuri sc))
+                      (string=? (rk-pending rkc) ""))
+                 (skk-back-to-kanji-state sc))
 	     #f)
 	   #t)
        ;; committing incomplete head: conformed the behavior to ddskk
