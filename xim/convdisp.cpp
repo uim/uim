@@ -350,14 +350,22 @@ PeWin::PeWin(Window pw, const char *im_lang, const char *encoding, const char *l
     // tentative
     mWidth = 1;
     mHeight = 1;
-    mWin = XCreateSimpleWindow(XimServer::gDpy, mParentWin,
-			       0, 0, mWidth, mHeight, 0,
-			       BlackPixel(XimServer::gDpy, scr_num),
-			       WhitePixel(XimServer::gDpy, scr_num));
+    // Use the default depth and visual instead of the ones of the
+    // parent. The parent may have another depth, such as 32 for
+    // urxvt -depth 32, and mPixmap is copied to this window.
     XSetWindowAttributes attr;
+    attr.background_pixel = WhitePixel(XimServer::gDpy, scr_num);
+    attr.border_pixel = BlackPixel(XimServer::gDpy, scr_num);
+    attr.colormap = DefaultColormap(XimServer::gDpy, scr_num);
     attr.override_redirect = True;
-    XChangeWindowAttributes(XimServer::gDpy, mWin, CWOverrideRedirect,
-			    &attr);
+    mWin = XCreateWindow(XimServer::gDpy, mParentWin,
+			 0, 0, mWidth, mHeight, 0,
+			 DefaultDepth(XimServer::gDpy, scr_num),
+			 InputOutput,
+			 DefaultVisual(XimServer::gDpy, scr_num),
+			 CWBackPixel | CWBorderPixel | CWColormap |
+			 CWOverrideRedirect,
+			 &attr);
     mPixmap = XCreatePixmap(XimServer::gDpy, DefaultRootWindow(XimServer::gDpy),
 			    mWidth, mHeight,
 			    DefaultDepth(XimServer::gDpy, scr_num));
@@ -495,8 +503,21 @@ void PeWin::draw_char(int x, int y, uchar ch, int stat)
     }
 }
 
+// The client may use a visual whose depth is different from the
+// default one, such as 32 for urxvt -depth 32. Its pixel has the alpha
+// in the upper bits, so drop them to use it with the default colormap.
+static unsigned long
+to_default_pixel(unsigned long p)
+{
+    int depth = DefaultDepth(XimServer::gDpy, DefaultScreen(XimServer::gDpy));
+    if (depth >= static_cast<int>(sizeof(unsigned long) * 8))
+	return p;
+    return p & ((1UL << depth) - 1);
+}
+
 void PeWin::set_back(unsigned long p)
 {
+    p = to_default_pixel(p);
     mBack = static_cast<unsigned int>(p);
     XSetBackground(XimServer::gDpy, mGC, p);
     XSetForeground(XimServer::gDpy, mClearGC, p);
@@ -516,6 +537,7 @@ void PeWin::set_back(unsigned long p)
 
 void PeWin::set_fore(unsigned long p)
 {
+    p = to_default_pixel(p);
     mFore = static_cast<unsigned int>(p);
     XSetForeground(XimServer::gDpy, mGC, p);
     XSetBackground(XimServer::gDpy, mClearGC, p);
