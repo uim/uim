@@ -197,6 +197,34 @@ class SKKTest < Test::Unit::TestCase
                  preedit)
   end
 
+  def test_backspace_in_okuri_state
+    @driver.type("KanJy")
+    @driver.press("backspace")
+    assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "かん"], [UNDERLINE, "*"], [UNDERLINE, "j"]],
+                 preedit)
+  end
+
+  def test_backspace_after_sokuon
+    @driver.type("ITt")
+    @driver.press("backspace")
+    assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "い"], [UNDERLINE, "*っ"]],
+                 preedit)
+  end
+
+  def test_backspace_to_head
+    @driver.type("KanJ")
+    @driver.press("backspace")
+    assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "かん"]],
+                 preedit)
+  end
+
+  def test_backspace_sokuon
+    @driver.type("ITt")
+    @driver.press("backspace", "backspace")
+    assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "い"]],
+                 preedit)
+  end
+
   def test_next_candidate
     @driver.type("Kanji")
     @driver.press("space", "space")
