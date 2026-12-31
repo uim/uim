@@ -55,6 +55,7 @@ EXTRA_DIST = run.sh.in $(uim_tests) meson.build \
 	im/im-driver.rb \
 	im/run.rb \
 	im/test-anthy.rb \
+	im/test-byeoru.rb \
 	im/test-canna.rb \
 	im/test-elatin.rb \
 	im/test-google-cgiapi-jp.rb \

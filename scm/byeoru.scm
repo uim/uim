@@ -1,6 +1,6 @@
 ;;; byeoru.scm: a Hangul input module for uim.
 ;;;
-;;; Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+;;; Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -1997,7 +1997,9 @@
 	 (update-cache str))))))
 
 (define (byeoru-proc-other-states bc key key-state)
-  (let ((mode (byeoru-context-mode bc)))
+  ;; The keypad keys select a candidate as the keys that they type.
+  (let ((key (key-without-keypad key))
+	(mode (byeoru-context-mode bc)))
 
     (define (select)
       (if (eq? mode 'conv)
@@ -2204,6 +2206,10 @@
  #f
  byeoru-displace-handler
 )
+
+;; The keypad keys aren't in the layouts, so that they are passed to
+;; the application even when the number keys type jamos.
+(im-receive-keypad-keys! 'byeoru)
 
 ;; Local Variables:
 ;; mode: scheme
