@@ -111,6 +111,7 @@ extern struct winsize *g_win;
 extern uim_context g_context;
 
 void done(int exit_value);
+void write_all(int fd, const char *buf, size_t len);
 void init_candidate_window_position(void);
 
 #ifdef DEBUG

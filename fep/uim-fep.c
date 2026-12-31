@@ -181,7 +181,7 @@ static sigset_t s_orig_sigmask;
 
 static void init_uim(const char *engine);
 static const char *get_default_im_name(void);
-static int make_color_escseq(const char *instr, struct attribute_tag *attr);
+static int make_color_escseq(char *instr, struct attribute_tag *attr);
 static int colorname2n(const char *name);
 static pid_t my_forkpty(int *amaster, struct termios *termp, struct winsize *winp);
 static ssize_t adjust_terminal_size_reports(char *buf, ssize_t len);
@@ -650,7 +650,26 @@ opt_end:
   return EXIT_SUCCESS;
 }
 
-static int make_color_escseq(const char *instr, struct attribute_tag *attr)
+/*
+ * Writes all of buf even if write() writes only a part of it. The rest is
+ * discarded on an error.
+ */
+void write_all(int fd, const char *buf, size_t len)
+{
+  while (len > 0) {
+    ssize_t written = write(fd, buf, len);
+    if (written == -1) {
+      if (errno == EINTR) {
+        continue;
+      }
+      return;
+    }
+    buf += written;
+    len -= written;
+  }
+}
+
+static int make_color_escseq(char *instr, struct attribute_tag *attr)
 {
   char *colon;
   if ((colon = strchr(instr, ':')) == NULL) {
@@ -1015,6 +1034,9 @@ static void output_completed_pty_sequence(enum tracked_pty_sequence_id sequence)
   case PTY_SEQUENCE_CURSOR_SHOW:
     s_cursor_hidden = FALSE;
     break;
+  case PTY_SEQUENCE_UNKNOWN:
+    /* The caller excludes this. */
+    break;
   case PTY_SEQUENCE_SCROLL_REGION_RESET:
     if (g_opt.status_type == LASTLINE) {
       /*
@@ -1344,7 +1366,7 @@ static void main_loop(void)
           !is_csi_sequence(buf, len)) {
         /* ペーストなどで大量に入力されたときは変換しない */
         if (!g_start_preedit) {
-          write(s_master, buf, len);
+          write_all(s_master, buf, len);
         }
       } else {
 
@@ -1443,7 +1465,7 @@ static void main_loop(void)
           i += (key_len - 1);
           key_continue = FALSE;
         }
-        write(s_master, master_buf, master_buf_len);
+        write_all(s_master, master_buf, master_buf_len);
       }
     }
 #undef LARGE_INPUT_THRESHOLD
@@ -1528,14 +1550,14 @@ static void recover_loop(void)
         /* ここにはこないと思う */
         return;
       }
-      write(s_master, buf, len);
+      write_all(s_master, buf, len);
     }
     if (FD_ISSET(s_master, &fds)) {
       if ((len = read(s_master, buf, sizeof(buf))) == -1 || len == 0) {
         /* 子プロセスが終了した */
         return;
       }
-      write(g_win_out, buf, len);
+      write_all(g_win_out, buf, len);
     }
   }
 }

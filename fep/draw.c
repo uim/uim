@@ -862,7 +862,7 @@ int draw(void)
       erase_displayed_preedit(prev_preedit);
       end_preedit();
     }
-    write(s_master, commit_str, strlen(commit_str));
+    write_all(s_master, commit_str, strlen(commit_str));
   }
   if (!g_commit) {
     /* 描画または消去するプリエディットがあるか */

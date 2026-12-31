@@ -55,7 +55,7 @@ int g_focus_in = FALSE;
 int g_helper_fd = -1;
 
 static void helper_disconnected_cb(void);
-static void helper_handler_change_im(const char *str);
+static void helper_handler_change_im(char *str);
 static void send_im_list(void);
 
 void init_helper(void)
@@ -177,7 +177,7 @@ void helper_handler(void)
   }
 }
 
-static void helper_handler_change_im(const char *str)
+static void helper_handler_change_im(char *str)
 {
   if (str_has_prefix(str, "im_change_whole_desktop") ||
       (g_focus_in && (

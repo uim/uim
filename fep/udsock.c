@@ -114,7 +114,9 @@ const char *usersockname(const char *file)
     sendline("uim-fep cannot create directory");
     /* exit(EXIT_FAILURE); */
   }
-  snprintf(buf, sizeof(buf), "%s/%s", sock_dir, filebuf);
+  strlcpy(buf, sock_dir, sizeof(buf));
+  strlcat(buf, "/", sizeof(buf));
+  strlcat(buf, filebuf, sizeof(buf));
 
   return buf;
 }
