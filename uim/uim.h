@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -424,6 +424,26 @@ enum UKey {
   UKey_Meta_R,
   UKey_Super_R,
   UKey_Hyper_R,
+
+  /* keypad keys */
+  UKey_KP_0 = 0x8300,
+  UKey_KP_1,
+  UKey_KP_2,
+  UKey_KP_3,
+  UKey_KP_4,
+  UKey_KP_5,
+  UKey_KP_6,
+  UKey_KP_7,
+  UKey_KP_8,
+  UKey_KP_9,
+  UKey_KP_Decimal,
+  UKey_KP_Separator,
+  UKey_KP_Add,
+  UKey_KP_Subtract,
+  UKey_KP_Multiply,
+  UKey_KP_Divide,
+  UKey_KP_Equal,
+  UKey_KP_Enter,
 
   /* lock modifier keys: unstable */
   UKey_Caps_Lock = 0x9000,

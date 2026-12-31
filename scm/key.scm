@@ -1,5 +1,5 @@
 ;;;
-;;; Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
+;;; Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -91,6 +91,35 @@
 (define (key-without-side key)
   (or (and (symbol? key)
            (assq-cdr key sided-modifier-key-alist))
+      key))
+
+;; The keys that the keypad keys type. An input method that doesn't
+;; call im-receive-keypad-keys! gets them instead of the keypad keys.
+(define keypad-key-alist
+  '((keypad-0         . 48)
+    (keypad-1         . 49)
+    (keypad-2         . 50)
+    (keypad-3         . 51)
+    (keypad-4         . 52)
+    (keypad-5         . 53)
+    (keypad-6         . 54)
+    (keypad-7         . 55)
+    (keypad-8         . 56)
+    (keypad-9         . 57)
+    (keypad-decimal   . 46)
+    (keypad-separator . 44)
+    (keypad-add       . 43)
+    (keypad-subtract  . 45)
+    (keypad-multiply  . 42)
+    (keypad-divide    . 47)
+    (keypad-equal     . 61)
+    (keypad-enter     . return)))
+
+;; Returns the key that a keypad key types such as 52 ("4") for
+;; keypad-4, and KEY as is for the others.
+(define (key-without-keypad key)
+  (or (and (symbol? key)
+           (assq-cdr key keypad-key-alist))
       key))
 
 (define modifier-key?

@@ -98,6 +98,60 @@ foo does ...
 
 The changes are described below in most recently updated order.
 
+## Keypad keys are told
+
+- Affects: IM developers, Bridge developers
+- Updates: C API, Scheme API
+- Version: 2.0.2
+- Revision:
+- Date: 2026-12-31
+- Modifier: Sutou Kouhei
+- Related: #106
+- URL:
+
+Changes:
+
+```text
+(new) UKey_KP_0
+...
+(new) UKey_KP_9
+(new) UKey_KP_Decimal
+(new) UKey_KP_Separator
+(new) UKey_KP_Add
+(new) UKey_KP_Subtract
+(new) UKey_KP_Multiply
+(new) UKey_KP_Divide
+(new) UKey_KP_Equal
+(new) UKey_KP_Enter
+(new) keypad-0
+...
+(new) keypad-9
+(new) keypad-decimal
+(new) keypad-separator
+(new) keypad-add
+(new) keypad-subtract
+(new) keypad-multiply
+(new) keypad-divide
+(new) keypad-equal
+(new) keypad-enter
+(new) im-receive-keypad-keys!
+(new) key-without-keypad
+```
+
+A bridge can pass a keypad key as UKey_KP_0 and so on. A bridge that
+passes UKey_0 and so on for them keeps working.
+
+An input method gets the key that a keypad key types such as 52 ("4")
+for keypad-4 and return for keypad-enter by default as before. The key
+handlers of an input method that calls (im-receive-keypad-keys! NAME)
+are called for the keypad key such as keypad-4, so that it can handle
+it differently from the other keys. For example, an input method
+whose layout uses the number keys can pass the keypad keys to the
+application.
+
+The keys of uim such as toggle-im-key are also matched with the key
+that the input method gets.
+
 ## An input method can receive a modifier key alone
 
 - Affects: IM developers

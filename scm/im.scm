@@ -1,6 +1,6 @@
 ;;; im.scm: Core IM management functions for uim
 ;;;
-;;; Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
+;;; Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -525,6 +525,25 @@
        (memq (im-name im) im-modifier-key-receivers)
        #t))
 
+;; The names of the input methods whose key handlers are called for a
+;; keypad key such as keypad-4.
+(define im-keypad-key-receivers '())
+
+(define (im-receive-keypad-keys! name)
+  (if (not (memq name im-keypad-key-receivers))
+      (set! im-keypad-key-receivers
+            (cons name im-keypad-key-receivers))))
+
+(define (im-receive-keypad-keys? im)
+  (and im
+       (memq (im-name im) im-keypad-key-receivers)
+       #t))
+
+(define (key-for-im im key)
+  (if (im-receive-keypad-keys? im)
+      key
+      (key-without-keypad key)))
+
 ;; Returns #t if input is filtered.
 ;; Don't discard unnecessary key events. They are necessary for
 ;; proper GUI widget handling. More correction over entire uim
@@ -532,7 +551,8 @@
 (define key-press-handler
   (lambda (uc key state)
     (let* ((c (im-retrieve-context uc))
-	   (im (and c (context-im c))))
+	   (im (and c (context-im c)))
+	   (key (key-for-im im key)))
       (context-set-key-passthrough! c #f)
       (cond
        ((and enable-im-toggle?
@@ -554,7 +574,8 @@
 (define key-release-handler
   (lambda (uc key state)
     (let* ((c (im-retrieve-context uc))
-	   (im (and c (context-im c))))
+	   (im (and c (context-im c)))
+	   (key (key-for-im im key)))
       (context-set-key-passthrough! c #f)
       (cond
        ((modifier-key? key state)

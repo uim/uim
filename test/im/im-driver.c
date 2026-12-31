@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -191,6 +191,8 @@ static const struct {
   {"shift_r", UKey_Shift_R},
   {"alt_r", UKey_Alt_R},
   {"zenkaku_hankaku", UKey_Zenkaku_Hankaku},
+  {"kp_4", UKey_KP_4},
+  {"kp_enter", UKey_KP_Enter},
   {"f4", UKey_F4},
   {"f6", UKey_F6},
   {"f7", UKey_F7},
