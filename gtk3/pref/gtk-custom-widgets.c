@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2005-2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -1430,13 +1430,45 @@ key_without_side(gint ukey)
   }
 }
 
+/*
+ * The key editor records a keypad key as the key that it types such as
+ * "4" as before, for the input methods that don't tell the keypad keys.
+ */
+static gint
+key_without_keypad(gint ukey)
+{
+  if (ukey >= UKey_KP_0 && ukey <= UKey_KP_9)
+    return ukey - UKey_KP_0 + UKey_0;
+
+  switch (ukey) {
+  case UKey_KP_Decimal:
+    return '.';
+  case UKey_KP_Separator:
+    return ',';
+  case UKey_KP_Add:
+    return '+';
+  case UKey_KP_Subtract:
+    return '-';
+  case UKey_KP_Multiply:
+    return '*';
+  case UKey_KP_Divide:
+    return '/';
+  case UKey_KP_Equal:
+    return '=';
+  case UKey_KP_Enter:
+    return UKey_Return;
+  default:
+    return ukey;
+  }
+}
+
 static void
 key_pref_set_value(gint ukey, gint umod)
 {
   GString *keystr;
   const char *sym;
 
-  ukey = key_without_side(ukey);
+  ukey = key_without_keypad(key_without_side(ukey));
   keystr = g_string_new("");
   /*
    * Ignore Shift modifier for printable char keys for
