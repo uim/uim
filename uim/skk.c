@@ -3625,6 +3625,7 @@ learn_word_to_cand_array(dic_info *skk_dic, struct skk_cand_array *ca, const cha
 
   reorder_candidate(skk_dic, ca, word);
   ca->line->state = SKK_LINE_NEED_SAVE | SKK_LINE_USE_FOR_COMPLETION;
+  move_line_to_cache_head(skk_dic, ca->line);
 }
 
 static char *

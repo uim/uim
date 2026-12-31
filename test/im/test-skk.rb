@@ -358,6 +358,19 @@ class SKKTest < Test::Unit::TestCase
                    preedit)
     end
 
+    def test_recently_registered
+      commit_kana("kana")
+      commit_kana("kanji")
+      @driver.type("Kana")
+      @driver.press("space", "space")
+      @driver.type("Kanaq")
+      @driver.press("return")
+      @driver.type("Ka")
+      @driver.press("C-i")
+      assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "かな"]],
+                   preedit)
+    end
+
     def test_kana_head_excludes_head
       commit_kana("kanji")
       commit_kana("ka")
