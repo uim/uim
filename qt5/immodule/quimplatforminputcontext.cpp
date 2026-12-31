@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2012-2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2012-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -245,6 +245,36 @@ static int modifierKey(quint32 nativeKey,
     return key;
 }
 
+// Qt passes a keypad key as the key that it types such as Qt::Key_4
+// with Qt::KeypadModifier. Returns UKey_KP_4 and so on for it, and KEY
+// for the others such as Qt::Key_Left with NumLock off.
+static int keypadKey(int qkey, int key)
+{
+    if (qkey >= Qt::Key_0 && qkey <= Qt::Key_9)
+        return qkey - Qt::Key_0 + UKey_KP_0;
+
+    switch (qkey) {
+    case Qt::Key_Period:
+        return UKey_KP_Decimal;
+    case Qt::Key_Comma:
+        return UKey_KP_Separator;
+    case Qt::Key_Plus:
+        return UKey_KP_Add;
+    case Qt::Key_Minus:
+        return UKey_KP_Subtract;
+    case Qt::Key_Asterisk:
+        return UKey_KP_Multiply;
+    case Qt::Key_Slash:
+        return UKey_KP_Divide;
+    case Qt::Key_Equal:
+        return UKey_KP_Equal;
+    case Qt::Key_Enter:
+        return UKey_KP_Enter;
+    default:
+        return key;
+    }
+}
+
 bool QUimPlatformInputContext::filterEvent(const QEvent *event)
 {
 #ifdef ENABLE_DEBUG
@@ -422,6 +452,8 @@ bool QUimPlatformInputContext::filterEvent(const QEvent *event)
             }
         }
     }
+    if (keyevent->modifiers() & Qt::KeypadModifier)
+        key = keypadKey(qkey, key);
 
     int notFiltered;
     if (type == QEvent::KeyPress) {
