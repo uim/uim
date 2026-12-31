@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2007-2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2007-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -45,6 +45,8 @@ uim_x_keysym2ukey(KeySym xkeysym)
 	ukey = (int)(xkeysym);
     else if (xkeysym >= XK_F1 && xkeysym <= XK_F35)
 	ukey = (int)(xkeysym - XK_F1 + UKey_F1);
+    else if (xkeysym >= XK_KP_0 && xkeysym <= XK_KP_9)
+	ukey = (int)(xkeysym - XK_KP_0 + UKey_KP_0);
     /* GTK+ and Qt don't support dead_stroke yet */
     else if (xkeysym >= XK_dead_grave && xkeysym <= XK_dead_horn)
 	ukey = (int)(xkeysym - XK_dead_grave + UKey_Dead_Grave);
@@ -78,6 +80,14 @@ uim_x_keysym2ukey(KeySym xkeysym)
 	case XK_MultipleCandidate: ukey = UKey_MultipleCandidate; break;
 	case XK_PreviousCandidate: ukey = UKey_PreviousCandidate; break;
 	case XK_Mode_switch: ukey = UKey_Mode_switch; break;
+	case XK_KP_Decimal: ukey = UKey_KP_Decimal; break;
+	case XK_KP_Separator: ukey = UKey_KP_Separator; break;
+	case XK_KP_Add: ukey = UKey_KP_Add; break;
+	case XK_KP_Subtract: ukey = UKey_KP_Subtract; break;
+	case XK_KP_Multiply: ukey = UKey_KP_Multiply; break;
+	case XK_KP_Divide: ukey = UKey_KP_Divide; break;
+	case XK_KP_Equal: ukey = UKey_KP_Equal; break;
+	case XK_KP_Enter: ukey = UKey_KP_Enter; break;
 	case XK_Shift_L: ukey = UKey_Shift_L; break;
 	case XK_Shift_R: ukey = UKey_Shift_R; break;
 	case XK_Control_L: ukey = UKey_Control_L; break;
