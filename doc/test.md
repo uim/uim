@@ -131,6 +131,14 @@ To add a test, add test/im/test-foo.rb. test/im/run.rb finds it, so
 it doesn't need to be added to test/meson.build. Add it to
 EXTRA_DIST in test/Makefile.am so that it's in the release tarball.
 
+With test-unit 3.6.3 or later, the tests run in threads in parallel,
+so use a temporary directory and a port that the OS chooses. A test
+case whose tests share something, such as the Wine prefix of
+`WineimeTest`, defines `parallel_safe?` that returns `false`, and its
+tests run one by one. `--test-args=--no-parallel` runs all the tests
+one by one, and `--test-args=--n-workers=N` changes the number of the
+threads, which is the number of CPUs by default.
+
 ## Other tests
 
 | Test | Files | Suite | Autotools |
