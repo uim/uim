@@ -12,6 +12,8 @@ project('uim',
           'pixmaps/COPYING.Rime',
         ],
         default_options: [
+          # -O2 -g
+          'buildtype=debugoptimized',
           # The bundled libgcroots is linked into libuim-scm as
           # configure does, so that uim needs no shared library of its
           # own for it.
