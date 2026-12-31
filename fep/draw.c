@@ -821,6 +821,15 @@ int draw(void)
     return FALSE;
   }
 
+  /*
+   * Without this, the candidate window flickers because it's erased and
+   * drawn again. Don't end the update of the child.
+   */
+  if (s_candidate_window.visible && !is_child_synchronized_update()) {
+    /* Get it first because asking the terminal ends the update. */
+    get_cursor_position();
+    put_begin_synchronized_update();
+  }
   restore_candidate_window();
 
   prev_preedit = s_preedit;
@@ -891,6 +900,7 @@ int draw(void)
   free_preedit(prev_preedit);
   free(commit_str);
   put_cursor_normal();
+  put_end_synchronized_update();
 
   debug2(("\ndraw end\n"));
   return TRUE;

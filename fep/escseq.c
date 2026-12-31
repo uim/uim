@@ -82,6 +82,8 @@ static struct point_tag s_cursor = {UNDEFINED, UNDEFINED};
 static struct point_tag s_cursor_diff = {0, 0};
 /* カーソルが消えているときTRUE */
 static int s_cursor_invisible = FALSE;
+/* Whether uim-fep has begun a synchronized update. */
+static int s_synchronized_update = FALSE;
 /* カーソル位置を保存したときTRUE */
 static int s_save = FALSE;
 /* 保存したカーソル */
@@ -531,6 +533,8 @@ struct point_tag get_cursor_position(void)
     return s_cursor;
   }
 
+  /* The terminal may not answer until the update ends. */
+  put_end_synchronized_update();
   write_all(g_win_out, "\033[6n", strlen("\033[6n"));
 
   while (TRUE) {
@@ -701,6 +705,29 @@ void put_cursor_normal(void)
     s_cursor_invisible = FALSE;
     my_putp(cursor_normal);
     debug(("<norm>"));
+  }
+}
+
+/*
+ * Begins an update that the terminal shows at once. Terminals that don't
+ * support synchronized output ignore this.
+ */
+void put_begin_synchronized_update(void)
+{
+  if (!s_synchronized_update) {
+    s_synchronized_update = TRUE;
+    write_all(g_win_out, "\033[?2026h", strlen("\033[?2026h"));
+    debug(("<sync>"));
+  }
+}
+
+/* Ends the update begun by put_begin_synchronized_update(), if any. */
+void put_end_synchronized_update(void)
+{
+  if (s_synchronized_update) {
+    s_synchronized_update = FALSE;
+    write_all(g_win_out, "\033[?2026l", strlen("\033[?2026l"));
+    debug(("<unsync>"));
   }
 }
 

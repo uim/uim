@@ -64,6 +64,8 @@ void put_save_cursor(void);
 void put_restore_cursor(void);
 void put_cursor_invisible(void);
 void put_cursor_normal(void);
+void put_begin_synchronized_update(void);
+void put_end_synchronized_update(void);
 void put_exit_attribute_mode(void);
 void put_cursor_address(int row, int col);
 void put_cursor_address_p(struct point_tag *p);
