@@ -36,12 +36,14 @@ module SKKFixture
   DICTIONARY_TEXT = <<~DICTIONARY
     ;; okuri-ari entries.
     かんj /感/[じ/感/]/
+    #ねんぶr /#1年振/
     ;; okuri-nasi entries.
     #がつ /月/
     あか /赤/
     あと /後/
     あんぜん /安全/
     か /蚊/
+    かいだて /階建/
     かな /仮名/
     かんじ /漢字/幹事/
     きせつ /季節/
@@ -1380,6 +1382,36 @@ class SKKTest < Test::Unit::TestCase
                    ],
                    preedit)
       assert_equal(["季節"], @driver.candidates)
+    end
+  end
+
+  sub_test_case("skk-use-numeric-conversion?: #t") do
+    def scheme
+      super + <<~SCHEME
+        (set! skk-use-numeric-conversion? #t)
+      SCHEME
+    end
+
+    def test_okuri_ari
+      @driver.press("S-q")
+      @driver.type("5nenbuRi")
+      assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "５年振"], [UNDERLINE, "り"]],
+                   preedit)
+    end
+
+    def test_registered_okuri_ari_after_restart
+      @driver.press("S-q")
+      @driver.type("2kaidaTe")
+      @driver.type("l#1")
+      @driver.press("C-j")
+      @driver.type("Kaidate")
+      @driver.press("space", "return", "return")
+      @driver.stop
+      @driver.start
+      @driver.press("S-space", "S-q")
+      @driver.type("3kaidaTe")
+      assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "３階建"], [UNDERLINE, "て"]],
+                   preedit)
     end
   end
 
