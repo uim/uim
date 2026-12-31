@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -281,6 +281,25 @@ static struct key_entry key_tab[] = {
   {UKey_Meta_R, "Meta_R_key"},
   {UKey_Super_R, "Super_R_key"},
   {UKey_Hyper_R, "Hyper_R_key"},
+
+  {UKey_KP_0, "keypad-0"},
+  {UKey_KP_1, "keypad-1"},
+  {UKey_KP_2, "keypad-2"},
+  {UKey_KP_3, "keypad-3"},
+  {UKey_KP_4, "keypad-4"},
+  {UKey_KP_5, "keypad-5"},
+  {UKey_KP_6, "keypad-6"},
+  {UKey_KP_7, "keypad-7"},
+  {UKey_KP_8, "keypad-8"},
+  {UKey_KP_9, "keypad-9"},
+  {UKey_KP_Decimal, "keypad-decimal"},
+  {UKey_KP_Separator, "keypad-separator"},
+  {UKey_KP_Add, "keypad-add"},
+  {UKey_KP_Subtract, "keypad-subtract"},
+  {UKey_KP_Multiply, "keypad-multiply"},
+  {UKey_KP_Divide, "keypad-divide"},
+  {UKey_KP_Equal, "keypad-equal"},
+  {UKey_KP_Enter, "keypad-enter"},
 
   {UKey_Caps_Lock, "caps-lock"},
   {UKey_Num_Lock, "num-lock"},
