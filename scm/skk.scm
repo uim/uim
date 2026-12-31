@@ -2138,13 +2138,13 @@
        (if (skk-new-completion-from-current-comp-key? key key-state)
 	   (let* ((comp (skk-get-current-completion sc))
                   (sl (string-to-list comp))
-                  (old-key (skk-completion-key sc)))
-	     (if (not (null? sl))
-                 (skk-lib-get-completion
-                  skk-dic
-                  (cons comp (list ""))
-                  skk-use-numeric-conversion?
-                  skk-use-look?))
+                  (old-key (skk-completion-key sc))
+                  (found (and (not (null? sl))
+                              (skk-lib-get-completion
+                               skk-dic
+                               (cons comp (list ""))
+                               skk-use-numeric-conversion?
+                               skk-use-look?))))
              (skk-lib-clear-completions old-key skk-use-numeric-conversion?)
              (skk-context-set-completion-residual! sc #f)
 	     (if (not (null? sl))
@@ -2152,10 +2152,12 @@
                    (skk-string-list-to-context-head sc sl)
                    (rk-flush (skk-context-rk-context sc))))
 	     (skk-context-set-completion-nth! sc 0)
-	     (if skk-dcomp-activate?
-		 (skk-set-dcomp-word!
-		  sc
-		  (if (null? sl) "" (skk-get-current-completion sc))))
+             (if skk-dcomp-activate?
+                 (skk-refresh-dcomp-word! sc))
+             ;; leave completion if there is no new one, so that the next cancel
+             ;; key isn't spent on leaving it
+             (if (not found)
+                 (skk-context-set-state! sc 'skk-state-kanji))
 	     #f)
 	   #t)
        (if (skk-cancel-key? key key-state)
