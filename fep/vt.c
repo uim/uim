@@ -489,10 +489,103 @@ int vt_get_surrounding_text(int row, int col, int former_count,
   return TRUE;
 }
 
+/*
+ * Returns TRUE if the cell at (row, col) has a character whose last byte is
+ * last_byte, and which ends at the last column.
+ */
+static int is_last_char_at_row_end(int row, int col, char last_byte)
+{
+  VTermScreenCell cell;
+  struct byte_buffer text = {0};
+  int result;
+
+  if (!get_cell(row, col, &cell) || col + cell.width < s_cols) {
+    return FALSE;
+  }
+  result = append_cell_text(&text, &cell) &&
+           text.data[text.len - 1] == last_byte;
+  free(text.data);
+  return result;
+}
+
+/*
+ * Writes the character before the cursor count times to the model. last_byte
+ * is the last byte of the output before REP.
+ */
+static void repeat_char(int count, char last_byte)
+{
+  VTermScreenCell cell;
+  struct byte_buffer text = {0};
+  VTermPos cursor;
+  int col;
+
+  vterm_state_get_cursorpos(vterm_obtain_state(s_vterm), &cursor);
+  col = cursor.col;
+  /* The cursor stays on a character that filled the row. */
+  if (!is_last_char_at_row_end(cursor.row, col, last_byte)) {
+    col--;
+  }
+  if (col < 0 || !get_cell(cursor.row, col, &cell)) {
+    return;
+  }
+  if (is_wide_tail(&cell) &&
+      (col == 0 || !get_cell(cursor.row, col - 1, &cell))) {
+    return;
+  }
+  if (append_cell_text(&text, &cell)) {
+    /* More characters than the screen has would only scroll it. */
+    for (count = min(count, s_rows * s_cols); count > 0; count--) {
+      vterm_input_write(s_vterm, text.data, text.len);
+    }
+  }
+  free(text.data);
+}
+
+/*
+ * Feeds child output to the model. REP (CSI n b) is replaced with the repeated
+ * characters, because libvterm 0.3.3 wraps the line one column too early after
+ * REP, counts columns instead of characters, and loops forever if no character
+ * precedes it.
+ */
+static void feed_output(const char *data, size_t len)
+{
+  /* These are kept between calls, because REP may be split. */
+  static enum { REP_NONE, REP_ESC, REP_CSI } state = REP_NONE;
+  static int count;
+  static char last_byte = '\0';
+  size_t start = 0;
+  size_t i;
+
+  for (i = 0; i < len; i++) {
+    char c = data[i];
+
+    if (c == '\033') {
+      state = REP_ESC;
+    } else if (state == REP_ESC && c == '[') {
+      state = REP_CSI;
+      count = 0;
+    } else if (state == REP_CSI && c >= '0' && c <= '9') {
+      count = min(count * 10 + (c - '0'), UINT16_MAX);
+    } else if (state == REP_CSI && c == 'b') {
+      vterm_input_write(s_vterm, data + start, i - start);
+      /* libvterm has already received the start of REP if it was split, so
+       * cancel it with CAN instead of holding the output back. */
+      vterm_input_write(s_vterm, "\030", 1);
+      repeat_char(max(count, 1), last_byte);
+      start = i + 1;
+      state = REP_NONE;
+    } else {
+      state = REP_NONE;
+      last_byte = c;
+    }
+  }
+  vterm_input_write(s_vterm, data + start, len - start);
+}
+
 void vt_feed(const char *data, size_t len)
 {
   if (s_vterm != NULL && len > 0) {
-    vterm_input_write(s_vterm, data, len);
+    feed_output(data, len);
   }
 }
 
