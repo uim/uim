@@ -86,8 +86,11 @@ written with test-unit of Ruby. They need Ruby and test-unit.
   without the network.
 
 `meson test` sets `IM_DRIVER` to the path of `im-driver` and
-`LIBUIM_VANILLA` to 2, so that neither `~/.uim` nor the user's
-customizations affect the tests.
+`LIBUIM_VANILLA` to 1, so that neither `~/.uim` nor the user's
+customizations affect the tests. `LIBUIM_VANILLA=1` loads no module of
+the input methods, and `im-driver` loads only the one of the input
+method, as an application does with lazy loading. Loading all of them
+takes most of the time of a test.
 
 A test starts `im-driver` in `setup` and stops it after the test. The
 input methods that aren't built are omitted with

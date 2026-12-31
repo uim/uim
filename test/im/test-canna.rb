@@ -345,7 +345,7 @@ class CannaTest < Test::Unit::TestCase
       end
     end
 
-    # LIBUIM_VANILLA=2 doesn't load ~/.uim. So it's loaded explicitly.
+    # LIBUIM_VANILLA doesn't load ~/.uim. So it's loaded explicitly.
     def scheme
       "(load-user-conf)"
     end
