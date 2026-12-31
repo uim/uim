@@ -39,6 +39,12 @@ require_relative "im-driver"
 class WineimeTest < Test::Unit::TestCase
   include IMDriver::PreeditAttribute
 
+  # mzimeja keeps its input mode and input rule in the registry of the
+  # shared Wine prefix, so the tests can't run in parallel.
+  def self.parallel_safe?
+    false
+  end
+
   CONVERTING = REVERSE | CURSOR
 
   NIHONGO_CANDIDATES = ["日本語", "にほんご", "ニホンゴ", "ﾆﾎﾝｺﾞ"]

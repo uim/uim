@@ -32,5 +32,13 @@
 $VERBOSE = true
 
 require "test/unit"
+require "test/unit/version"
 
-exit(Test::Unit::AutoRunner.run(true, __dir__))
+# Each test starts im-driver, which takes time, so the tests run in
+# threads in parallel. test-unit supports it since 3.6.3. The options
+# such as --no-parallel come after this, so they can change it.
+argv = ARGV.dup
+if Gem::Version.new(Test::Unit::VERSION) >= Gem::Version.new("3.6.3")
+  argv.unshift("--parallel=thread")
+end
+exit(Test::Unit::AutoRunner.run(true, __dir__, argv))

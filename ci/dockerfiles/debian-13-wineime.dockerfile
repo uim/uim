@@ -64,6 +64,11 @@ RUN \
   apt clean && \
   rm -rf /var/lib/apt/lists/*
 
+# test-unit 3.6.3 or later runs the tests of the input methods in
+# parallel. Debian 13 has an older one.
+RUN \
+  gem install --no-document test-unit
+
 # Wine uses the Japanese keyboard layout (04110411) in ja_JP.
 RUN \
   sed -i -e 's/^# *ja_JP.UTF-8/ja_JP.UTF-8/' /etc/locale.gen && \

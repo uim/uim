@@ -99,6 +99,9 @@ jobs:
             ninja-build \
             ruby \
             ruby-dbus
+          # test-unit 3.6.3 or later runs the tests of the input methods
+          # in parallel.
+          sudo gem install --no-document test-unit
       - name: Setup
         run: |
           meson setup \
