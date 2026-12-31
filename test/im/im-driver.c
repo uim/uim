@@ -267,6 +267,24 @@ text_delete_cb(void *ptr, enum UTextArea text_id, enum UTextOrigin origin,
   return 0;
 }
 
+/*
+ * The tests set LIBUIM_VANILLA to 1, which loads no module of the input
+ * methods. Load only the module of IM as an application does with lazy
+ * loading, because loading all the modules takes most of the time.
+ */
+static void
+load_module(const char *im)
+{
+  char scheme[256];
+
+  snprintf(scheme, sizeof(scheme),
+           "(begin"
+           " (set! enabled-im-list '(%s))"
+           " (load-enabled-modules))",
+           im);
+  uim_scm_eval_c_string(scheme);
+}
+
 int
 main(int argc, char **argv)
 {
@@ -284,6 +302,7 @@ main(int argc, char **argv)
     fprintf(stderr, "uim_init() failed\n");
     return EXIT_FAILURE;
   }
+  load_module(argv[1]);
   uim_scm_eval_c_string(argv[2]);
   uc = uim_create_context(NULL, "UTF-8", NULL, argv[1], uim_iconv, commit_cb);
   if (!uc) {

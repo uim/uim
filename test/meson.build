@@ -58,7 +58,8 @@ ruby = find_program('ruby',
 im_test_env = uim_build_tree_env + {
   'IM_DRIVER': im_driver.full_path(),
   # ~/.uim and the user's customizations stay out of the test.
-  'LIBUIM_VANILLA': '2',
+  # im-driver loads only the module of the input method.
+  'LIBUIM_VANILLA': '1',
 }
 # installed_modules depends on the plugins too.
 im_test_depends = [im_driver, installed_modules]
