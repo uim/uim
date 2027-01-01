@@ -322,8 +322,7 @@
 	;; Emcas-21 or Emacs-22
 	(let (message-log-max)
 
-	  (save-excursion
-	    (set-buffer (get-buffer-create uim-el-candidates-buffer-name))
+	  (with-current-buffer (get-buffer-create uim-el-candidates-buffer-name)
 	    (erase-buffer)
 	    (insert cands-tmp)
 	    (setq cand-height (+ (uim-vertical-distance 1 (buffer-end 1)) 1))

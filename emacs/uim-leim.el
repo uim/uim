@@ -151,8 +151,8 @@
   (add-hook 'uim-force-inactivate-hook
 	    (lambda ()
 	      (when uim-leim-active
-		(message "uim.el: LEIM inactivated"
-			 (uim-leim-deactivate-input-method)))))
+		(uim-leim-deactivate-input-method)
+		(message "uim.el: LEIM inactivated"))))
 
   (add-hook 'uim-buffer-init-hook 
 	    (lambda ()

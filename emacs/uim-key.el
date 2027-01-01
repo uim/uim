@@ -191,7 +191,7 @@
 
 	  (run-hooks 'pre-command-hook)
 
-	  (setq last-command-char 
+	  (setq last-command-event
 		(aref (uim-get-vector-from-tail uim-key-vector 1) 0))
 	  
 	  ;; backup current keymap of uim-mode
@@ -295,7 +295,7 @@
   (eval (cons 'or
 	      (mapcar
 	       (lambda (x)
-		 (or (and (integerp x) (/= (logand (lsh 1 25) x) 0))
+		 (or (and (integerp x) (/= (logand (ash 1 25) x) 0))
 		     (string-match "S-" (format "%s" x))))
 	       (append input-vector nil)))))
 
@@ -307,8 +307,8 @@
   (vconcat (mapcar 
 	   (lambda (x)
 	     (if (and (integerp x)
-		      (/= (logand (lsh 1 25) x) 0))
-		 (logand (lognot (lsh 1 25)) x)
+		      (/= (logand (ash 1 25) x) 0))
+		 (logand (lognot (ash 1 25)) x)
 	       (let ((key-str (format "%s" x)))
 		 (if (string-match "S-" key-str)
 		     (read (replace-match "" nil nil
