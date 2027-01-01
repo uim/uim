@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -770,22 +770,40 @@ void InputContext::update_preedit()
 	mConvdisp->update_preedit();
 }
 
+// Returns true if the input method handles the key.
+static bool filter_key(uim_context uc, keyState *k, bool is_press)
+{
+    uim_key_event event = uim_key_event_new();
+    if (!event)
+	return false;
+    uim_key_event_set_press(event, is_press);
+    uim_key_event_set_key(event, k->key());
+    uim_key_event_set_state(event, k->modifier());
+    uim_key_event_set_keycode(event, k->keycode());
+    bool filtered = uim_filter_key_event(uc, event);
+    uim_key_event_free(event);
+    return filtered;
+}
+
 int InputContext::pushKey(keyState *k)
 {
     int key = k->key();
+    int keycode = k->keycode();
     int rv = 1;
 
-    if (key != UKey_Other) {
+    // An input method may get the key in its layout by the keycode
+    // even if uim doesn't have the key such as a Cyrillic letter.
+    if (key != UKey_Other || keycode) {
 	if (k->is_push()) {
-	    rv = uim_press_key(mUc, key, k->modifier());
+	    rv = !filter_key(mUc, k, true);
 	    if (!(g_option_mask & OPT_ON_DEMAND_SYNC)) {
-		// Call uim_release_key here since we don't filter key
+		// Pass the release here since we don't filter key
 		// release event with full-synchronous-method for now.
-		uim_release_key(mUc, key, k->modifier());
+		filter_key(mUc, k, false);
 	    }
 	}
 	else
-	    rv = uim_release_key(mUc, key, k->modifier());
+	    rv = !filter_key(mUc, k, false);
     }
 
     if (rv) {
@@ -1230,6 +1248,7 @@ keyState::keyState(XimIC *ic)
     DefTree *top;
 
     mModState = 0;
+    mKeycode = 0;
     mIc = ic;
 
     im = get_im_by_id(mIc->get_imid());
@@ -1319,6 +1338,7 @@ void keyState::check_key(keyEventX *x)
 	mModifier |= (gMod5Mask & mPreModState);
 
     mKey = uim_x_keysym2ukey(x->key_sym);
+    mKeycode = x->ev.xkey.keycode;
 
 #if UIM_XIM_USE_JAPANESE_KANA_KEYBOARD_HACK
     mKey = uim_x_kana_input_hack_translate_key(mKey,
@@ -1334,6 +1354,11 @@ bool keyState::check_compose()
 int keyState::key()
 {
     return mKey;
+}
+
+int keyState::keycode()
+{
+    return mKeycode;
 }
 
 int keyState::modifier()
