@@ -406,22 +406,24 @@ whenever we find it, some key-bindings which we've never used
 might not operate correctly.
 
 If you've found a key-binding doesn't work correctly when
-uim.el is enabled, please report it to the bugzilla or the ML.
+uim.el is enabled, please report it to
+[GitHub Issues](https://github.com/uim/uim/issues).
 
 ### Q. \*\*\*-mode shows strange behavior when being used with uim.el. Why?
 
 A. Some particular modes might show odd behavior when used with
 uim.el because of previously described features of it.
 
-If you've found such a mode, please report it to the bugzilla
-or the ML.
+If you've found such a mode, please report it to
+[GitHub Issues](https://github.com/uim/uim/issues).
 
 ### Q. Sometimes, Emacs lose control suddenly.  Few seconds after, it becomes available again but uim-mode is invalidated.
 
 A. Maybe a back-end program of uim.el (uim-el-agent or
 uim-el-helper-agent) has crashed.
 
-If it can reproduce, please report it to the bugzilla or the ML.
+If it can reproduce, please report it to
+[GitHub Issues](https://github.com/uim/uim/issues).
 
 ### Q. I'm using uim-anthy.  When the Emacs is running on a terminal emulator, the segments cannot be shrinked/extended by pressing shift-left/shift-right.  Why?
 
