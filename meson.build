@@ -682,6 +682,10 @@ if get_option('notify')
 endif
 if get_option('tests').allowed()
   subdir('test')
+  # The tests in the "lint" suite check the code, not what it does. They
+  # may fail with newer tools such as a newer compiler, so they are run
+  # only with "meson test --suite lint".
+  add_test_setup('default', exclude_suites: ['lint'], is_default: true)
 endif
 install_data('NEWS.md', 'README.md', install_dir: docdir, install_tag: 'doc')
 subdir('doc')

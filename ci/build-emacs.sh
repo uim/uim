@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Copyright (c) 2026 uim Project https://github.com/uim/uim
+# Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 #
 # All rights reserved.
 #
@@ -61,3 +61,9 @@ cd -
 /source/ci/build-meson.sh \
   -Demacs=enabled \
   -Dtests=enabled
+
+echo "::group::Meson: lint"
+set -x
+meson test -C meson --print-errorlogs --suite lint
+set +x
+echo "::endgroup::"
