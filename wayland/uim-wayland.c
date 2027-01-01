@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -404,6 +404,25 @@ release_keymap(struct uim_wayland *uw)
   }
 }
 
+/* Returns true if the input method handles the key. */
+static bool
+filter_key_event(struct uim_wayland *uw, bool pressed, int ukey,
+                 xkb_keycode_t code, int umod)
+{
+  uim_key_event event = uim_key_event_new();
+  bool filtered;
+
+  if (!event)
+    return false;
+  uim_key_event_set_press(event, pressed);
+  uim_key_event_set_key(event, ukey);
+  uim_key_event_set_state(event, umod);
+  uim_key_event_set_keycode(event, code);
+  filtered = uim_filter_key_event(uw->uc, event);
+  uim_key_event_free(event);
+  return filtered;
+}
+
 bool
 uim_wayland_filter_key(struct uim_wayland *uw, uint32_t key, uint32_t state)
 {
@@ -411,12 +430,11 @@ uim_wayland_filter_key(struct uim_wayland *uw, uint32_t key, uint32_t state)
    * version 10) for an auto-repeating key. Anything that isn't a
    * release is a press as far as uim is concerned; testing for
    * "pressed" instead would turn every repeat into an unbalanced
-   * uim_release_key(). */
+   * release. */
   const bool pressed = state != WL_KEYBOARD_KEY_STATE_RELEASED;
   xkb_keycode_t code = key + 8; /* evdev to xkb */
   xkb_keysym_t sym = XKB_KEY_NoSymbol;
   int ukey, umod;
-  int pass_through;
   bool forward;
 
   uim_wayland_debug("received key %u %s", key,
@@ -435,15 +453,12 @@ uim_wayland_filter_key(struct uim_wayland *uw, uint32_t key, uint32_t state)
     if (uw->bypassed) {
       forward = true;
     } else {
-      pass_through = uim_press_key(uw->uc, ukey, umod);
-      forward = pass_through != 0;
+      forward = !filter_key_event(uw, true, ukey, code, umod);
     }
     set_forwarded(uw, key, forward);
   } else {
-    if (!was_bypassed(uw, key)) {
-      pass_through = uim_release_key(uw->uc, ukey, umod);
-      (void)pass_through;
-    }
+    if (!was_bypassed(uw, key))
+      filter_key_event(uw, false, ukey, code, umod);
     /* A release goes wherever its press went, so the client never
      * sees an unbalanced key. */
     forward = was_forwarded(uw, key);
