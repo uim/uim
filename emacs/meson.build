@@ -82,6 +82,19 @@ if get_option('tests').allowed()
            uimel_sources,
          ],
          suite: 'lint')
+    test('uim.el-indent',
+         emacs,
+         args: [
+           '-Q', '--batch',
+           '-l', meson.current_source_dir() / 'test' / 'indent.el',
+           uimel_sources,
+           files('test/byte-compile.el',
+                 'test/indent.el',
+                 'test/run.el',
+                 'test/test-uim-leim.el',
+                 'test/test-uim.el'),
+         ],
+         suite: 'lint')
   endif
 endif
 install_data('README.md',

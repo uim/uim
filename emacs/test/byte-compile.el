@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t -*-
+;; -*- lexical-binding: t; indent-tabs-mode: nil -*-
 ;;
 ;;  Copyright (c) 2027 uim Project https://github.com/uim/uim
 ;;
