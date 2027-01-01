@@ -183,30 +183,18 @@
      (list jo3 jo4)
      (list jo4))))
 
-(define byeoru-xkb-map-alists #f)
+;; The keys of the "us" layout: (key shift-level keycode xkbname).
+;; The layouts are defined by the positions of the keys in it, and
+;; byeoru gets the keys in it by im-set-keyboard-layout!.
+(define byeoru-us-keys
+  (remove (lambda (elt)
+	    (let ((shift-level (second elt)))
+	      (> shift-level 1)))
+	  (car (xkb-index-map-by-ukey xkb-fallback-map
+				      '(wrap-into-range 1)))))
 
-(define byeoru-xkb-group #f)
-
-(define (byeoru-lookup-xkb-map key)
-  (let ((alists
-	 (or byeoru-xkb-map-alists
-	     (begin
-	       (set! byeoru-xkb-map-alists
-		     (map
-		      (lambda (alst)
-			(remove (lambda (elt)
-				  (let ((shift-level (second elt)))
-				    (> shift-level 1)))
-				alst))
-		      (xkb-index-map-by-ukey (xkb-get-map #t)
-					     (xkb-get-groups-wrap-control))))
-	       byeoru-xkb-map-alists)))
-	(group
-	 (or byeoru-xkb-group
-	     (begin
-	       (set! byeoru-xkb-group (xkb-get-group))
-	       byeoru-xkb-group))))
-    (assv key (list-ref alists group))))
+(define (byeoru-lookup-key key)
+  (assv key byeoru-us-keys))
 
 ;; Expands a key choices list like
 ;; ((jongseong-bieub . (1 4)))
@@ -226,7 +214,7 @@
 ;; for backwards compatibility with old layout definitions that may be
 ;; kept in ~/.uim
 (define (byeoru-string->keypair str)
-  (let ((entry (byeoru-lookup-xkb-map (string->charcode str))))
+  (let ((entry (byeoru-lookup-key (string->charcode str))))
     (if entry
 	(let ((shift-level (second entry))
 	      (xkbname (fourth entry)))
@@ -1514,7 +1502,7 @@
       (shift-or-no-modifier? -1 key-state))))
 
 (define (byeoru-key->keypair key key-state)
-  (let ((entry (byeoru-lookup-xkb-map key)))
+  (let ((entry (byeoru-lookup-key key)))
     (and entry
 	 (let ((shift-level (if (ichar-alphabetic? key)
 				(if (shift-key-mask key-state) 1 0)
@@ -2041,9 +2029,6 @@
 		   (im-select-candidate bc (- max 1)))))))))
 
 (define (byeoru-begin-input bc)
-  (if byeoru-refresh-xkb-map-at-switch-on?
-      (begin (set! byeoru-xkb-map-alists #f)
-	     (set! byeoru-xkb-group #f)))
   (byeoru-context-set-on?! bc #t))
 
 (define (byeoru-proc-raw-state bc key key-state)
@@ -2208,6 +2193,12 @@
 ;; The keypad keys aren't in the layouts, so that they are passed to
 ;; the application even when the number keys type jamos.
 (im-receive-keypad-keys! 'byeoru)
+
+;; The romaja layout uses the characters instead of the positions.
+(im-set-keyboard-layout! 'byeoru
+			 (lambda (bc)
+			   (and (not (eq? byeoru-layout 'byeoru-layout-romaja))
+				"us")))
 
 ;; Local Variables:
 ;; mode: scheme

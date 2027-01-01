@@ -36,7 +36,7 @@ class ByeoruTest < Test::Unit::TestCase
     omit("byeoru isn't enabled") unless IMDriver.available?("byeoru")
     @driver = IMDriver.new("byeoru", <<~SCHEME)
       (require-module "byeoru")
-      (set! byeoru-layout 'byeoru-layout-strict390)
+      (set! byeoru-layout '#{layout})
     SCHEME
     begin
       @driver.start
@@ -46,6 +46,10 @@ class ByeoruTest < Test::Unit::TestCase
     ensure
       @driver.stop
     end
+  end
+
+  def layout
+    "byeoru-layout-strict390"
   end
 
   # The number keys type jamos with Sebeolsik.
@@ -73,5 +77,40 @@ class ByeoruTest < Test::Unit::TestCase
   def test_keypad_select
     @driver.press("f9", "kp_4")
     assert_equal("０", @driver.candidates[0])
+  end
+
+  # The keys are at the positions in the "us" layout whatever layout
+  # the user uses: 44 is the key of "j" in "us" and "h" in Dvorak.
+  sub_test_case("keyboard layout") do
+    sub_test_case("2-beol") do
+      def layout
+        "byeoru-layout-hangul2"
+      end
+
+      def test_keycode
+        @driver.press("h@44")
+        assert_equal([[REVERSE, "ㅓ"], [CURSOR, ""]],
+                     @driver.preedit)
+      end
+
+      def test_no_keycode
+        @driver.press("h")
+        assert_equal([[REVERSE, "ㅗ"], [CURSOR, ""]],
+                     @driver.preedit)
+      end
+    end
+
+    # Romaja uses the characters instead of the positions.
+    sub_test_case("romaja") do
+      def layout
+        "byeoru-layout-romaja"
+      end
+
+      def test_keycode
+        @driver.press("g@44")
+        assert_equal([[REVERSE, "ㄱ"], [CURSOR, ""]],
+                     @driver.preedit)
+      end
+    end
   end
 end
