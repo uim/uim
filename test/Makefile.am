@@ -60,6 +60,7 @@ EXTRA_DIST = run.sh.in $(uim_tests) meson.build \
 	im/test-elatin.rb \
 	im/test-google-cgiapi-jp.rb \
 	im/test-karukan.rb \
+	im/test-keyboard-layout.rb \
 	im/test-keypad-key.rb \
 	im/test-modifier-key.rb \
 	im/test-rime.rb \

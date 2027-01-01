@@ -153,6 +153,12 @@ aren't passed to the key handlers by default. See
 `im-receive-modifier-keys!` and `im-receive-keypad-keys!` in
 [compatibility.md](compatibility.md).
 
+A key is the character that the key types in the layout that the user
+uses. An input method whose layout is defined by the positions of the
+keys such as a Hangul layout can get the keys in the "us" layout
+instead. See `im-set-keyboard-layout!` in
+[compatibility.md](compatibility.md).
+
 ## Preedit and commit
 
 `(context-update-preedit c segments)` shows the preedit. `segments` is

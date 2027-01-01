@@ -42,7 +42,8 @@
  * Commands:
  *   key NAME       Press and release a key such as "a", "space",
  *                  "return" or "f7". "C-" and "S-" prefixes add Control
- *                  and Shift.
+ *                  and Shift. "@KEYCODE" suffix such as "a@38" passes
+ *                  the XKB keycode too.
  *   action NAME    Activate an action such as
  *                  "action_google-cgiapi-jp_kana".
  *   focus in|out   Give or take the focus.
@@ -193,6 +194,8 @@ static const struct {
   {"zenkaku_hankaku", UKey_Zenkaku_Hankaku},
   {"kp_4", UKey_KP_4},
   {"kp_enter", UKey_KP_Enter},
+  {"other", UKey_Other},
+  {"dead_acute", UKey_Dead_Acute},
   {"f4", UKey_F4},
   {"f6", UKey_F6},
   {"f7", UKey_F7},
@@ -203,10 +206,17 @@ static const struct {
 };
 
 static int
-parse_key(const char *name, int *key, int *state)
+parse_key(char *name, int *key, int *keycode, int *state)
 {
   int i;
+  char *at;
 
+  *keycode = 0;
+  at = strrchr(name, '@');
+  if (at && at != name && at[1] != '\0') {
+    *keycode = atoi(at + 1);
+    *at = '\0';
+  }
   *state = 0;
   while (name[0] != '\0' && name[1] == '-') {
     switch (name[0]) {
@@ -291,6 +301,7 @@ int
 main(int argc, char **argv)
 {
   char line[256];
+  uim_key_event key_event;
 
   if (argc != 3) {
     fprintf(stderr, "Usage: %s IM-NAME SCHEME\n", argv[0]);
@@ -323,11 +334,12 @@ main(int argc, char **argv)
                                 candidate_deactivate_cb);
   uim_set_prop_list_update_cb(uc, prop_list_update_cb);
   uim_set_text_acquisition_cb(uc, text_acquire_cb, text_delete_cb);
+  key_event = uim_key_event_new();
   printf("ready\n");
 
   while (fgets(line, sizeof(line), stdin)) {
     char *argument;
-    int key, state;
+    int key, keycode, state;
 
     line[strcspn(line, "\n")] = '\0';
     argument = strchr(line, ' ');
@@ -336,10 +348,16 @@ main(int argc, char **argv)
       break;
     }
     *argument++ = '\0';
-    if (strcmp(line, "key") == 0 && parse_key(argument, &key, &state)) {
-      if (uim_press_key(uc, key, state))
+    if (strcmp(line, "key") == 0 &&
+        parse_key(argument, &key, &keycode, &state)) {
+      uim_key_event_set_key(key_event, key);
+      uim_key_event_set_state(key_event, state);
+      uim_key_event_set_keycode(key_event, keycode);
+      uim_key_event_set_press(key_event, UIM_TRUE);
+      if (!uim_filter_key_event(uc, key_event))
         printf("pass\tpress\n");
-      if (uim_release_key(uc, key, state))
+      uim_key_event_set_press(key_event, UIM_FALSE);
+      if (!uim_filter_key_event(uc, key_event))
         printf("pass\trelease\n");
     } else if (strcmp(line, "action") == 0) {
       uim_prop_activate(uc, argument);
@@ -364,6 +382,7 @@ main(int argc, char **argv)
     printf("end\n");
   }
 
+  uim_key_event_free(key_event);
   uim_release_context(uc);
   uim_quit();
   return EXIT_SUCCESS;
