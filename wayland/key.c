@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -49,7 +49,7 @@ keysym_to_ukey(xkb_keysym_t sym)
   if (sym >= XKB_KEY_F1 && sym <= XKB_KEY_F35)
     return sym - XKB_KEY_F1 + UKey_F1;
   if (sym >= XKB_KEY_KP_0 && sym <= XKB_KEY_KP_9)
-    return sym - XKB_KEY_KP_0 + UKey_0;
+    return sym - XKB_KEY_KP_0 + UKey_KP_0;
   if (sym >= XKB_KEY_dead_grave && sym <= XKB_KEY_dead_horn)
     return sym - XKB_KEY_dead_grave + UKey_Dead_Grave;
   if (sym >= XKB_KEY_Kanji && sym <= XKB_KEY_Eisu_toggle)
@@ -101,6 +101,22 @@ keysym_to_ukey(xkb_keysym_t sym)
     return UKey_PreviousCandidate;
   case XKB_KEY_Mode_switch:
     return UKey_Mode_switch;
+  case XKB_KEY_KP_Decimal:
+    return UKey_KP_Decimal;
+  case XKB_KEY_KP_Separator:
+    return UKey_KP_Separator;
+  case XKB_KEY_KP_Add:
+    return UKey_KP_Add;
+  case XKB_KEY_KP_Subtract:
+    return UKey_KP_Subtract;
+  case XKB_KEY_KP_Multiply:
+    return UKey_KP_Multiply;
+  case XKB_KEY_KP_Divide:
+    return UKey_KP_Divide;
+  case XKB_KEY_KP_Equal:
+    return UKey_KP_Equal;
+  case XKB_KEY_KP_Enter:
+    return UKey_KP_Enter;
   case XKB_KEY_Shift_L:
     return UKey_Shift_L;
   case XKB_KEY_Shift_R:

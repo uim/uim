@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
 #
-# Copyright (c) 2026 uim Project https://github.com/uim/uim
+# Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 #
 # All rights reserved.
 #
@@ -323,6 +323,7 @@ module Keyboard
   KEY_L = 38
   KEY_LEFT_SHIFT = 42
   KEY_RIGHT_SHIFT = 54
+  KEY_KP_PLUS = 78
 
   RELEASED = 0
   PRESSED = 1
@@ -371,6 +372,7 @@ class Compositor
         <AC09> = #{KEY_L + 8};
         <LFSH> = #{KEY_LEFT_SHIFT + 8};
         <RTSH> = #{KEY_RIGHT_SHIFT + 8};
+        <KPAD> = #{KEY_KP_PLUS + 8};
       };
       xkb_types "uim-test" {
         type "ONE_LEVEL" {
@@ -396,6 +398,7 @@ class Compositor
         key <AC09> { type = "ALPHABETIC", [ l, L ] };
         key <LFSH> { type = "ONE_LEVEL", [ Shift_L ] };
         key <RTSH> { type = "ONE_LEVEL", [ Shift_R ] };
+        key <KPAD> { type = "ONE_LEVEL", [ KP_Add ] };
         modifier_map Control { Control_L };
       };
     };
@@ -997,6 +1000,8 @@ class UimWaylandTest < Test::Unit::TestCase
   # file to build its message, and a machine without a UTF-8 locale
   # can't read a source that isn't ASCII.
   KA = "\u304B"
+  # Fullwidth plus sign.
+  FULLWIDTH_PLUS = "\uFF0B"
 
   def default_im_name
     "skk"
@@ -1069,6 +1074,15 @@ class UimWaylandTest < Test::Unit::TestCase
     @compositor.type(KEY_A)
     @compositor.wait_for {@compositor.commits == [KA]}
     assert_equal([KA], @compositor.commits)
+  end
+
+  # Keypad + is "+" for the input methods that don't tell the keypad
+  # keys.
+  def test_keypad_add
+    @compositor.switch_to_hiragana
+    @compositor.type(KEY_KP_PLUS)
+    @compositor.wait_for {@compositor.commits == [FULLWIDTH_PLUS]}
+    assert_equal([FULLWIDTH_PLUS], @compositor.commits)
   end
 
   def test_candidate_window_is_an_overlay_panel
