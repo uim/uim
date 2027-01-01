@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t -*-
 ;;
-;;  Copyright (c) 2005-2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
@@ -338,10 +338,11 @@
   (add-hook 'kill-buffer-hook 'uim-kill-buffer nil 'local)
 
   ;; hide candidate/preedit when buffer-save has been called
-  (add-hook 'local-write-file-hooks 
+  (add-hook 'write-file-functions
 	    (lambda ()
 	      (if (or uim-preedit-displayed uim-candidate-displayed)
-		  (uim-process-agent-output '(("e"))))))
+		  (uim-process-agent-output '(("e")))))
+	    nil 'local)
 
   ;; change IM engine to uim-default-im-engine
   (if (and uim-default-im-engine
@@ -691,7 +692,7 @@
 (defun uim-delete-oneline-from-buffer (buf)
   (save-current-buffer
     (set-buffer buf)
-    (beginning-of-buffer)
+    (goto-char (point-min))
     (delete-region 1 (progn (end-of-line) (point)))
     (if (= (following-char) ?\n)
 	(delete-char 1))))
@@ -1436,7 +1437,7 @@ uim mode facilitates internationalized input through the uim library."
   (interactive)
 
   (if (not (local-variable-p 'uim-candidate-display-inline (current-buffer)))
-      (make-variable-buffer-local 'uim-candidate-display-inline))
+      (make-local-variable 'uim-candidate-display-inline))
   
   (if (not uim-candidate-displayed)
       (if (and arg (integerp arg))

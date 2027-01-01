@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t -*-
 ;;
-;;  Copyright (c) 2005-2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
@@ -65,7 +65,7 @@
       (setq sec1 (nth 0 (caar uim-timestamp-list)))
       (setq sec2 (nth 1 (caar uim-timestamp-list)))
       (setq microsec (nth 2 (caar uim-timestamp-list)))
-      (setq current (+ (* (+ (lsh sec1 16) sec2) 1000) (/ microsec 1000)))
+      (setq current (+ (* (+ (ash sec1 16) sec2) 1000) (/ microsec 1000)))
 
       (if (= start 0)
 	  (setq start current))

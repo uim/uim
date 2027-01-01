@@ -74,7 +74,7 @@ common setting, set IM name you want to use.")
   "List of IM properties which overwrite the common settings of Uim.
 
 Example:
-(setq uim-default-im-prop '(\"action_anthy_hiragana\" \"action_anthy_kana\"))
+(setq uim-default-im-prop \\='(\"action_anthy_hiragana\" \"action_anthy_kana\"))
 ")
 
 ;; Command name of uim-el-agent
