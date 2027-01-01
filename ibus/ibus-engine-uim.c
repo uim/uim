@@ -486,6 +486,27 @@ cand_deactivate_cb(void *ptr)
 
 /* IBusEngine */
 
+/* Returns TRUE if the input method handles the key. KEYCODE is the
+ * evdev keycode that IBus passes, and 0 for a key without a keycode
+ * such as one from an on-screen keyboard. */
+static gboolean
+filter_key_event(uim_context uc, gboolean is_press, int ukey,
+                 guint keycode, int umod)
+{
+  uim_key_event event = uim_key_event_new();
+  gboolean filtered;
+
+  if (!event)
+    return FALSE;
+  uim_key_event_set_press(event, is_press);
+  uim_key_event_set_key(event, ukey);
+  uim_key_event_set_state(event, umod);
+  uim_key_event_set_keycode(event, keycode ? keycode + 8 : 0);
+  filtered = uim_filter_key_event(uc, event);
+  uim_key_event_free(event);
+  return filtered;
+}
+
 static gboolean
 ibus_uim_engine_process_key_event(IBusEngine *ibus_engine,
                                   guint keyval,
@@ -506,7 +527,7 @@ ibus_uim_engine_process_key_event(IBusEngine *ibus_engine,
    * one made before this engine was up, went to the application. */
   if (modifiers & IBUS_RELEASE_MASK) {
     if (!key_bit(engine->bypassed_keys, keycode, engine->bypassed))
-      uim_release_key(engine->uc, ukey, umod);
+      filter_key_event(engine->uc, FALSE, ukey, keycode, umod);
     forward = !key_bit(engine->consumed_keys, keycode, FALSE);
     set_key_bit(engine->bypassed_keys, keycode, FALSE);
     set_key_bit(engine->consumed_keys, keycode, FALSE);
@@ -514,7 +535,7 @@ ibus_uim_engine_process_key_event(IBusEngine *ibus_engine,
     if (engine->bypassed)
       forward = TRUE;
     else
-      forward = uim_press_key(engine->uc, ukey, umod) != 0;
+      forward = !filter_key_event(engine->uc, TRUE, ukey, keycode, umod);
     set_key_bit(engine->bypassed_keys, keycode, engine->bypassed);
     set_key_bit(engine->consumed_keys, keycode, !forward);
   }
