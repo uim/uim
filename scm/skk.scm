@@ -1,5 +1,5 @@
 ;;;
-;;; Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
+;;; Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -1938,7 +1938,9 @@
      ((eq? skk-candidate-selection-style 'uim)
       (skk-context-set-nth! sc (+ 1 (skk-context-nth sc))))
      ((eq? skk-candidate-selection-style 'ddskk-like)
-      (if (> (+ (skk-context-nth sc) 1) (- (skk-normalized-candidate-op-count) 1))
+      (if (and skk-use-candidate-window?
+               (> (+ (skk-context-nth sc) 1)
+                  (- (skk-normalized-candidate-op-count) 1)))
           (let ((old-nth (skk-context-nth sc)))
             ;; Shift to the next page and detect wrapping at the end.
             (im-shift-page-candidate sc #t)
@@ -1971,8 +1973,10 @@
 		   (- (skk-context-nr-candidates sc) 1))
 		  #t)))))
      ((eq? skk-candidate-selection-style 'ddskk-like)
-      (if (> (skk-context-nth sc)
-	     (+ skk-nr-candidate-max (- (skk-normalized-candidate-op-count) 2)))
+      (if (and skk-use-candidate-window?
+               (> (skk-context-nth sc)
+                  (+ skk-nr-candidate-max
+                     (- (skk-normalized-candidate-op-count) 2))))
 	  (begin
 	    (im-shift-page-candidate sc #f)
 	    #t)
