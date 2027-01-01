@@ -63,6 +63,7 @@ module Keyboard
   KEYCODE_K = 37
   KEYCODE_L = 38
   KEYCODE_N = 49
+  KEYCODE_Q = 16
   KEYCODE_X = 45
   KEYCODE_KPPLUS = 78
   KEYCODE_LEFTCTRL = 29
@@ -951,6 +952,49 @@ class TestIBusEngineUim < Test::Unit::TestCase
       @ibus.type(KEYVAL_A, KEYCODE_A)
       @ibus.type(KEYVAL_X, KEYCODE_X)
       assert_equal("hide-lookup-table", @ibus.events.last)
+    end
+  end
+
+  # The input method commits the key that it gets. "a" typed by the key
+  # of "q" in "us" as AZERTY does is "q".
+  sub_test_case("keyboard layout") do
+    def default_im_name
+      "keyboard-layout"
+    end
+
+    def user_scm
+      <<-SCM
+(define (keyboard-layout-init-handler id im arg)
+  (context-new id im))
+(define (keyboard-layout-key-press-handler c key state)
+  (if (integer? key)
+      (im-commit c (charcode->string key))
+      (im-commit-raw c)))
+(define (keyboard-layout-key-release-handler c key state)
+  (im-commit-raw c))
+(set! enabled-im-list (cons 'keyboard-layout enabled-im-list))
+(register-im 'keyboard-layout "*" "UTF-8" "keyboard layout" "" #f
+             keyboard-layout-init-handler #f context-mode-handler
+             keyboard-layout-key-press-handler
+             keyboard-layout-key-release-handler
+             #f #f #f context-prop-activate-handler #f #f #f #f #f)
+(im-set-keyboard-layout! 'keyboard-layout "us")
+      SCM
+    end
+
+    def commits
+      @ibus.events.grep(/\Acommit /)
+    end
+
+    def test_keycode
+      @ibus.type(KEYVAL_A, KEYCODE_Q)
+      assert_equal(["commit q"], commits)
+    end
+
+    # A key from an on-screen keyboard has no keycode.
+    def test_keycode_0
+      @ibus.type(KEYVAL_A, 0)
+      assert_equal(["commit a"], commits)
     end
   end
 
