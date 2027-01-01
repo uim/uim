@@ -11,6 +11,12 @@
     `-Dsigscheme:backtrace=true` enable them.
   - Autotools: `--enable-debug` and `--enable-backtrace` enable them.
 
+- Assertions make key input slow. Keep them disabled for normal
+  packages too. They're disabled by default:
+
+  - Meson: `-Db_ndebug=false` enables them.
+  - Autotools: `--enable-debug` enables them.
+
 - Use the bundled SigScheme, and do not depend on external SigScheme
   package. Since the SigScheme interpreter is completely embedded into
   libuim without linking to libsscm, and exposing no

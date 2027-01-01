@@ -14,6 +14,9 @@ project('uim',
         default_options: [
           # -O2 -g
           'buildtype=debugoptimized',
+          # Disable assertions as configure does. They make key input
+          # slow.
+          'b_ndebug=true',
           # The bundled libgcroots is linked into libuim-scm as
           # configure does, so that uim needs no shared library of its
           # own for it.

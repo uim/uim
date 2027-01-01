@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Copyright (c) 2026 uim Project https://github.com/uim/uim
+# Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 #
 # All rights reserved.
 #
@@ -40,6 +40,7 @@ set -x
 meson setup \
   --libdir=lib \
   --prefix=/tmp/meson \
+  -Db_ndebug=false \
   "$@" \
   meson \
   /source

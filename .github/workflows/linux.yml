@@ -120,6 +120,7 @@ jobs:
             -Dsni=enabled \
             -Dsqlite3=enabled \
             -Dtests=enabled \
+            -Db_ndebug=false \
             -Db_sanitize=${{ matrix.sanitize }} \
             build
       - name: Build
