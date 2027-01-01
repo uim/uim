@@ -164,8 +164,8 @@ candidates.
 
 - `uim-preedit-highlight-face`: highlighted part of preedit string
 - `uim-separator-face`: separator of preedit string
-- `uim-candidate-odd-face`: even number candidates
-- `uim-candidate-even-face`: odd number candidates
+- `uim-candidate-odd-face`: odd number candidates
+- `uim-candidate-even-face`: even number candidates
 - `uim-candidate-selected-face`: selected candidate
 - `uim-candidate-nth-face`: number of selected candidate
 
