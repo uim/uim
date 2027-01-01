@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t -*-
 ;;
-;;  Copyright (c) 2005-2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
@@ -562,7 +562,7 @@
 ;;
 (defun uim-update-label (label)
   (let ((mode-str ""))
-    (mapcar
+    (mapc
      (lambda (x)
        (cond ((string= (nth 0 x) "im-mode")
 	      (setq mode-str (concat mode-str (nth 2 x))))
@@ -639,14 +639,13 @@
 ;; Sentinel of uim-el-agent 
 ;;   STOP state is not supported yet
 ;; 
-(defun uim-process-sentinel (proc stat)
+(defun uim-process-sentinel (_proc stat)
 
   (message "uim.el: %s" stat)
 
   (setq uim-el-agent-process nil)
 
-  (let ((old-buffer (current-buffer))
-	(bufs (buffer-list)))
+  (let ((bufs (buffer-list)))
     (while bufs
       (save-current-buffer
 	(set-buffer (car bufs))
@@ -835,7 +834,7 @@
 ;;
 ;; Process inputted key
 ;;
-(defun uim-process-input (&optional arg event reg1 reg2)
+(defun uim-process-input (&optional _arg event _reg1 _reg2)
   (interactive (list current-prefix-arg 
 		     last-input-event
 		     ))
@@ -1039,11 +1038,11 @@
 			    (concat " " (key-description uim-prefix-arg-vector) " ")
 			  ""))
 
-	      (mapcar (lambda (x)
-			(setq msg (concat msg
-					  (key-description (vector x)) " ")))
+	      (mapc (lambda (x)
+		      (setq msg (concat msg
+					(key-description (vector x)) " ")))
 		 
-		      (append uim-last-key-vector nil))
+		    (append uim-last-key-vector nil))
 	      (message msg)))
 
 	  (setq deactivate-mark uim-deactivate-mark)
@@ -1079,7 +1078,6 @@
 (defun uim-process-agent-output (str)
   (catch 'process-agent-output
     (let ((inhibit-quit t)
-	  preedit-existed
 	  candidate-existed
 	  key commit preedit candidate default im label imlist helpermsg
 	  )
@@ -1098,7 +1096,6 @@
 
 	;; remove preedit anyway
 	(when uim-preedit-displayed
-	  (setq preedit-existed t)
 	  (let ((inhibit-read-only t))
 	    (uim-remove-preedit))
 	  (setq uim-preedit-displayed nil))
@@ -1110,7 +1107,7 @@
 	;; restore modified flag
 	(set-buffer-modified-p modified))
 
-      (mapcar 
+      (mapc
        (lambda (x)
 	 (let ((rcode (car x))
 	       (rval (cdr x)))
@@ -1172,7 +1169,7 @@
 	    (if uim-buffer-frozen
 		(uim-unfreeze-buffer))
 
-	    (mapcar
+	    (mapc
 	     (lambda (x)
 	       ;; enable buffer-undo temporarily
 	       (when uim-buffer-undo-list-saved

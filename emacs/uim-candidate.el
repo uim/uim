@@ -280,7 +280,6 @@
   ;; display candidate in minibuffer 
   (let* ((cands "")
 	(selstart 0)
-	(selend 0)
 	(page-current (format "%d" (caar cand)))
 	(page-total (format "%d" (cdar cand)))
 	 (cand-height 0)
@@ -298,7 +297,7 @@
     (setq cand (cdr cand))
 
 
-    (mapcar 
+    (mapc
      (lambda (x)
        (let ((selected (nth 0 x))
 	     (candlabel (nth 1 x))
@@ -311,9 +310,6 @@
 	       (if selected
 		   (concat cands "[" candlabel "." candstr "]")
 		 (concat cands " "  candlabel "." candstr " ")))
-
-	 (if selected
-	     (setq selend (length cands)))
 
 	 )
        ) cand)
@@ -349,7 +345,6 @@
 	;; or too small frame
 	(let* ((trimmed "")
 	     (page-width (string-width page-label))
-	       (page-cands-width (string-width cands-tmp))
 	     (cands-width (string-width cands))
 	       (candreg-width (- (- (* (window-width) echo-max-height) 1)
 				 page-width)))
@@ -431,7 +426,7 @@
 			       (- (string-width uim-candidate-page-label) 1))))
 	 (candlist '()))
 
-    (mapcar 
+    (mapc
      (lambda (x)
        (let ((selected (nth 0 x))
 	     (candlabel (nth 1 x))

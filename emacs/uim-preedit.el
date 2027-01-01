@@ -55,7 +55,7 @@
       
       (let ((preedit-blocks preedit) block-start-point)
 
-	(mapcar
+	(mapc
 	 (lambda (x)
 	   (let ((preedit-flag (format "%s" (car x)))
 		 (preedit-str (car (cdr x))))

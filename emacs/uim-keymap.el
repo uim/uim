@@ -78,11 +78,11 @@
 ;; 
 (defun uim-unbind-mouse-event ()
 
-  (mapcar
+  (mapc
    (lambda (w)
-     (mapcar
+     (mapc
       (lambda (x)
-	(mapcar
+	(mapc
 	 (lambda (y)
 	   (let ((event (vector (append w x (list y)))))
 	     (define-key uim-mode-map event nil)
