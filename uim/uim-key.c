@@ -42,9 +42,9 @@
 #include "uim-internal.h"
 
 
-/* Future version of uim should have uim_filter_key() that returns 'filtered'
- * as true value. Current semantics is not an ordinary design for IM and felt
- * unnatural.  -- YamaKen 2007-01-10 */
+/* uim_press_key() and uim_release_key() return PASSTHROUGH for a key
+ * that isn't filtered. uim_filter_key_event() returns true for a
+ * filtered key instead as ordinary designs for IM. */
 enum key_filtering_result {
   FILTERED = 0,
   PASSTHROUGH = 1
@@ -308,12 +308,16 @@ static struct key_entry key_tab[] = {
   {0, 0}
 };
 
-static uim_lisp protected;
+struct uim_key_event_ {
+  uim_bool is_press;
+  int key;
+  int state;
+  int keycode;
+};
 
 static void define_valid_key_symbols(void);
 static const char *get_sym(int key);
-static uim_bool filter_key(uim_context uc,
-                           int key, int state, uim_bool is_press);
+static uim_bool filter_key(uim_context uc, uim_key_event event);
 static int emergency_key_p(int key, int state);
 
 #if 0
@@ -363,17 +367,52 @@ get_sym(int key)
   return NULL;
 }
 
-/* FIXME: Replace 'protected' variable with stack protection */
-static uim_bool
-filter_key(uim_context uc, int key, int state, uim_bool is_press)
+struct filter_key_args {
+  uim_context uc;
+  uim_key_event event;
+  /* The symbol of the key, or NULL for a key as a number. */
+  const char *sym;
+  uim_bool filtered;
+};
+
+static void *
+filter_key_internal(struct filter_key_args *args)
 {
-  uim_lisp key_, filtered;
-  const char *sym, *handler;
+  uim_key_event event = args->event;
+  uim_lisp key, alist, filtered;
+
+  if (args->sym)
+    key = MAKE_SYM(args->sym);
+  else if (ISASCII(event->key) || ISLATIN1(event->key))
+    key = MAKE_INT(event->key);
+  else
+    /* The input method may want the key in another layout. */
+    key = uim_scm_f();
+
+  /* The keycode only when it's known. */
+  alist = uim_scm_null();
+  if (event->keycode > 0)
+    alist = CONS(CONS(MAKE_SYM("keycode"), MAKE_INT(event->keycode)), alist);
+  alist = CONS(CONS(MAKE_SYM("state"), MAKE_INT(event->state)), alist);
+  alist = CONS(CONS(MAKE_SYM("key"), key), alist);
+  alist = CONS(CONS(MAKE_SYM("press?"), MAKE_BOOL(event->is_press)), alist);
+
+  filtered = uim_scm_callf("key-event-handler", "po", args->uc, alist);
+  args->filtered = C_BOOL(filtered);
+  return NULL;
+}
+
+static uim_bool
+filter_key(uim_context uc, uim_key_event event)
+{
+  struct filter_key_args args;
+  int key = event->key;
+  int state = event->state;
 
   if (!uc)
     return UIM_FALSE;
 
-  if (is_press
+  if (event->is_press
       && emergency_key_p(key, state)
       && getenv("LIBUIM_ENABLE_EMERGENCY_KEY"))
   {
@@ -383,21 +422,16 @@ filter_key(uim_context uc, int key, int state, uim_bool is_press)
   if (!uc->is_enabled)
     return UIM_FALSE;
 
-  if (ISASCII(key)) {
-    protected = key_ = MAKE_INT(key);
-  }
-  else if ((sym = get_sym(key))) {
-    protected = key_ = MAKE_SYM(sym);
-  }
-  else if (ISLATIN1(key)) {
-    protected = key_ = MAKE_INT(key);
-  }
-  else
+  args.sym = ISASCII(key) ? NULL : get_sym(key);
+  if (!ISASCII(key) && !args.sym && !ISLATIN1(key) && event->keycode <= 0)
     return UIM_FALSE;
 
-  handler = (is_press) ? "key-press-handler" : "key-release-handler";
-  filtered = uim_scm_callf(handler, "poi", uc, key_, state);
-  return C_BOOL(filtered);
+  args.uc = uc;
+  args.event = event;
+  args.filtered = UIM_FALSE;
+  uim_scm_call_with_gc_ready_stack((uim_gc_gate_func_ptr)filter_key_internal,
+                                   &args);
+  return args.filtered;
 }
 
 static int
@@ -410,51 +444,91 @@ emergency_key_p(int key, int state)
   return 0;
 }
 
-int
-uim_press_key(uim_context uc, int key, int state)
+uim_key_event
+uim_key_event_new(void)
+{
+  uim_key_event event;
+
+  event = malloc(sizeof(*event));
+  if (!event)
+    return NULL;
+  event->is_press = UIM_TRUE;
+  event->key = 0;
+  event->state = 0;
+  event->keycode = 0;
+  return event;
+}
+
+void
+uim_key_event_free(uim_key_event event)
+{
+  free(event);
+}
+
+void
+uim_key_event_set_press(uim_key_event event, uim_bool is_press)
+{
+  event->is_press = is_press;
+}
+
+void
+uim_key_event_set_key(uim_key_event event, int key)
+{
+  event->key = key;
+}
+
+void
+uim_key_event_set_state(uim_key_event event, int state)
+{
+  event->state = state;
+}
+
+void
+uim_key_event_set_keycode(uim_key_event event, int keycode)
+{
+  event->keycode = keycode;
+}
+
+uim_bool
+uim_filter_key_event(uim_context uc, uim_key_event event)
 {
   uim_bool filtered;
 
   if (UIM_CATCH_ERROR_BEGIN())
-    return PASSTHROUGH;
+    return UIM_FALSE;
 
   assert(uim_scm_gc_any_contextp());
   assert(uc);
-  assert(key >= 0);
-  assert(state >= 0);
+  assert(event);
+  assert(event->key >= 0);
+  assert(event->state >= 0);
+  assert(event->keycode >= 0);
 
-  filtered = filter_key(uc, key, state, UIM_TRUE);
+  filtered = filter_key(uc, event);
 
   UIM_CATCH_ERROR_END();
 
-  return (filtered) ? FILTERED : PASSTHROUGH;
+  return filtered;
+}
+
+int
+uim_press_key(uim_context uc, int key, int state)
+{
+  struct uim_key_event_ event = {UIM_TRUE, key, state, 0};
+
+  return uim_filter_key_event(uc, &event) ? FILTERED : PASSTHROUGH;
 }
 
 int
 uim_release_key(uim_context uc, int key, int state)
 {
-  uim_bool filtered;
+  struct uim_key_event_ event = {UIM_FALSE, key, state, 0};
 
-  if (UIM_CATCH_ERROR_BEGIN())
-    return PASSTHROUGH;
-
-  assert(uim_scm_gc_any_contextp());
-  assert(uc);
-  assert(key >= 0);
-  assert(state >= 0);
-
-  filtered = filter_key(uc, key, state, UIM_FALSE);
-
-  UIM_CATCH_ERROR_END();
-
-  return (filtered) ? FILTERED : PASSTHROUGH;
+  return uim_filter_key_event(uc, &event) ? FILTERED : PASSTHROUGH;
 }
 
 void
 uim_init_key_subrs(void)
 {
-  protected = uim_scm_f();
-  uim_scm_gc_protect(&protected);
-
   define_valid_key_symbols();
 }

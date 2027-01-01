@@ -544,6 +544,77 @@
       key
       (key-without-keypad key)))
 
+;; The keyboard layouts that the input methods want the keys in:
+;; (NAME . LAYOUT).
+(define im-keyboard-layout-alist '())
+
+;; Makes the input method NAME get the key that a pressed key types in
+;; LAYOUT instead of the layout that the user uses, so that the input
+;; method can use the position of the key. LAYOUT is "us" for now. It
+;; can be a procedure that returns a layout or #f for a context of the
+;; input method. It works only when the bridge passes the keycode.
+(define (im-set-keyboard-layout! name layout)
+  (set! im-keyboard-layout-alist
+        (alist-replace (cons name layout) im-keyboard-layout-alist)))
+
+(define (im-keyboard-layout c)
+  (let ((layout (and c
+                     (context-im c)
+                     (assq-cdr (im-name (context-im c))
+                               im-keyboard-layout-alist))))
+    (if (procedure? layout)
+        (layout c)
+        layout)))
+
+;; Returns the keys of LAYOUT: ((keycode xkbname (key ...)) ...) with
+;; the keys of the shift levels, or #f for an unknown layout.
+(define (keyboard-layout-map layout)
+  (and (equal? layout "us")
+       (begin
+         (require "xkb.scm")
+         xkb-fallback-map)))
+
+;; Returns the key that the key of KEYCODE types in LAYOUT with or
+;; without Shift, or #f.
+(define (keyboard-layout-key layout keycode shift?)
+  (let* ((m (keyboard-layout-map layout))
+         (entry (and m (assv keycode m)))
+         (keys (and entry (third entry))))
+    (and keys
+         (if (and shift? (pair? (cdr keys)))
+             (cadr keys)
+             (car keys)))))
+
+;; Returns the key that the key of KEYCODE types in LAYOUT. Returns
+;; KEY for a key with a modifier other than Shift and a key that
+;; doesn't type a character in LAYOUT such as return. KEY can be a
+;; symbol such as dead-acute for a key that types a character in
+;; LAYOUT, and #f for a key that uim doesn't have such as a Cyrillic
+;; letter.
+(define (key-in-keyboard-layout layout key keycode state)
+  (let ((typed (and (< state 2) ; Shift only
+                    (keyboard-layout-key layout keycode
+                                         (shift-key-mask state)))))
+    (cond
+     ((not (ichar-printable? typed))
+      key)
+     ;; Keep the case by Caps Lock.
+     ((and (integer? key)
+           (ichar-alphabetic? key)
+           (ichar-alphabetic? typed))
+      (if (ichar-upper-case? key)
+          (ichar-upcase typed)
+          (ichar-downcase typed)))
+     (else
+      typed))))
+
+(define (key-for-keyboard-layout uc key keycode state)
+  (let ((layout (and keycode
+                     (im-keyboard-layout (im-retrieve-context uc)))))
+    (if layout
+        (key-in-keyboard-layout layout key keycode state)
+        key)))
+
 ;; Returns #t if input is filtered.
 ;; Don't discard unnecessary key events. They are necessary for
 ;; proper GUI widget handling. More correction over entire uim
@@ -586,6 +657,21 @@
        (else
 	(invoke-handler im-key-release-handler uc key state)))
       (not (context-key-passthrough c)))))
+
+;; Returns #t if input is filtered. EVENT is an alist of what the
+;; bridge tells about the key: (press? . #t) or (press? . #f),
+;; (key . KEY), (state . STATE) and (keycode . XKB-KEYCODE) if it's
+;; known. KEY is #f for a key that uim doesn't have.
+(define (key-event-handler uc event)
+  (let* ((state (assq-cdr 'state event))
+         (key (key-for-keyboard-layout uc
+                                       (assq-cdr 'key event)
+                                       (assq-cdr 'keycode event)
+                                       state)))
+    (and key
+         (if (assq-cdr 'press? event)
+             (key-press-handler uc key state)
+             (key-release-handler uc key state)))))
 
 (define reset-handler
   (lambda (uc)

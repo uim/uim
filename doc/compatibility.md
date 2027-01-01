@@ -98,6 +98,54 @@ foo does ...
 
 The changes are described below in most recently updated order.
 
+## Key events can have more about the keys such as keycodes
+
+- Affects: IM developers, Bridge developers
+- Updates: C API, Scheme API
+- Version: 2.0.2
+- Revision:
+- Date: 2027-01-01
+- Modifier: Sutou Kouhei
+- Related: #145
+- URL:
+
+Changes:
+
+```text
+(new) uim_key_event
+(new) uim_key_event_new()
+(new) uim_key_event_free()
+(new) uim_key_event_set_press()
+(new) uim_key_event_set_key()
+(new) uim_key_event_set_state()
+(new) uim_key_event_set_keycode()
+(new) uim_filter_key_event()
+(new) key-event-handler
+(new) im-set-keyboard-layout!
+```
+
+A bridge can pass a key with uim_filter_key_event() and a uim_key_event
+instead of uim_press_key() and uim_release_key(). A uim_key_event can
+have more about the key than they take, such as the XKB keycode of the
+key by uim_key_event_set_keycode(), and more may be added to it later
+without changing the ABI. The keycode tells the position of the key
+whatever layout the user uses. uim_filter_key_event() returns true if
+the input method handles the key: the opposite of uim_press_key() and
+uim_release_key(). uim_press_key() and uim_release_key() keep working
+as before.
+
+key-event-handler gets a key event as an alist such as
+((press? . #t) (key . 97) (state . 0) (keycode . 44)).
+
+An input method that calls (im-set-keyboard-layout! NAME LAYOUT) gets
+the key that a pressed key types in LAYOUT instead of the layout that
+the user uses, when the bridge passes the keycode. LAYOUT is "us" for
+now. For example, an input method whose layout is defined by the
+positions of the keys such as a Hangul layout can work with the Dvorak
+layout. LAYOUT can be a procedure that returns a layout or #f for a
+context of the input method. Only a key that types a character without
+a modifier other than Shift is changed.
+
 ## Keypad keys are told
 
 - Affects: IM developers, Bridge developers

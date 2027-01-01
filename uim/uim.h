@@ -697,7 +697,8 @@ uim_set_preedit_cb(uim_context uc,
  * Send key press event to uim context
  *
  * @param uc input context which event goes to
- * @param key keycode and value is 32 to 126.
+ * @param key the key: the character such as 'a' for a key that types
+ * it, or UKey_* such as UKey_Return for the others
  * @param state keystate
  *
  * @return non-0 if IM doesn't handle the event, otherwise the event is handled by IM so please stop key event handling.
@@ -708,13 +709,91 @@ uim_press_key(uim_context uc, int key, int state);
  * Send key press release to uim context
  *
  * @param uc input context which event goes to
- * @param key keycode and valued is 32 to 126.
+ * @param key the key: the character such as 'a' for a key that types
+ * it, or UKey_* such as UKey_Return for the others
  * @param state keystate
  *
  * @return non-0 if IM doesn't handle the event, otherwise the event is handled by IM so please stop key event handling.
  */
 int
 uim_release_key(uim_context uc, int key, int state);
+/**
+ * A key event to filter with uim_filter_key_event(). It can have more
+ * about the key than uim_press_key() and uim_release_key() take, and
+ * more may be added to it later. It can be reused for the next key.
+ *
+ * @see uim_key_event_new
+ */
+typedef struct uim_key_event_ *uim_key_event;
+
+/**
+ * Create a key event
+ *
+ * @return a key press whose everything else is 0: unknown, or NULL
+ * on failure. It must be freed with uim_key_event_free().
+ */
+uim_key_event
+uim_key_event_new(void);
+
+/**
+ * Free a key event
+ *
+ * @param event a key event from uim_key_event_new()
+ */
+void
+uim_key_event_free(uim_key_event event);
+
+/**
+ * Set whether a key event is a press or a release
+ *
+ * @param event key event
+ * @param is_press UIM_TRUE for a press, UIM_FALSE for a release
+ */
+void
+uim_key_event_set_press(uim_key_event event, uim_bool is_press);
+
+/**
+ * Set the key of a key event
+ *
+ * @param event key event
+ * @param key the same key as uim_press_key() takes
+ */
+void
+uim_key_event_set_key(uim_key_event event, int key);
+
+/**
+ * Set the modifiers of a key event
+ *
+ * @param event key event
+ * @param state the same state as uim_press_key() takes
+ */
+void
+uim_key_event_set_state(uim_key_event event, int state);
+
+/**
+ * Set the keycode of a key event
+ *
+ * The input method can get the key in the keyboard layout that it
+ * wants such as "us" by the keycode whatever layout the user uses.
+ *
+ * @param event key event
+ * @param keycode the XKB keycode of the key, or 0 if unknown
+ */
+void
+uim_key_event_set_keycode(uim_key_event event, int keycode);
+
+/**
+ * Send a key event to uim context
+ *
+ * @param uc input context which event goes to
+ * @param event key event
+ *
+ * @return UIM_TRUE if the input method handles the event, so please
+ * stop key event handling, UIM_FALSE otherwise. It's the opposite of
+ * uim_press_key() and uim_release_key().
+ */
+uim_bool
+uim_filter_key_event(uim_context uc, uim_key_event event);
 
 /**
  * Change client encoding of an input context.
