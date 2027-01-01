@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t -*-
 ;;
-;;  Copyright (c) 2005-2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
@@ -274,7 +274,9 @@ keeps the size of it when showing the candidates.")
 (defmacro uim-deflocalvar (var default &optional documentation)
   `(progn
      (defvar ,var ,default
-       (format "%s (local\)" ,documentation))
+       ,(if documentation
+	    (concat documentation " (local)")
+	  "(local)"))
      (setq uim-local-var (cons (cons ',var ,default) uim-local-var))
      (make-variable-buffer-local ',var)))
 
