@@ -1424,6 +1424,38 @@ class SKKTest < Test::Unit::TestCase
     end
   end
 
+  sub_test_case("skk-use-candidate-window?: #f") do
+    def scheme
+      super + <<~SCHEME
+        (set! skk-use-candidate-window? #f)
+        (set! skk-candidate-op-count 1)
+        (set! skk-nr-candidate-max 1)
+      SCHEME
+    end
+
+    def test_next_candidate
+      @driver.type("Kanji")
+      @driver.press("space", "space")
+      assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "幹事"]],
+                   preedit)
+    end
+
+    def test_previous_candidate
+      @driver.type("Kanji")
+      @driver.press("space", "space", "x")
+      assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "漢字"]],
+                   preedit)
+    end
+
+    def test_register_after_last_candidate
+      @driver.type("Kanji")
+      @driver.press("space", "space", "space")
+      assert_equal([[UNDERLINE, "▼"], [UNDERLINE, "かんじ"],
+                    [UNDERLINE, "【"], [UNDERLINE, "】"]],
+                   preedit)
+    end
+  end
+
   sub_test_case("skk-use-numeric-conversion?: #t") do
     def scheme
       super + <<~SCHEME
