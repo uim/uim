@@ -26,7 +26,7 @@ xgettext_run() {
     --package-name=uim \
     --package-version="${version}" \
     --copyright-holder='uim Developers' \
-    --msgid-bugs-address='uim-en@googlegroups.com' \
+    --msgid-bugs-address='https://github.com/uim/uim/issues' \
     --directory="${source_dir}" \
     "$@"
 }

@@ -5,7 +5,7 @@ m4_define([UIM_VERSION],
     UIM_MAJOR_VERSION.UIM_MINOR_VERSION.UIM_PATCHLEVEL_VERSION)
 
 AC_PREREQ(2.60b)
-AC_INIT([uim], [UIM_VERSION], [uim-en@googlegroups.com])
+AC_INIT([uim], [UIM_VERSION], [https://github.com/uim/uim/issues])
 AC_CONFIG_MACRO_DIR([m4.generated])
 AC_CONFIG_SRCDIR([uim/uim.c])
 AC_CONFIG_HEADERS([uim/config.h])

@@ -30,7 +30,7 @@ fs = import('fs')
 cc = meson.get_compiler('c')
 
 version_components = meson.project_version().split('.')
-package_bugreport = 'uim-en@googlegroups.com'
+package_bugreport = 'https://github.com/uim/uim/issues'
 
 prefix = get_option('prefix')
 datadir = get_option('datadir')
