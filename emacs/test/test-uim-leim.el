@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t; indent-tabs-mode: nil -*-
+;;; test-uim-leim.el --- Tests of uim.el through LEIM  -*- lexical-binding: t; indent-tabs-mode: nil -*-
 ;;
 ;;  Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,8 +34,13 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
+
+;;; Commentary:
+
 ;; Uses uim through LEIM, the input methods that set-input-method and
 ;; C-\ choose from.
+
+;;; Code:
 
 (ert-deftest uim-test-leim ()
   (ert-with-test-buffer-selected ()
@@ -53,3 +58,5 @@
       (toggle-input-method))
     (should-not current-input-method)
     (should-not uim-mode)))
+
+;;; test-uim-leim.el ends here

@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t; indent-tabs-mode: nil -*-
+;;; byte-compile.el --- Check byte compiler warnings  -*- lexical-binding: t; indent-tabs-mode: nil -*-
 ;;
 ;;  Copyright (c) 2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,8 +34,12 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+;;; Commentary:
+
 ;; Byte-compiles the files given after this file and fails when the
 ;; byte compiler warns anything.
+
+;;; Code:
 
 (setq byte-compile-error-on-warn t)
 
@@ -54,3 +58,5 @@
                             directory))))
 
 (batch-byte-compile)
+
+;;; byte-compile.el ends here

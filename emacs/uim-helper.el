@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t -*-
+;;; uim-helper.el --- Helper messages for uim.el  -*- lexical-binding: t -*-
 ;;
 ;;  Copyright (c) 2006-2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,6 +34,14 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
+
+;;; Commentary:
+
+;; Exchanges the messages with the helper server of uim through
+;; uim-el-helper-agent, for example, to switch the input method from
+;; the toolbar of uim.
+
+;;; Code:
 
 (require 'uim-var)
 
@@ -146,3 +154,5 @@
 
 
 (provide 'uim-helper)
+
+;;; uim-helper.el ends here

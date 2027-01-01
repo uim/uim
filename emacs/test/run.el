@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t; indent-tabs-mode: nil -*-
+;;; run.el --- Run the tests of uim.el  -*- lexical-binding: t; indent-tabs-mode: nil -*-
 ;;
 ;;  Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,11 +34,14 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
-;; Runs the tests in this directory. Run it with the build tree's
+
+;;; Commentary:
+
+;; Runs the tests in this directory.  Run it with the build tree's
 ;; uim.el on the load path and UIM_EL_AGENT and UIM_EL_HELPER_AGENT
-;; set:
-;;
-;;   emacs -Q --batch -L emacs -l emacs/test/run.el
+;; set as "meson test" does.
+
+;;; Code:
 
 (require 'ert)
 (require 'ert-x)
@@ -94,3 +97,5 @@
   (load file nil t))
 
 (ert-run-tests-batch-and-exit)
+
+;;; run.el ends here

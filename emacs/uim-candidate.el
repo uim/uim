@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t -*-
+;;; uim-candidate.el --- Candidates for uim.el  -*- lexical-binding: t -*-
 ;;
 ;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,6 +34,13 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
+
+;;; Commentary:
+
+;; Shows the candidates of uim inline below or above the preedit, or
+;; in the echo area.
+
+;;; Code:
 
 (require 'uim-var)
 (require 'uim-util)
@@ -683,3 +690,5 @@
 
 
 (provide 'uim-candidate)
+
+;;; uim-candidate.el ends here

@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t -*-
+;;; uim-util.el --- Utilities for uim.el  -*- lexical-binding: t -*-
 ;;
 ;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,6 +34,12 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
+
+;;; Commentary:
+
+;; The utilities that the other files of uim.el use.
+
+;;; Code:
 
 ;;
 ;; Get vertical distance from beginning-of-line of the target point
@@ -310,3 +316,5 @@
     list))
 
 (provide 'uim-util)
+
+;;; uim-util.el ends here

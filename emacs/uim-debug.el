@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t -*-
+;;; uim-debug.el --- Debugging uim.el  -*- lexical-binding: t -*-
 ;;
 ;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,6 +34,13 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
+
+;;; Commentary:
+
+;; Logs the messages between uim.el and uim-el-agent to a buffer when
+;; uim-debug-enable is non-nil.
+
+;;; Code:
 
 (defvar uim-debug-enable nil)
 (defvar uim-debug-buffer nil)
@@ -79,3 +86,5 @@
       (setq uim-timestamp-list (cdr uim-timestamp-list)))))
 
 (provide 'uim-debug)
+
+;;; uim-debug.el ends here
