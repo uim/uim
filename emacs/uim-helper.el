@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t -*-
 ;;
-;;  Copyright (c) 2006-2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2006-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
@@ -34,6 +34,10 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
+
+(require 'uim-var)
+
+(declare-function uim-do-send-recv-cmd "uim" (cmd))
 
 (defun uim-helper-send-message (helperstr)
   (mapcar

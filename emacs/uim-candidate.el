@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t -*-
 ;;
-;;  Copyright (c) 2005-2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
@@ -35,9 +35,8 @@
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
 
-;; Defined in uim-var.el, which this file doesn't load. uim-echo-candidate
-;; binds it for uim-window-changed.
-(defvar uim-candidate-in-echo-region)
+(require 'uim-var)
+(require 'uim-util)
 
 ;;
 ;; Checks that the candidate list can be displayed inlinely on current window.
