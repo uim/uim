@@ -1010,14 +1010,21 @@ uim_im_context_filter_keypress(GtkIMContext *context, GdkEvent *event)
   GdkModifierType modifier_type = gdk_event_get_modifier_state(event);
 
   int ukey, umod;
-  int pass_through;
+  uim_key_event key_event;
+  gboolean filtered = FALSE;
   convert_key_event(keyval, modifier_type, &ukey, &umod);
-  if (is_release)
-    pass_through = uim_release_key(uic->uc, ukey, umod);
-  else
-    pass_through = uim_press_key(uic->uc, ukey, umod);
+  key_event = uim_key_event_new();
+  if (key_event) {
+    uim_key_event_set_press(key_event, !is_release);
+    uim_key_event_set_key(key_event, ukey);
+    uim_key_event_set_state(key_event, umod);
+    /* The XKB keycode on X11 and Wayland. */
+    uim_key_event_set_keycode(key_event, gdk_key_event_get_keycode(event));
+    filtered = uim_filter_key_event(uic->uc, key_event);
+    uim_key_event_free(key_event);
+  }
 
-  if (!pass_through)
+  if (filtered)
     return TRUE;
 
   /* The slave commits plain characters and Compose/dead key results.
