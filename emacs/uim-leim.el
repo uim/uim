@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t -*-
+;;; uim-leim.el --- LEIM input methods for uim.el  -*- lexical-binding: t -*-
 ;;
 ;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,6 +34,13 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
+
+;;; Commentary:
+
+;; Registers the input methods of uim as LEIM input methods, the input
+;; methods that set-input-method and C-\ choose from.
+
+;;; Code:
 
 (require 'uim)
 
@@ -177,3 +184,5 @@
 (uim-leim-init)
 
 (provide 'uim-leim)
+
+;;; uim-leim.el ends here

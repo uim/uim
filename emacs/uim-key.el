@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t -*-
+;;; uim-key.el --- Keys for uim.el  -*- lexical-binding: t -*-
 ;;
 ;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,6 +34,13 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
+
+;;; Commentary:
+
+;; Translates the keys of Emacs for uim and runs the commands of Emacs
+;; for the keys that uim doesn't consume.
+
+;;; Code:
 
 (require 'uim-var)
 (require 'uim-keymap)
@@ -445,3 +452,5 @@
 
 
 (provide 'uim-key)
+
+;;; uim-key.el ends here

@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t; indent-tabs-mode: nil -*-
+;;; test-uim.el --- Tests of uim-mode  -*- lexical-binding: t; indent-tabs-mode: nil -*-
 ;;
 ;;  Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,8 +34,13 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
+
+;;; Commentary:
+
 ;; Types into a buffer with uim-mode on, as a user would, and looks at
 ;; what uim.el leaves there.
+
+;;; Code:
 
 (defun uim-test-type (im keys)
   "Type KEYS into a new buffer with uim-mode on and IM.
@@ -126,3 +131,5 @@ candidates were shown, and the text once uim-mode is off again."
           (should uim-mode))
       (uim-mode 0)))
   (should (equal '(nil) uim-test-uim-mode-in-macro)))
+
+;;; test-uim.el ends here

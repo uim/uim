@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t -*-
+;;; uim-preedit.el --- Preedit for uim.el  -*- lexical-binding: t -*-
 ;;
 ;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,6 +34,12 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
+
+;;; Commentary:
+
+;; Shows the preedit of uim in the buffer.
+
+;;; Code:
 
 (require 'uim-var)
 (require 'uim-util)
@@ -134,3 +140,5 @@
 
 
 (provide 'uim-preedit)
+
+;;; uim-preedit.el ends here

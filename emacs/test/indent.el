@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t; indent-tabs-mode: nil -*-
+;;; indent.el --- Check indentation  -*- lexical-binding: t; indent-tabs-mode: nil -*-
 ;;
 ;;  Copyright (c) 2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,10 +34,14 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+;;; Commentary:
+
 ;; Fails when the files given after this file aren't indented as Emacs
 ;; indents them: it deletes the trailing whitespace, indents all the
 ;; lines and uses tabs for the indentation only when indent-tabs-mode
 ;; is non-nil.
+
+;;; Code:
 
 ;; For the indentation of the macros of ERT in the tests.
 (require 'ert-x)
@@ -77,3 +81,5 @@
       (message "%s:%d: Not indented as Emacs does" file line)))
   (setq command-line-args-left nil)
   (kill-emacs (if failed 1 0)))
+
+;;; indent.el ends here

@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t -*-
+;;; uim-var.el --- Variables for uim.el  -*- lexical-binding: t -*-
 ;;
 ;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,6 +34,13 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
+
+;;; Commentary:
+
+;; The variables that the other files of uim.el use, including the
+;; ones for customization.
+
+;;; Code:
 
 (require 'uim-version)
 
@@ -466,3 +473,5 @@ keeps the size of it when showing the candidates.")
 
 
 (provide 'uim-var)
+
+;;; uim-var.el ends here

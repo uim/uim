@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t -*-
+;;; uim.el --- Emacs uim bridge  -*- lexical-binding: t -*-
 ;;
 ;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,6 +34,14 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
+
+;;; Commentary:
+
+;; uim.el is a bridge connecting uim and Emacs.  It provides uim-mode,
+;; a minor mode to input text with the input methods of uim.  See
+;; README.md for how to use it.
+
+;;; Code:
 
 (require 'uim-var)
 (require 'uim-keymap)
@@ -1492,3 +1500,5 @@ uim mode facilitates internationalized input through the uim library."
 (run-hooks 'uim-load-hook)
 
 (provide 'uim)
+
+;;; uim.el ends here

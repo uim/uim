@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t -*-
+;;; uim-keymap.el --- Keymaps for uim.el  -*- lexical-binding: t -*-
 ;;
 ;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
@@ -34,6 +34,13 @@
 ;;  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
+
+;;; Commentary:
+
+;; Defines the keymaps that pass the keys to uim.el while uim-mode is
+;; on.
+
+;;; Code:
 
 (require 'uim-var)
 
@@ -283,3 +290,5 @@
   (run-hooks 'uim-reset-keymap-hook))
 
 (provide 'uim-keymap)
+
+;;; uim-keymap.el ends here
