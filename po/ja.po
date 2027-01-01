@@ -1,5 +1,5 @@
 # Japanese translations for uim package.
-# Copyright (C) 2003-2026, uim Project.
+# Copyright (C) 2003-2027, uim Project.
 # This file is distributed under the same license as the uim package.
 # TOKUNAGA Hiroyuki <tkng@xem.jp>, 2004.
 # YamaKen <yamaken@bp.iij4u.or.jp>, 2005.
@@ -3421,6 +3421,14 @@ msgstr "字母入力"
 #: scm/byeoru-custom.scm:141
 msgid "ESC turns off Hangul mode (for vi users)"
 msgstr "ESCキーでハングルモードをオフにする (viユーザ向け)"
+
+#: scm/byeoru-custom.scm:151
+msgid "Hangul (commit by character)"
+msgstr "ハングル (文字単位で確定)"
+
+#: scm/byeoru-custom.scm:154
+msgid "Hangul (commit by word)"
+msgstr "ハングル (単語単位で確定)"
 
 #: scm/byeoru-custom.scm:147
 msgid "Default unit of commitment is word"

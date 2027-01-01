@@ -1,5 +1,5 @@
 # Georgian translation for uim.
-# Copyright (C) 2026 uim developers.
+# Copyright (C) 2026-2027 uim developers.
 # This file is distributed under the same license as the uim package.
 # Ekaterine Papava <papava.e@gtu.ge>, 2026.
 #
@@ -3337,6 +3337,14 @@ msgstr "ჯამოს შეყვანაა"
 #: scm/byeoru-custom.scm:141
 msgid "ESC turns off Hangul mode (for vi users)"
 msgstr "ESC გამორთავს ჰანგულის რეჟიმს (vi-ის მომხმარებლებისთვის)"
+
+#: scm/byeoru-custom.scm:151
+msgid "Hangul (commit by character)"
+msgstr "ჰანგული (გადაცემა სიმბოლოს მიხედვით)"
+
+#: scm/byeoru-custom.scm:154
+msgid "Hangul (commit by word)"
+msgstr "ჰანგული (გადაცემა სიტყვის მიხედვით)"
 
 #: scm/byeoru-custom.scm:147
 msgid "Default unit of commitment is word"
