@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -1347,6 +1347,28 @@ check_helper_connection(uim_context uc)
 
 /* class functions */
 
+/* Returns TRUE if the input method handles KEY. */
+static gboolean
+filter_key(uim_context uc, GdkEventKey *key)
+{
+  uim_key_event event;
+  int kv, mod;
+  gboolean filtered;
+
+  event = uim_key_event_new();
+  if (!event)
+    return FALSE;
+  im_uim_convert_keyevent(key, &kv, &mod);
+  uim_key_event_set_press(event, key->type != GDK_KEY_RELEASE);
+  uim_key_event_set_key(event, kv);
+  uim_key_event_set_state(event, mod);
+  /* The XKB keycode on X11 and Wayland. */
+  uim_key_event_set_keycode(event, key->hardware_keycode);
+  filtered = uim_filter_key_event(uc, event);
+  uim_key_event_free(event);
+  return filtered;
+}
+
 /*
  * filter key event handler
  *
@@ -1368,16 +1390,7 @@ im_uim_filter_keypress(GtkIMContext *ic, GdkEventKey *key)
 #else
   if (TRUE) {
 #endif
-    int kv, mod;
-
-    im_uim_convert_keyevent(key, &kv, &mod);
-
-    if (key->type == GDK_KEY_RELEASE)
-      rv = uim_release_key(uic->uc, kv, mod);
-    else
-      rv = uim_press_key(uic->uc, kv, mod);
-
-    if (rv) {
+    if (!filter_key(uic->uc, key)) {
 #ifdef GDK_WINDOWING_X11
       rv = compose_handle_key(key, uic);
       if (rv)
@@ -1804,20 +1817,8 @@ im_module_list(const GtkIMContextInfo ***contexts,
 static gboolean
 key_snoop(GtkWidget *grab_widget, GdkEventKey *key, gpointer data)
 {
-  if (focused_context) {
-    int rv, kv, mod;
-
-    im_uim_convert_keyevent(key, &kv, &mod);
-
-    if (key->type == GDK_KEY_RELEASE)
-      rv = uim_release_key(focused_context->uc, kv, mod);
-    else
-      rv = uim_press_key(focused_context->uc, kv, mod);
-
-    if (rv)
-      return FALSE;
-    return TRUE;
-  }
+  if (focused_context)
+    return filter_key(focused_context->uc, key);
 
   return FALSE;
 }
@@ -1831,20 +1832,8 @@ handle_key_on_toplevel(GtkWidget *widget, GdkEventKey *event, gpointer data)
   /* GtkWindow *window = GTK_WINDOW(widget); */
 
   if (focused_context == uic) {
-    int rv, kv, mod;
-
     store_event_key(&uic->event_rec, event);
-    im_uim_convert_keyevent(event, &kv, &mod);
-
-    if (event->type == GDK_KEY_RELEASE)
-      rv = uim_release_key(focused_context->uc, kv, mod);
-    else
-      rv = uim_press_key(focused_context->uc, kv, mod);
-
-    if (rv)
-      return FALSE;
-
-    return TRUE;
+    return filter_key(focused_context->uc, event);
   }
 
   return FALSE;
