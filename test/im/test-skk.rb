@@ -297,6 +297,30 @@ class SKKTest < Test::Unit::TestCase
     assert_equal(expected, @driver.commits)
   end
 
+  sub_test_case("registration") do
+    def test_cancel
+      @driver.type("Kanji")
+      @driver.press("space", "space", "space", "C-g")
+      assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "幹事"]],
+                   preedit)
+    end
+
+    sub_test_case("skk-candidate-selection-style: 'uim") do
+      def scheme
+        super + <<~SCHEME
+          (set! skk-candidate-selection-style 'uim)
+        SCHEME
+      end
+
+      def test_cancel_then_back_to_head
+        @driver.type("Kanji")
+        @driver.press("space", "space", "space", "C-g", "x", "x")
+        assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "かんじ"]],
+                     preedit)
+      end
+    end
+  end
+
   sub_test_case("custom rule") do
     # uim-pref saves these when the composing rule type is "Custom".
     # They're changed after skk is loaded like uim-pref changes them
