@@ -84,7 +84,7 @@ if get_option('tests').allowed()
          suite: 'lint')
   endif
 endif
-install_data('README',
-             'README.ja',
+install_data('README.md',
+             'README-ja.md',
              install_dir: docdir / 'emacs',
              install_tag: 'doc')

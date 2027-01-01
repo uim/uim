@@ -1,5 +1,6 @@
 EXTRA_DIST =			\
-	README.ja		\
+	README-ja.md		\
+	README.md		\
 	meson.build		\
 	test/byte-compile.el	\
 	test/candidates.scm	\
@@ -10,7 +11,7 @@ EXTRA_DIST =			\
 
 if UIM_EL
 emacsdocdir = $(docdir)/emacs
-emacsdoc_DATA = README README.ja
+emacsdoc_DATA = README.md README-ja.md
 
 AM_CPPFLAGS =					\
 	-I$(top_builddir)/uim			\
