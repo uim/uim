@@ -178,6 +178,7 @@
 
 ;; Overwrite
 (defun uim-im-switch (&optional _im)
+  "Tell the user to use `set-input-method' instead with LEIM."
   (interactive)
   (message "uim.el: use \"M-x set-input-method\" when using LEIM"))
 

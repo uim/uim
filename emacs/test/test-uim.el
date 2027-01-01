@@ -98,6 +98,7 @@ candidates were shown, and the text once uim-mode is off again."
 ;; uim.el passes to the command, not the ones that Emacs read.
 (defvar uim-test-command-keys nil)
 (defun uim-test-record-command-keys ()
+  "Record the value of `this-command-keys'."
   (interactive)
   (setq uim-test-command-keys (this-command-keys)))
 
@@ -115,6 +116,7 @@ candidates were shown, and the text once uim-mode is off again."
 ;; uim.el already processed when the macro was defined.
 (defvar uim-test-uim-mode-in-macro nil)
 (defun uim-test-record-uim-mode ()
+  "Record the value of `uim-mode'."
   (interactive)
   (setq uim-test-uim-mode-in-macro (list uim-mode)))
 
