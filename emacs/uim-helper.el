@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t -*-
 ;;
-;;  Copyright (c) 2006-2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2006-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
@@ -77,7 +77,7 @@
       )
     )
 
-(defun uim-helper-filter (process output)
+(defun uim-helper-filter (_process output)
   (let ((inhibit-quit t))
     (setq uim-helper-message (concat uim-helper-message output))
     (uim-helper-message-processor)
@@ -85,7 +85,7 @@
   )
 
 
-(defun uim-helper-process-sentinel (proc stat)
+(defun uim-helper-process-sentinel (_proc stat)
   (message "uim-helper.el: %s" stat)
   (setq uim-el-helper-agent-process nil)
   )

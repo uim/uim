@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t -*-
 ;;
-;;  Copyright (c) 2005-2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
@@ -120,7 +120,7 @@
   (setq uim-show-im-name nil)
   (setq uim-show-im-mode nil)
 
-  (mapcar
+  (mapc
    (lambda (x)
      (let* ((name (car x))
 	    (lang (uim-get-emacs-lang name)))
@@ -169,7 +169,7 @@
 
 
 ;; Overwrite
-(defun uim-im-switch (&optional im)
+(defun uim-im-switch (&optional _im)
   (interactive)
   (message "uim.el: use \"M-x set-input-method\" when using LEIM"))
 

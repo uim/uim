@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t -*-
 ;;
-;;  Copyright (c) 2005-2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
@@ -52,7 +52,7 @@
       
       (let ((preedit-blocks preedit) block-start-point)
 
-	(mapcar
+	(mapc
 	 (lambda (x)
 	   (let ((preedit-flag (format "%s" (car x)))
 		 (preedit-str (car (cdr x))))

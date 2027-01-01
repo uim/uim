@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t -*-
 ;;
-;;  Copyright (c) 2005-2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
@@ -76,11 +76,11 @@
 ;; 
 (defun uim-unbind-mouse-event ()
 
-  (mapcar
+  (mapc
    (lambda (w)
-     (mapcar
+     (mapc
       (lambda (x)
-	(mapcar
+	(mapc
 	 (lambda (y)
 	   (let ((event (vector (append w x (list y)))))
 	     (define-key uim-mode-map event nil)

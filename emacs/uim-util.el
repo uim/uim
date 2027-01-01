@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t -*-
 ;;
-;;  Copyright (c) 2005-2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
@@ -152,8 +152,7 @@
 ;; Replace tabs and spaces.
 ;;
 (defun uim-tab-pad-space (start end)
-  (let (org lstart lend (endorg end) tabspace)
-    (setq org (point))
+  (let (lstart lend (endorg end) tabspace)
     (save-excursion
       (goto-char start)
       (catch 'line-loop
