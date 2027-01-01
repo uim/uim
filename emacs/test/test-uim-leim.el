@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t -*-
 ;;
-;;  Copyright (c) 2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
@@ -43,4 +43,13 @@
     (execute-kbd-macro (kbd "C-j k a"))
     (should (equal uim-test-ka (buffer-string)))
     (deactivate-input-method)
+    (should-not uim-mode)))
+
+;; C-\ doesn't turn on an input method in a read-only buffer.
+(ert-deftest uim-test-leim-read-only ()
+  (ert-with-test-buffer-selected ()
+    (setq buffer-read-only t)
+    (let ((default-input-method "japanese-skk-uim"))
+      (toggle-input-method))
+    (should-not current-input-method)
     (should-not uim-mode)))

@@ -1391,13 +1391,15 @@
   (add-hook 'minibuffer-exit-hook 'uim-minibuffer-exit)
 
   ;; advice to support kbd macro
-  (defadvice call-last-kbd-macro (around uim-call-last-kbd-macro activate)
-    (let ((current-uim-mode uim-mode))
-      (setq uim-mode nil)
-      (unwind-protect
-	  ad-do-it
-	(setq uim-mode current-uim-mode))))
+  (advice-add 'call-last-kbd-macro :around #'uim-call-last-kbd-macro)
   )
+
+(defun uim-call-last-kbd-macro (call-last-kbd-macro &rest args)
+  (let ((current-uim-mode uim-mode))
+    (setq uim-mode nil)
+    (unwind-protect
+	(apply call-last-kbd-macro args)
+      (setq uim-mode current-uim-mode))))
 
 
 
