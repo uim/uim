@@ -455,16 +455,18 @@ bool QUimPlatformInputContext::filterEvent(const QEvent *event)
     if (keyevent->modifiers() & Qt::KeypadModifier)
         key = keypadKey(qkey, key);
 
-    int notFiltered;
-    if (type == QEvent::KeyPress) {
-        notFiltered = uim_press_key(m_uc, key, modifier);
-        if (notFiltered)
-            return mCompose->handle_qkey(keyevent);
-    } else if (type == QEvent::KeyRelease) {
-        notFiltered = uim_release_key(m_uc, key, modifier);
-        if (notFiltered)
-            return mCompose->handle_qkey(keyevent);
-    }
+    uim_key_event uimKeyEvent = uim_key_event_new();
+    if (!uimKeyEvent)
+        return mCompose->handle_qkey(keyevent);
+    uim_key_event_set_press(uimKeyEvent, type == QEvent::KeyPress);
+    uim_key_event_set_key(uimKeyEvent, key);
+    uim_key_event_set_state(uimKeyEvent, modifier);
+    // The XKB keycode on X11 and Wayland.
+    uim_key_event_set_keycode(uimKeyEvent, keyevent->nativeScanCode());
+    bool filtered = uim_filter_key_event(m_uc, uimKeyEvent);
+    uim_key_event_free(uimKeyEvent);
+    if (!filtered)
+        return mCompose->handle_qkey(keyevent);
     return true;
 
 }
