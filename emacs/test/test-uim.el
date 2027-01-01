@@ -105,3 +105,24 @@ candidates were shown, and the text once uim-mode is off again."
         (uim-command-execute [?\C-c ?\C-t] #'uim-test-record-command-keys)
       (uim-mode 0)))
   (should (equal [?\C-c ?\C-t] uim-test-command-keys)))
+
+;; uim-mode is off while the last keyboard macro runs, for the keys that
+;; uim.el already processed when the macro was defined.
+(defvar uim-test-uim-mode-in-macro nil)
+(defun uim-test-record-uim-mode ()
+  (interactive)
+  (setq uim-test-uim-mode-in-macro (list uim-mode)))
+
+(ert-deftest uim-test-call-last-kbd-macro ()
+  (setq uim-default-im-engine "skk")
+  (setq uim-test-uim-mode-in-macro nil)
+  (ert-with-test-buffer-selected ()
+    (uim-mode 1)
+    (unwind-protect
+        (let ((last-kbd-macro [?\M-x ?u ?i ?m ?- ?t ?e ?s ?t ?- ?r ?e ?c
+                                     ?o ?r ?d ?- ?u ?i ?m ?- ?m ?o ?d ?e
+                                     return]))
+          (call-last-kbd-macro)
+          (should uim-mode))
+      (uim-mode 0)))
+  (should (equal '(nil) uim-test-uim-mode-in-macro)))

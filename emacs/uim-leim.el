@@ -66,10 +66,11 @@
 (defun uim-leim-deactivate-input-method ()
   (funcall uim-leim-deactivate-input-method-function))
 
-(defadvice toggle-input-method (around uim-toggle-input-method-around activate)
+(defun uim-toggle-input-method-around (toggle-input-method &rest args)
   (if buffer-read-only
       (not (message "uim.el: This buffer is read-only."))
-    ad-do-it))
+    (apply toggle-input-method args)))
+(advice-add 'toggle-input-method :around #'uim-toggle-input-method-around)
 
 ;; Activate function (callback?)
 ;;  all uim related LEIM input methods call this function at activation time
