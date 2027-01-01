@@ -73,7 +73,7 @@ if get_option('tests').allowed()
          timeout: 330)
   endif
 endif
-install_data('README',
-             'README.ja',
+install_data('README.md',
+             'README-ja.md',
              install_dir: docdir / 'emacs',
              install_tag: 'doc')
