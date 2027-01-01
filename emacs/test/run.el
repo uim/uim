@@ -1,6 +1,6 @@
-;; -*- lexical-binding: t -*-
+;; -*- lexical-binding: t; indent-tabs-mode: nil -*-
 ;;
-;;  Copyright (c) 2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
