@@ -1,5 +1,5 @@
 /*
-  Copyright (c) 2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -80,7 +80,7 @@ keyval_to_ukey(guint keyval)
   if (keyval >= IBUS_KEY_F1 && keyval <= IBUS_KEY_F35)
     return keyval - IBUS_KEY_F1 + UKey_F1;
   if (keyval >= IBUS_KEY_KP_0 && keyval <= IBUS_KEY_KP_9)
-    return keyval - IBUS_KEY_KP_0 + UKey_0;
+    return keyval - IBUS_KEY_KP_0 + UKey_KP_0;
   if (keyval >= IBUS_KEY_dead_grave && keyval <= IBUS_KEY_dead_horn)
     return keyval - IBUS_KEY_dead_grave + UKey_Dead_Grave;
   if (keyval >= IBUS_KEY_Kanji && keyval <= IBUS_KEY_Eisu_toggle)
@@ -132,6 +132,22 @@ keyval_to_ukey(guint keyval)
     return UKey_PreviousCandidate;
   case IBUS_KEY_Mode_switch:
     return UKey_Mode_switch;
+  case IBUS_KEY_KP_Decimal:
+    return UKey_KP_Decimal;
+  case IBUS_KEY_KP_Separator:
+    return UKey_KP_Separator;
+  case IBUS_KEY_KP_Add:
+    return UKey_KP_Add;
+  case IBUS_KEY_KP_Subtract:
+    return UKey_KP_Subtract;
+  case IBUS_KEY_KP_Multiply:
+    return UKey_KP_Multiply;
+  case IBUS_KEY_KP_Divide:
+    return UKey_KP_Divide;
+  case IBUS_KEY_KP_Equal:
+    return UKey_KP_Equal;
+  case IBUS_KEY_KP_Enter:
+    return UKey_KP_Enter;
   case IBUS_KEY_Shift_L:
     return UKey_Shift_L;
   case IBUS_KEY_Shift_R:

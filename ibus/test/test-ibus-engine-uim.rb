@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
 #
-# Copyright (c) 2026 uim Project https://github.com/uim/uim
+# Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 #
 # All rights reserved.
 #
@@ -52,6 +52,7 @@ module Keyboard
   KEYVAL_N = 0x6e
   KEYVAL_X = 0x78
   KEYVAL_RETURN = 0xff0d
+  KEYVAL_KP_ADD = 0xffab
   KEYVAL_SHIFT_L = 0xffe1
   KEYVAL_SHIFT_R = 0xffe2
   KEYVAL_CONTROL_L = 0xffe3
@@ -63,6 +64,7 @@ module Keyboard
   KEYCODE_L = 38
   KEYCODE_N = 49
   KEYCODE_X = 45
+  KEYCODE_KPPLUS = 78
   KEYCODE_LEFTCTRL = 29
   KEYCODE_LEFTSHIFT = 42
   KEYCODE_RIGHTSHIFT = 54
@@ -519,6 +521,8 @@ class TestIBusEngineUim < Test::Unit::TestCase
   KA = "\u304B"
   # Hiragana a.
   A = "\u3042"
+  # Fullwidth plus sign.
+  FULLWIDTH_PLUS = "\uFF0B"
   # SKK's labels for its latin mode and romaji input.
   DIRECT_INPUT = "\u76F4\u63A5\u5165\u529B"
   ROMAJI = "\u30ED\u30FC\u30DE\u5B57"
@@ -582,6 +586,14 @@ class TestIBusEngineUim < Test::Unit::TestCase
     assert do
       not @ibus.key(KEYVAL_RETURN, 0, RELEASE_MASK)
     end
+  end
+
+  # Keypad + is "+" for the input methods that don't tell the keypad
+  # keys.
+  def test_keypad_add
+    @ibus.control(KEYVAL_J, KEYCODE_J)
+    @ibus.type(KEYVAL_KP_ADD, KEYCODE_KPPLUS)
+    assert_equal(["commit #{FULLWIDTH_PLUS}"], @ibus.events.grep(/\Acommit /))
   end
 
   # ibus-daemon commits the preedit into the application that loses
