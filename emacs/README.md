@@ -15,13 +15,8 @@ through uim.
 
 ## Supported Emacs
 
-- GNU Emacs 20.x or later
-  - Tested on 20.7.1, 21.4.1 and 22.1.1.
-
-  NOTE: Older version such as Mule-2.3 and Emacs-19.x are
-  unsupported.
-
-  NOTE: Also, it might works on Emacs-23.x (CVS version).
+- GNU Emacs 24.4 or later
+  - Tested on 30.x.
 
 ## Quick Start
 
