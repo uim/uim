@@ -41,6 +41,7 @@ module SKKFixture
     #-# /#4#1番地/#4#1丁目/
     #がつ /月/
     125 /東京都葛飾区/
+    130 /東京都墨田区/墨田区/
     p# /#4/#4役所/
     あか /赤/
     あと /後/
@@ -1512,6 +1513,21 @@ class SKKTest < Test::Unit::TestCase
       @driver.type("3kaidaTe")
       assert_equal([[UNDERLINE, "▼"], [REVERSE | CURSOR, "３階建"], [UNDERLINE, "て"]],
                    preedit)
+    end
+
+    sub_test_case("skk-candidate-op-count: 1") do
+      def scheme
+        super + <<~SCHEME
+          (set! skk-candidate-op-count 1)
+        SCHEME
+      end
+
+      def test_candidates
+        @driver.type("/p130")
+        @driver.press("space")
+        assert_equal(["東京都墨田区", "墨田区", "東京都墨田区役所", "墨田区役所"],
+                     @driver.candidates)
+      end
     end
   end
 

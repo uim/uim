@@ -2496,7 +2496,6 @@ skk_get_nr_candidates(uim_lisp skk_dic_, uim_lisp head_, uim_lisp okuri_head_, u
 	subca = find_cand_array(skk_dic, numstr, 0, NULL, 0);
 	if (subca)
 	  nr_cands += subca->nr_cands;
-	break;
       }
     }
   }
