@@ -7,6 +7,7 @@ EXTRA_DIST = \
 	env.md \
 	helper-candwin.md \
 	helper-protocol.md \
+	input-method.md \
 	karukan.md \
 	key.md \
 	packaging.md \
@@ -36,6 +37,7 @@ docdoc_DATA = \
 	dot-uim.md \
 	env.md \
 	helper-protocol.md \
+	input-method.md \
 	karukan.md \
 	key.md \
 	packaging.md \

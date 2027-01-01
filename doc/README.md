@@ -35,6 +35,7 @@
 
 ## For developers
 
+- [input-method.md](input-method.md): How to write an input method
 - [action.md](action.md): Reference of the action handling framework for
   input method developers
 - [custom.md](custom.md): Usage of the uim-custom API for input method

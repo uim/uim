@@ -6,6 +6,7 @@ docs = [
   'dot-uim.md',
   'env.md',
   'helper-protocol.md',
+  'input-method.md',
   'karukan.md',
   'key.md',
   'packaging.md',
