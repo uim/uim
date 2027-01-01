@@ -1,16 +1,16 @@
 uimel_lispdir = datadir / 'emacs' / 'site-lisp' / 'uim-el'
 
-install_data('uim-candidate.el',
-             'uim-debug.el',
-             'uim-helper.el',
-             'uim-key.el',
-             'uim-keymap.el',
-             'uim-leim.el',
-             'uim-preedit.el',
-             'uim-util.el',
-             'uim-var.el',
-             'uim.el',
-             install_dir: uimel_lispdir)
+uimel_sources = files('uim-candidate.el',
+                      'uim-debug.el',
+                      'uim-helper.el',
+                      'uim-key.el',
+                      'uim-keymap.el',
+                      'uim-leim.el',
+                      'uim-preedit.el',
+                      'uim-util.el',
+                      'uim-var.el',
+                      'uim.el')
+install_data(uimel_sources, install_dir: uimel_lispdir)
 configure_file(input: 'uim-version.el.in',
                output: 'uim-version.el',
                configuration: {'PACKAGE_VERSION': meson.project_version()},
@@ -71,6 +71,17 @@ if get_option('tests').allowed()
          suite: 'emacs',
          # test/run.el fails the tests after 300 seconds by itself.
          timeout: 330)
+    test('uim.el-byte-compile',
+         emacs,
+         args: [
+           '-Q', '--batch',
+           '-L', meson.current_source_dir(),
+           # uim-version.el is made in the build tree.
+           '-L', meson.current_build_dir(),
+           '-l', meson.current_source_dir() / 'test' / 'byte-compile.el',
+           uimel_sources,
+         ],
+         suite: 'lint')
   endif
 endif
 install_data('README',
