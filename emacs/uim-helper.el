@@ -71,15 +71,15 @@
 
 
 (defun uim-helper-message-processor ()
-    (let (eom msg)
-      (while (setq eom (string-match "\n" uim-helper-message))
-	(setq msg (substring uim-helper-message 0 (+ eom 1)))
-	(setq uim-helper-message (substring uim-helper-message (+ eom 1)))
-	(if (> (length msg) 0)
-	    (uim-helper-handler msg))
-	)
+  (let (eom msg)
+    (while (setq eom (string-match "\n" uim-helper-message))
+      (setq msg (substring uim-helper-message 0 (+ eom 1)))
+      (setq uim-helper-message (substring uim-helper-message (+ eom 1)))
+      (if (> (length msg) 0)
+	  (uim-helper-handler msg))
       )
     )
+  )
 
 (defun uim-helper-filter (_process output)
   (let ((inhibit-quit t))
@@ -108,7 +108,7 @@
     ;; Helper messages can exceed the canonical input limit of a PTY.
     (let ((process-connection-type nil))
       (setq proc (start-process "uim-el-helper-agent"
-			        buffer uim-el-helper-agent)))
+				buffer uim-el-helper-agent)))
 
     (if (not proc)
 	(error "uim.el: Couldn't invoke uim-el-helper-agent."))
@@ -131,7 +131,7 @@
 		  (kill-process (process-name proc))
 		  (error "uim.el: uim-el-helper-agent is unreponsive.  Giving up.")))))
 	(erase-buffer)))
-	
+
 
     (set-process-filter proc 'uim-helper-filter)
 
@@ -141,7 +141,7 @@
 
     (message "uim.el: starting uim-el-helper-agent... done")
 
-    proc 
+    proc
     ))
 
 

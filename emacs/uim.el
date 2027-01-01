@@ -107,7 +107,7 @@
 
 ;;
 ;; Update default IM name of the uim-el-agent.
-;;   (for uim-im-switcher 
+;;   (for uim-im-switcher
 ;;       "Change whole desktop" and "Change this text area only")
 ;;
 (defun uim-update-default-engine (engine)
@@ -126,10 +126,10 @@
   (setq engine (car engine))
 
   (when (not (equal uim-current-im-engine engine))
-    (setq uim-current-im-engine engine) 
+    (setq uim-current-im-engine engine)
     (run-hooks 'uim-update-current-engine-hook))
 
-  ;; update current decoding code   
+  ;; update current decoding code
   (let ((newcode (uim-get-emacs-encoding uim-current-im-engine)))
     (when (not (string= newcode uim-decoding-code))
       (setq uim-decoding-code newcode)
@@ -137,7 +137,7 @@
   )
 
 
-;;	
+;;
 ;; Create new context
 ;;
 (defun uim-context-create ()
@@ -145,9 +145,9 @@
     ;; get new context ID
     (setq id (uim-get-context-id))
 
-    ;;    Default context's encoding is determined by 
-    ;;  the name of default IM 
-    (uim-do-send-recv-cmd 
+    ;;    Default context's encoding is determined by
+    ;;  the name of default IM
+    (uim-do-send-recv-cmd
      (format "%d NEW %s" id (uim-get-uim-encoding (uim-get-default-engine))))
     id))
 
@@ -178,14 +178,14 @@
 	(+ uim-communication-serial-number 1)))
 
 ;;
-;; Focused 
+;; Focused
 ;;
 (defun uim-focused ()
   (if uim-preedit-keymap-enabled
       (progn
 	;; If preedit strings and/or candidates are displayed,
 	;; other keymaps of minor-mode-map-alist should be disabled.
-	;; Since minor-mode-map-alist is not a buffer local variable, 
+	;; Since minor-mode-map-alist is not a buffer local variable,
 	;; we must re-enable the other keymaps of minor-mode-map-alist
 	;; when the focus has moved to other buffer.
 	;; So, we also need to re-disable other keymaps of minor-mode-map-alist
@@ -221,7 +221,7 @@
   ;; cleanup displayed preedit and candidate
   (setq uim-last-key-vector nil)
   (uim-process-agent-output '(("e")))
-;  (uim-reset-context)
+  ;; (uim-reset-context)
   (uim-release-context-id uim-context-id)
   (run-hooks 'uim-force-inactivate-hook)
   (if uim-mode
@@ -230,7 +230,7 @@
 
 ;;
 ;; Detect switching of current focused buffer
-;;   This function is hooked on 'post-command-hook and 
+;;   This function is hooked on 'post-command-hook and
 ;;  called after every operation
 ;;
 (defun uim-post-command ()
@@ -240,20 +240,20 @@
 
     ;; update recent bufferto detect next change
     (setq uim-recent-buffer (current-buffer))
-    
+
     ;; remove Uim focus from previous buffer
     (when (and (bufferp uim-focused-buffer)
-	     (buffer-name uim-focused-buffer))
-	(save-current-buffer
-	  (set-buffer uim-focused-buffer)
+	       (buffer-name uim-focused-buffer))
+      (save-current-buffer
+	(set-buffer uim-focused-buffer)
 	(when (and uim-initialized uim-mode)
-	    (uim-unfocused)
-	    )))
-	    
+	  (uim-unfocused)
+	  )))
+
     ;; set Uim focus to current buffer if it has Uim context
     (when (and uim-initialized uim-mode)
-	  (uim-focused)
-	  )
+      (uim-focused)
+      )
     )
   )
 
@@ -269,19 +269,19 @@
 ;; Overwrite properties of current context
 ;;
 (defun uim-prop-activate (proplist)
-  (mapcar 
+  (mapcar
    (lambda (x)
      (uim-do-send-recv-cmd (format "%d PROP %s" uim-context-id x)))
    proplist))
 
 ;;
-;; Update process encoding 
-;; 
+;; Update process encoding
+;;
 (defun uim-change-process-encoding (outcode)
   (set-process-coding-system uim-el-agent-process outcode 'iso-8859-1)
   )
 
-;; 
+;;
 ;; Get IM information from uim-im-alist
 ;;
 (defun uim-get-im-info (im field)
@@ -303,11 +303,11 @@
 
 ;;
 ;; Change IM engine.
-;; 
+;;
 (defun uim-change-im (im)
   ;; change decoding method temporarily to receive encoded IM label etc.
   (uim-change-process-encoding (uim-get-emacs-encoding im))
-  (uim-do-send-recv-cmd 
+  (uim-do-send-recv-cmd
    (format "%d CHANGE %s" uim-context-id im))
 
   (if uim-default-im-prop
@@ -315,16 +315,16 @@
 
 
 ;;
-;; Set each IM's output encoding 
+;; Set each IM's output encoding
 ;;
 (defun uim-set-encoding (im encoding)
-  (uim-do-send-recv-cmd 
+  (uim-do-send-recv-cmd
    (format "0 SETENC %s %s" im encoding)))
 
 
 
 ;;
-;; Initialize each buffer 
+;; Initialize each buffer
 ;;   Called when a context has been created
 ;;
 (defun uim-init-buffer ()
@@ -373,7 +373,7 @@
 (defun uim-mode-on ()
 
   (if uim-mode
-      (message "uim.el: uim-mode is already activated. (buffer %s)" 
+      (message "uim.el: uim-mode is already activated. (buffer %s)"
 	       (current-buffer)))
 
   ;; Initialize IM encoding
@@ -385,7 +385,7 @@
       (uim-read-char-exclusive-override))
 
   (if (not buffer-read-only)
-      (progn 
+      (progn
 
 	;; initialize context and buffer
 	(when (not uim-initialized)
@@ -413,7 +413,7 @@
 ;; Deactivate Uim
 ;;
 (defun uim-mode-off ()
-  
+
   (if (not uim-mode)
       (message "uim.el: uim-mode is already inactivated."))
 
@@ -456,8 +456,8 @@
 (defun uim-change-major-mode ()
 
   (when uim-initialized
-       (uim-unfocused)
-       (uim-delete-context))
+    (uim-unfocused)
+    (uim-delete-context))
   )
 
 
@@ -481,7 +481,7 @@
 
     (if (not proc)
 	(error "uim.el: Couldn't invoke uim-el-agent."))
-    
+
     ;; don't ask kill
     (set-process-query-on-exit-flag proc nil)
 
@@ -501,14 +501,14 @@
 		  (kill-process (process-name proc))
 		  (error "uim.el: uim-el-agent is unreponsive.  Giving up.")))))
 	(erase-buffer)))
-	
+
     (setq uim-el-agent-buffer buffer)
 
     (set-process-sentinel proc 'uim-process-sentinel)
 
     (message "uim.el: starting uim-el-agent... done")
 
-    proc 
+    proc
     ))
 
 
@@ -547,7 +547,7 @@
 ;; Update IM list
 ;;
 (defun uim-update-imlist (imlist)
-  (setq uim-im-alist 
+  (setq uim-im-alist
 	(mapcar (lambda (x)
 		  (let ((im (nth 0 x))
 			(lang-uim (nth 2 x)))
@@ -584,21 +584,21 @@
 		      (format "[%s]" uim-im-mode-str) "")))
     )
 
-  (run-hooks 'uim-update-label-hook)  
+  (run-hooks 'uim-update-label-hook)
   )
 
 
 
 ;;
 ;; Check lock status of buffer file
-;; 
+;;
 (defun uim-buffer-locked-p ()
   (if (buffer-file-name)
       (let ((locked (file-locked-p (buffer-file-name))))
 	(not (or (not locked)     ;; nil when unlocked
 		 (eq locked t))))))  ;; locked by this process
 
-	    
+
 
 ;;
 ;; Cehck the buffer is editable or not
@@ -609,12 +609,12 @@
       buffer-read-only))
 
 
-;; 
+;;
 ;; Called when the window has been resized
 ;;
 (defun uim-window-changed ()
   (let (candidate-displayed)
-  
+
     (when (and (not uim-candidate-in-echo-region)
 	       uim-candidate-displayed
 	       uim-candidate-display-inline)
@@ -631,15 +631,15 @@
 ;; Reset all uim.el buffer local variables
 ;;
 (defun uim-init-all-local-var ()
-   (mapcar
-    (lambda (x)
-      (set (car x) (cdr x)))
-    uim-local-var))
+  (mapcar
+   (lambda (x)
+     (set (car x) (cdr x)))
+   uim-local-var))
 
-;; 
-;; Sentinel of uim-el-agent 
+;;
+;; Sentinel of uim-el-agent
 ;;   STOP state is not supported yet
-;; 
+;;
 (defun uim-process-sentinel (_proc stat)
 
   (message "uim.el: %s" stat)
@@ -663,7 +663,7 @@
 
 ;;
 ;; Send command to uim-el-agent
-;; 
+;;
 (defun uim-send-cmd (cmd serial)
 
   ;; check process status and start if it's not running
@@ -676,9 +676,9 @@
 	  (set-buffer uim-el-agent-buffer)
 	  (erase-buffer))
 
-        (uim-debug (format "%s"
-                           (concat (format "%s " serial) cmd)))
-	
+	(uim-debug (format "%s"
+			   (concat (format "%s " serial) cmd)))
+
 	(process-send-string uim-el-agent-process
 			     (concat (format "%s " serial) cmd "\n"))
 	t)
@@ -719,9 +719,9 @@
 	nil))))
 
 
-;; 
+;;
 ;; Wait reply from uim-el-agent
-;;   Check serial number 
+;;   Check serial number
 ;;
 (defun uim-wait-recv (serial)
 
@@ -735,8 +735,8 @@
       (catch 'read-loop
 	(while (and (process-status uim-el-agent-process)
 		    (< (abs (- start (nth 1 (current-time))))
-		      uim-el-agent-timeout))
-	  
+		       uim-el-agent-timeout))
+
 	  (accept-process-output uim-el-agent-process 0 accept)
 
 	  (if (setq rstr (uim-get-oneline-from-buffer uim-el-agent-buffer))
@@ -749,27 +749,27 @@
     (save-current-buffer
       (set-buffer uim-el-helper-agent-buffer)
       (when (> (buffer-size) 0)
-	(setq uim-helper-message 
+	(setq uim-helper-message
 	      (concat uim-helper-message
 		      (buffer-substring 1 (point-max))))
 	(erase-buffer)))
     (set-process-filter uim-el-helper-agent-process helper-filter)
 
     (unwind-protect
-    (cond ((not (process-status uim-el-agent-process))
-	   ;; uim-el-agent is dead
-	   (message "uim.el: state of uim-el-agent has been changed (died?)"))
-	  
-	  ((not rstr)
-	   (message "uim.el: ***TIMEOUT*** no response from uim-el-agent")
-	   ;; stop uim-el-agent (uim-el-agent will be restarting on-demand)
-	   (uim-el-agent-stop uim-el-agent-process))
+	(cond ((not (process-status uim-el-agent-process))
+	       ;; uim-el-agent is dead
+	       (message "uim.el: state of uim-el-agent has been changed (died?)"))
 
-	  (t
-	   ;; received
-	   ;;   rstr: ( serial# context-id (...) )
-	   (uim-process-agent-output (cddr (read rstr)))
-	   )
+	      ((not rstr)
+	       (message "uim.el: ***TIMEOUT*** no response from uim-el-agent")
+	       ;; stop uim-el-agent (uim-el-agent will be restarting on-demand)
+	       (uim-el-agent-stop uim-el-agent-process))
+
+	      (t
+	       ;; received
+	       ;;   rstr: ( serial# context-id (...) )
+	       (uim-process-agent-output (cddr (read rstr)))
+	       )
 	      )
       (uim-helper-message-processor)
       )
@@ -805,7 +805,7 @@
 
 
 (defun uim-unfreeze-buffer ()
-  (when uim-buffer-frozen ;; avoid multiple unfreeze 
+  (when uim-buffer-frozen ;; avoid multiple unfreeze
     (setq after-change-functions uim-after-change-functions)
     (setq uim-after-change-functions nil)
 
@@ -819,7 +819,7 @@
 
     (setq uim-buffer-frozen nil)))
 
- 
+
 
 ;;
 ;; Reset some global parameters for inputted key processing
@@ -836,12 +836,13 @@
 ;; Process inputted key
 ;;
 (defun uim-process-input (&optional _arg event _reg1 _reg2)
-  (interactive (list current-prefix-arg 
+  (interactive (list current-prefix-arg
 		     last-input-event
 		     ))
 
-  (let (new-key-vector send-vector send-vector-raw
-        send issue mouse wait discard
+  (let (new-key-vector
+	send-vector send-vector-raw
+	send issue mouse wait discard
 	(critical t))
 
     (unwind-protect
@@ -860,8 +861,8 @@
 		(setq uim-prefix-arg-vector (nth 1 vector-list))
 
 		;; Workaround for FSF Emacs-20/21
-		;;  Key event beginning with C-u and terminating with 
-		;;  ESC-something invokes uim-process-input with twice 
+		;;  Key event beginning with C-u and terminating with
+		;;  ESC-something invokes uim-process-input with twice
 		;;  at a time.
 		;;  In such a case, uim.el merges these two inputs.
 		(if (not uim-merge-next)
@@ -878,15 +879,15 @@
 		  (setq uim-merge-next nil)
 		  (setq uim-translated-key-vector nil)
 		  (setq uim-untranslated-key-vector nil))
-		
+
 		))
 
 	  (setq uim-untranslated-key-vector
 		(vconcat uim-untranslated-key-vector new-key-vector))
-	  
+
 	  (let (translated-list translated map)
-	    
-	    (setq translated-list 
+
+	    (setq translated-list
 		  (uim-translate-key uim-untranslated-key-vector))
 	    (setq translated (nth 0 translated-list))
 	    (setq map (nth 1 translated-list))
@@ -897,8 +898,8 @@
 		   (setq uim-untranslated-key-vector nil))
 
 		  ((vectorp translated)
-		   (setq send t) 
-		   (setq uim-translated-key-vector 
+		   (setq send t)
+		   (setq uim-translated-key-vector
 			 (vconcat uim-translated-key-vector translated))
 		   (setq uim-untranslated-key-vector nil))
 
@@ -920,7 +921,7 @@
 		   (setq send nil))
 
 		  ((and (eventp event)
-			(memq (event-basic-type event) 
+			(memq (event-basic-type event)
 			      '(mouse-1 mouse-2 mouse-3 mouse-4 mouse-5)))
 		   (setq send nil)
 		   (setq mouse t))
@@ -936,7 +937,7 @@
 		       uim-prefix-arg)
 		   (setq send nil)
 		   (setq issue t))
-		  
+
 		  ((or (eq (car-safe (aref send-vector 0)) 'menu-bar)
 		       (eq (car-safe (aref send-vector 0)) 'tool-bar))
 		   (setq send nil)
@@ -971,13 +972,13 @@
 		  )
 
 	    (setq uim-wait-next-key nil)
-	    (uim-do-send-recv-cmd (format "%d %s" 
+	    (uim-do-send-recv-cmd (format "%d %s"
 					  uim-context-id send-vector))
 	    (setq wait uim-wait-next-key)
-		
+
 	    (when (not uim-wait-next-key)
 	      (uim-reset-input-parameter)))
-	    
+
 	  (when mouse
 	    (uim-process-mouse-event event)
 	    (uim-reset-input-parameter))
@@ -986,11 +987,11 @@
 	    (let (issue-vector-raw)
 	      (setq issue-vector-raw (vconcat uim-translated-key-vector
 					      uim-untranslated-key-vector))
-	      
+
 	      (setq uim-last-key-vector issue-vector-raw)
-      
+
 	      (setq wait
-		    (uim-process-key-vector issue-vector-raw uim-prefix-arg))  
+		    (uim-process-key-vector issue-vector-raw uim-prefix-arg))
 
 	      (when (not wait)
 		(uim-reset-input-parameter))))
@@ -1008,15 +1009,15 @@
 		  (when (setq key (with-timeout (echo-keystrokes nil)
 				    (read-key-sequence-vector nil)))
 		    (setq unread-command-events
-			  (nconc (listify-key-sequence key) 
+			  (nconc (listify-key-sequence key)
 				 unread-command-events)))
-		  
+
 		  (setq uim-keystroke-displaying (not key))))
 
 	    ;; display "ESC-" or something
 	    (if uim-keystroke-displaying
 		(let (message-log-max)
-		  (message (concat (key-description 
+		  (message (concat (key-description
 				    (vconcat uim-prefix-arg-vector
 					     uim-translated-key-vector
 					     uim-untranslated-key-vector))
@@ -1042,7 +1043,7 @@
 	      (mapc (lambda (x)
 		      (setq msg (concat msg
 					(key-description (vector x)) " ")))
-		 
+
 		    (append uim-last-key-vector nil))
 	      (message msg)))
 
@@ -1075,7 +1076,7 @@
 
 
 
-;; process return expression from uim-el-agent 
+;; process return expression from uim-el-agent
 (defun uim-process-agent-output (str)
   (catch 'process-agent-output
     (let ((inhibit-quit t)
@@ -1084,7 +1085,7 @@
 	  )
 
       (uim-debug (format "%s" str))
-      
+
       (let ((modified (buffer-modified-p)))
 
 	;; remove candidate anyway
@@ -1112,7 +1113,7 @@
        (lambda (x)
 	 (let ((rcode (car x))
 	       (rval (cdr x)))
-	
+
 	   (cond ((string= rcode "n") ;; uim returns key code
 		  (if uim-last-key-vector
 		      (setq key uim-last-key-vector)
@@ -1184,7 +1185,7 @@
 		       (insert x))
 		   (when buffer-undo-list
 		     (setq buffer-undo-list
- 			   (append (cons nil
+			   (append (cons nil
 					 (uim-delete-atom buffer-undo-list))
 				   buffer-undo-list-tmp))
 
@@ -1192,7 +1193,7 @@
 
 	       ;; disable buffer-undo temporarily
 	       (when uim-buffer-undo-list-saved
-		    
+
 		 (setq uim-buffer-undo-list
 		       (append buffer-undo-list uim-buffer-undo-list))
 		 (setq buffer-undo-list nil)
@@ -1228,12 +1229,12 @@
 			  (if translated
 			      (setq key translated)
 			    (when (uim-key-binding keytmp)
-                              (setq key keytmp)
-                              (setq have-shift t)))))
+			      (setq key keytmp)
+			      (setq have-shift t)))))
 
-                    (if (let ((this-command-keys-shift-translated have-shift))
-                          (uim-process-key-vector key uim-prefix-arg))
-                        (setq uim-wait-next-key t))
+		    (if (let ((this-command-keys-shift-translated have-shift))
+			  (uim-process-key-vector key uim-prefix-arg))
+			(setq uim-wait-next-key t))
 		    (setq keyproc-done t))
 		(when (not keyproc-done)
 		  (uim-leave-preedit-mode))
@@ -1288,7 +1289,7 @@
 	      (setq uim-candidate-vofs uim-preedit-overlap)
 	      (let ((inhibit-read-only t))
 		(uim-show-candidate candidate)))
-	  
+
 	    (uim-goto-char uim-candidate-cursor)
 
 	    (set-buffer-modified-p modified)
@@ -1309,8 +1310,8 @@
       ;; scroll buffer after candidate removed
       ;;  recenter if buffer is force scrolled at candidate displaying
       (when (and candidate-existed
-		 (not uim-candidate-displayed) 
-		 uim-window-force-scrolled) 
+		 (not uim-candidate-displayed)
+		 uim-window-force-scrolled)
 	(setq uim-window-force-scrolled nil)
 	(save-excursion
 	  (goto-char uim-window-force-scrolled-original)
@@ -1318,7 +1319,7 @@
 	(setq uim-window-force-scrolled-original nil))
 
       (if (not uim-send-recv-again)
-	  (when label 
+	  (when label
 	    (setq uim-send-recv-again t)
 	    (uim-update-im-label))
 	(setq uim-send-recv-again nil))
@@ -1344,7 +1345,7 @@
 (defun uim-init-im-encoding ()
 
   ;; set Uim side encoding to agent
-  (mapcar 
+  (mapcar
    (lambda (x)
      (let ((im (car x)))
        (uim-set-encoding im (uim-get-uim-encoding im))))
@@ -1362,7 +1363,7 @@
 (defun uim-minibuffer-exit ()
   (if (and uim-initialized
 	   uim-mode)
-	;;(uim-mode-off)
+      ;;(uim-mode-off)
       (uim-force-off)
     ))
 
@@ -1437,7 +1438,7 @@ uim mode facilitates internationalized input through the uim library."
 
   (if (not (local-variable-p 'uim-candidate-display-inline (current-buffer)))
       (make-local-variable 'uim-candidate-display-inline))
-  
+
   (if (not uim-candidate-displayed)
       (if (and arg (integerp arg))
 	  (if (> arg 0)
@@ -1485,10 +1486,9 @@ uim mode facilitates internationalized input through the uim library."
 
 
 
-;; Initialize uim.el 
+;; Initialize uim.el
 (uim-init)
 
 (run-hooks 'uim-load-hook)
 
 (provide 'uim)
-

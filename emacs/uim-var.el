@@ -45,27 +45,27 @@
 ;; is executed on the terminal (i.e. Emacs with -nw option).
 ;;
 (defvar uim-use-single-escape-on-terminal nil
-  "If the value is non-nil and preedits exist, 
-escape key code is sent immediately to Uim every time the Escape-key is 
-pressed. This value is available only when the Emacs has been executed 
-with -nw option. If the value is valid, key-bindings with Alt key 
+  "If the value is non-nil and preedits exist,
+escape key code is sent immediately to Uim every time the Escape-key is
+pressed. This value is available only when the Emacs has been executed
+with -nw option. If the value is valid, key-bindings with Alt key
 cannot be used and function keys, such as F10 or Delete, are not
 recognized correctly.
 
-If the value is nil and Emacs is running on the terminal, 
+If the value is nil and Emacs is running on the terminal,
 Escape key is mapped to ESC-ESC or M-Esc.
 
 Anyway, non-nil is unrecommended.")
 
 ;; Name of default IM engine
-;; 
+;;
 ;; Set this variable if you want to use different IM
 ;; from default IM which is defined at the Uim common
 ;; setting.
 (defvar uim-default-im-engine nil
   "IM name used by default.
 
-If you want to use different IM from default IM defined at the Uim 
+If you want to use different IM from default IM defined at the Uim
 common setting, set IM name you want to use.")
 
 
@@ -106,7 +106,7 @@ Example:
 ;; candidate display style of this buffer
 (defvar uim-candidate-display-inline nil
   "If non-nil, a candidate list is displayed below the
-preedit string in vertical direction.  Otherwise, it is 
+preedit string in vertical direction.  Otherwise, it is
 displayed at the echo area.")
 
 ;; display appendix or not
@@ -128,10 +128,10 @@ keeps the size of it when showing the candidates.")
 ;; Supported languages and encodings
 ;; ("UIM-Language" "Emacs-Language" Emacs-encoding "UIM-Encoding")
 (defvar uim-lang-code-alist
-  (list 
+  (list
    '("Japanese"              "Japanese"     euc-jp      "EUC-JP")
    (if (>= emacs-major-version 21)
-     '("Korean"              "Korean"       utf-8       "UTF-8")
+       '("Korean"              "Korean"       utf-8       "UTF-8")
      '("Korean"              "Korean"       euc-kr      "EUC-KR"))
    '("Chinese (Simplified)"  "Chinese-GB"   gb2312      "GB2312")
    '("Chinese (Traditional)" "Chinese-BIG5" big5        "BIG5")
@@ -198,7 +198,7 @@ keeps the size of it when showing the candidates.")
   "Minimum window size for displaying candidates inline.")
 
 
-;; List of IM engine 
+;; List of IM engine
 ;; (looking up with IM name and obtain its language, encoding and so on)
 (defvar uim-im-alist nil)
 
@@ -251,7 +251,7 @@ keeps the size of it when showing the candidates.")
 (defvar uim-force-inactivate-hook nil)
 ;; hook called when buffer has been initialized
 (defvar uim-buffer-init-hook nil)
-;; hook called after reset key map 
+;; hook called after reset key map
 (defvar uim-reset-keymap-hook nil)
 
 (defvar uim-update-label-hook nil)
@@ -301,7 +301,7 @@ keeps the size of it when showing the candidates.")
 
 ;; workaround for FSF Emacs-20/21
 (uim-deflocalvar uim-merge-next nil
-"If the value is non-nil, uim-process-input merges next input.")
+		 "If the value is non-nil, uim-process-input merges next input.")
 
 (uim-deflocalvar uim-prefix-arg nil "Recent current-prefix-arg value.")
 
@@ -319,7 +319,7 @@ keeps the size of it when showing the candidates.")
 
 ;; IM name label (may not equal to uim-current-im-engine)
 (uim-deflocalvar uim-im-name-str "")
-;; IM's indication ID 
+;; IM's indication ID
 (uim-deflocalvar uim-im-indication-id "")
 
 ;; IM mode indicator
@@ -332,7 +332,7 @@ keeps the size of it when showing the candidates.")
 (uim-deflocalvar uim-context-id 0)
 
 ;; IM name which is used in the buffer
-(uim-deflocalvar uim-current-im-engine nil) 
+(uim-deflocalvar uim-current-im-engine nil)
 
 ;; minor-mode status
 (uim-deflocalvar uim-mode nil)
@@ -353,7 +353,7 @@ keeps the size of it when showing the candidates.")
 
 ;; beginning point of preedit string
 (uim-deflocalvar uim-preedit-start 0)
-;; end point of preedit string 
+;; end point of preedit string
 (uim-deflocalvar uim-preedit-end 0)
 ;; cursor point of current preedit string
 (uim-deflocalvar uim-preedit-cursor 0)
@@ -394,7 +394,7 @@ keeps the size of it when showing the candidates.")
 (uim-deflocalvar uim-max-candstr 0)
 (uim-deflocalvar uim-max-candlabel 0)
 
-(uim-deflocalvar uim-candidate-page-label "") 
+(uim-deflocalvar uim-candidate-page-label "")
 (uim-deflocalvar uim-candidate-line-list '())
 
 ;; saved undo list and its valid flag

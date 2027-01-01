@@ -42,27 +42,27 @@
 ;;
 (defconst uim-mouse-modifiers
   '(
-    ()     
-    (down)   
+    ()
+    (down)
     (drag)
-    (double)  
-    (double down)  
+    (double)
+    (double down)
     (double drag)
-    (triple)  
-    (triple down)  
+    (triple)
+    (triple down)
     (triple drag)
     ))
 
 (defconst uim-generic-modifiers
   '(
-    ()     
-    (shift)   
+    ()
+    (shift)
     (control)
     (meta)
     (shift control)
     (shift meta)
     (control meta)
-    (shift control meta)  
+    (shift control meta)
     ))
 
 (defun uim-mouse-set-point (event)
@@ -75,7 +75,7 @@
 
 ;;
 ;; Bind all mouse event to nil (for GNU Emacs)
-;; 
+;;
 (defun uim-unbind-mouse-event ()
 
   (mapc
@@ -91,7 +91,7 @@
 	 '(mouse-1 mouse-2 mouse-3 mouse-4 mouse-5)))
       uim-mouse-modifiers))
    uim-generic-modifiers)
-  
+
   (define-key uim-mode-map [vertical-scroll-bar] nil)
   (define-key uim-mode-map [mode-line] nil)
   (define-key uim-mode-map [vertical-line] nil)
@@ -102,13 +102,13 @@
   (define-key uim-mode-map [delete-frame] nil)
   (define-key uim-mode-map [iconify-frame] nil)
   (define-key uim-mode-map [make-frame-visible] nil)
-  
+
 
   ;; for uim-preedit-map
   ;;  menu-bar/tool-bar operation must be avoided
   (define-key uim-preedit-map [vertical-scroll-bar] nil)
   (define-key uim-preedit-map [mode-line] nil)
-  (define-key uim-preedit-map [vertical-line] nil) 
+  (define-key uim-preedit-map [vertical-line] nil)
 
   (define-key uim-preedit-map [mouse-movement] nil)
   (define-key uim-preedit-map [scroll-bar-movement] nil)
@@ -118,12 +118,12 @@
   (define-key uim-preedit-map [make-frame-visible] nil)
 
   )
-		  
+
 
 
 ;;
 ;; Initialize keymap
-;; 
+;;
 (defun uim-init-keymap ()
 
   (setq uim-mode-map (make-sparse-keymap))
@@ -138,25 +138,25 @@
 	 (define-key uim-mode-map [t] 'uim-process-input)
 	 (define-key uim-preedit-map [t] 'uim-process-input)
 
- 	 (define-key uim-escape-map [t] 'uim-process-input)
+	 (define-key uim-escape-map [t] 'uim-process-input)
 
- 	 (define-key uim-mode-map [27] 'uim-escape-map)
- 	 (define-key uim-preedit-map [27] 'uim-escape-map)
+	 (define-key uim-mode-map [27] 'uim-escape-map)
+	 (define-key uim-preedit-map [27] 'uim-escape-map)
 
 	 (if (not window-system)
 	     (define-key uim-mode-map [27] 'uim-process-input))
 	 )
 
-	((= emacs-major-version 21) ;;; GNU Emacs-21.x 
+	((= emacs-major-version 21) ;;; GNU Emacs-21.x
 	 (define-key uim-mode-map [t] 'uim-process-input)
 	 (define-key uim-preedit-map [t] 'uim-process-input)
 
 	 (define-key uim-mode-map [27] 'uim-process-input)
 	 )
 
-        ;; GNU Emacs-22 and 23
+	;; GNU Emacs-22 and 23
 	((and (= emacs-major-version 22)
-              (= emacs-major-version 23))
+	      (= emacs-major-version 23))
 	 (define-key uim-mode-map [t] 'uim-process-input)
 	 (define-key uim-preedit-map [t] 'uim-process-input)
 
@@ -169,19 +169,19 @@
 
 	 (define-key uim-mode-map (kbd "ESC") 'uim-process-input)
 
-         (define-key uim-mode-map (kbd "C-c") nil)
-         (define-key uim-mode-map (kbd "C-x") nil)
+	 (define-key uim-mode-map (kbd "C-c") nil)
+	 (define-key uim-mode-map (kbd "C-x") nil)
 	 )
 
 	)
 
 
   (uim-unbind-mouse-event)
-  
+
   )
 
-;; 
-;; Disable other minor-mode keymaps while preedit strings or candidates 
+;;
+;; Disable other minor-mode keymaps while preedit strings or candidates
 ;; are displayed.
 ;;
 (defun uim-disable-other-minor-mode-map ()
@@ -189,7 +189,7 @@
     (setq uim-minor-mode-map-alist minor-mode-map-alist)
     (setq minor-mode-map-alist (list (assq 'uim-mode minor-mode-map-alist)))
 
-    (when (>= emacs-major-version 22) 
+    (when (>= emacs-major-version 22)
       (setq uim-emulation-mode-map-alists emulation-mode-map-alists)
       (setq emulation-mode-map-alists nil)))
   )
@@ -199,7 +199,7 @@
     (setq minor-mode-map-alist uim-minor-mode-map-alist)
     (setq uim-minor-mode-map-alist nil)
 
-    (when (>= emacs-major-version 22) 
+    (when (>= emacs-major-version 22)
       (setq emulation-mode-map-alists uim-emulation-mode-map-alists)
       (setq uim-emulation-mode-map-alists nil)))
   )
@@ -250,7 +250,7 @@
     (setq uim-preedit-keymap-enabled t))
 
   (uim-set-keymap uim-preedit-map)
-    )
+  )
 
 ;;
 ;; Unset preedit keymap
@@ -261,7 +261,7 @@
     (setq uim-preedit-keymap-enabled nil))
 
   (uim-enable-other-minor-mode-map)
-    (uim-enable-mode-keymap)
+  (uim-enable-mode-keymap)
   )
 
 
@@ -273,8 +273,8 @@
     (setq member (assq 'uim-mode minor-mode-map-alist))
     (if (and member
 	     (not (eq member (car minor-mode-map-alist))))
-	(setq minor-mode-map-alist 
-	      (cons member 
+	(setq minor-mode-map-alist
+	      (cons member
 		    (remq member minor-mode-map-alist))))))
 
 
@@ -283,5 +283,3 @@
   (run-hooks 'uim-reset-keymap-hook))
 
 (provide 'uim-keymap)
-
-
