@@ -420,9 +420,6 @@ im_uim_init_modifier_keys()
 
   g_use_custom_modifier_masks = TRUE;
 
-  if (uim_scm_c_bool(uim_scm_callf("require-dynlib", "s", "xkb")))
-    uim_scm_callf("%xkb-set-display", "p", display);
-
 #if UIM_GTK_USE_JAPANESE_KANA_KEYBOARD_HACK
   uim_x_kana_input_hack_init(display);
 #endif

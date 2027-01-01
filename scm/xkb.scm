@@ -1,6 +1,6 @@
-;;; xkb.scm: interface to X Keyboard Extension
+;;; xkb.scm: the keys of X Keyboard Extension
 ;;;
-;;; Copyright (c) 2009-2013 uim Project https://github.com/uim/uim
+;;; Copyright (c) 2009-2027 uim Project https://github.com/uim/uim
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -29,13 +29,11 @@
 ;;; SUCH DAMAGE.
 ;;;;
 
-(require-extension (srfi 1 34))
+(require-extension (srfi 1))
 
-(define xkb-plugin-ready?
-  (require-dynlib "xkb"))
-
-;; us pc104 keymap from Xkb
-(define xkb-fallback-map
+;; The keys of the "us" layout of pc104 from XKB:
+;; ((keycode xkbname (key-of-level-0 key-of-level-1 ...)) ...)
+(define xkb-us-map
   '((9 ESC (256))
     (10 AE01 (49 33))
     (11 AE02 (50 64))
@@ -135,63 +133,16 @@
     (206 SUPR (32772))
     (207 HYPR (32773))))
 
-(define xkb-map #f)
-
-(define (xkb-get-map refresh?)
-  (or (and (not refresh?) xkb-map)
-      (begin (set! xkb-map
-		   (or (and xkb-plugin-ready? (xkb-lib-get-map))
-		       (and xkb-save-map?
-			    (guard (err
-				    (else #f))
-				   (call-with-input-file xkb-map-path read)))
-		       xkb-fallback-map))
-	     xkb-map)))
-
-(define (xkb-get-groups-wrap-control)
-  (or (and xkb-plugin-ready? (xkb-lib-get-groups-wrap-control))
-      '(wrap-into-range 1)))
-
-(define (xkb-get-group)
-  (or (and xkb-plugin-ready? (xkb-lib-get-group))
-      0))
-
-(define (xkb-expand-map m groups-wrap ngroups)
-  (map (lambda (k)
-	 (let ((code-name (take k 2))
-	       (groups (cddr k)))
-	   (map (lambda (group) (append code-name group))
-		(if (eq? groups-wrap 'wrap-into-range)
-		    (take (apply circular-list groups) ngroups)
-		    (let ((fallback
-			   (if (eq? groups-wrap 'clamp-into-range)
-			       (last groups)
-			       (guard (err
-				       (else (car groups)))
-				      (list-ref groups groups-wrap)))))
-		      (append
-		       groups
-		       (make-list (- ngroups (length groups)) fallback)))))))
-       m))
-
-(define (xkb-index-single-group-map-by-ukey . group-map)
-  (fold-right
-   (lambda (k alst)
-     (let ((keycode (car k))
-	   (xkbname (cadr k))
-	   (ukeys (cddr k)))
-       (append
-	(reverse
-	 (fold
-	  (lambda (ukey alst)
-	    (let ((shift-level (if (null? alst) 0 (+ 1 (cadar alst)))))
-	      (cons (list ukey shift-level keycode xkbname) alst)))
-	  '() ukeys))
-	alst)))
-   '() group-map))
-
-(define (xkb-index-map-by-ukey m groups-wrap-control)
-  (let ((groups-wrap (car groups-wrap-control))
-	(ngroups (cadr groups-wrap-control)))
-    (apply map (cons xkb-index-single-group-map-by-ukey
-		     (xkb-expand-map m groups-wrap ngroups)))))
+;; Returns ((key shift-level keycode xkbname) ...) for the keys in M
+;; such as xkb-us-map.
+(define (xkb-index-map-by-ukey m)
+  (append-map
+   (lambda (k)
+     (let ((keycode (first k))
+	   (xkbname (second k))
+	   (ukeys (third k)))
+       (map (lambda (ukey shift-level)
+	      (list ukey shift-level keycode xkbname))
+	    ukeys
+	    (iota (length ukeys)))))
+   m))

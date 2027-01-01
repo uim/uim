@@ -111,7 +111,6 @@ curses = dependency('curses', required: get_option('fep'))
 libvterm = dependency('vterm', required: get_option('libvterm'))
 
 x11 = dependency('x11', method: 'pkg-config', required: get_option('x11'))
-have_xkb = x11.found() and cc.has_header('X11/XKBlib.h', dependencies: x11)
 
 xim_option = get_option('xim').require(x11.found(),
                                        error_message: 'X11 is needed')
@@ -644,9 +643,6 @@ if rime.found()
                          rime.get_variable(pkgconfig: 'pkgdatadir'))
 endif
 
-if have_xkb
-  config_data.set('HAVE_XKB', 1)
-endif
 # For the Compose file.
 if x11.found()
   config_data.set_quoted('XLIB_DIR',

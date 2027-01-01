@@ -145,7 +145,7 @@ option('wineime_cc',
 option('x11',
        type: 'feature',
        value: 'auto',
-       description: 'use X11 for a plugin for X Keyboard Extension and X frontends')
+       description: 'use X11 for X frontends')
 option('xim',
        type: 'feature',
        value: 'auto',
