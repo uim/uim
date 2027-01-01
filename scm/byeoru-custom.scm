@@ -1,6 +1,6 @@
 ;;; byeoru-custom.scm: Customization variables for byeoru.scm
 ;;;
-;;; Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+;;; Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -141,11 +141,33 @@
   (N_ "ESC turns off Hangul mode (for vi users)")
   (N_ "long description will be here."))
 
+(define-custom 'default-widget_byeoru_input_mode 'action_byeoru_direct
+  '(byeoru byeoru-properties)
+  (list 'choice
+	(list 'action_byeoru_direct
+	      (N_ "Direct input")
+	      (N_ "long description will be here."))
+	(list 'action_byeoru_hangulchar
+	      (N_ "Hangul (commit by character)")
+	      (N_ "long description will be here."))
+	(list 'action_byeoru_hangulword
+	      (N_ "Hangul (commit by word)")
+	      (N_ "long description will be here.")))
+  (N_ "Default input mode")
+  (N_ "long description will be here."))
+
 (define-custom 'byeoru-commit-by-word? #f
   '(byeoru byeoru-properties)
   '(boolean)
   (N_ "Default unit of commitment is word")
   (N_ "long description will be here."))
+
+;; The default input mode sets the unit when it's Hangul.
+(custom-add-hook 'byeoru-commit-by-word?
+		 'custom-activity-hooks
+		 (lambda ()
+		   (eq? default-widget_byeoru_input_mode
+			'action_byeoru_direct)))
 
 (define-custom 'byeoru-shifted-romaja-isolates-vowel? #f
   '(byeoru byeoru-properties)

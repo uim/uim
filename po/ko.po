@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Korean translations for uim package.
-# Copyright (C) 2003-2005, uim Developers.
+# Copyright (C) 2003-2027, uim Developers.
 # This file is distributed under the same license as the uim package.
 # Jae-hyeon Park <jhyeon@gmail.com>, 2005.
 #
@@ -3326,6 +3326,14 @@ msgstr "자모 입력은"
 #: scm/byeoru-custom.scm:141
 msgid "ESC turns off Hangul mode (for vi users)"
 msgstr "ESC를 누르면 영문모드로 (vi 사용자용)"
+
+#: scm/byeoru-custom.scm:151
+msgid "Hangul (commit by character)"
+msgstr "한글 (글자단위 입력)"
+
+#: scm/byeoru-custom.scm:154
+msgid "Hangul (commit by word)"
+msgstr "한글 (단어단위 입력)"
 
 #: scm/byeoru-custom.scm:147
 msgid "Default unit of commitment is word"

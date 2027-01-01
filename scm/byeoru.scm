@@ -1495,8 +1495,6 @@
 
 (define byeoru-widgets '(widget_byeoru_input_mode))
 
-(define default-widget_byeoru_input_mode 'action_byeoru_direct)
-
 (register-widget 'widget_byeoru_input_mode
 		 (activity-indicator-new byeoru-input-mode-actions)
 		 (actions-new byeoru-input-mode-actions))

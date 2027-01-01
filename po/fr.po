@@ -3341,6 +3341,14 @@ msgstr "La saisie des jamos est"
 msgid "ESC turns off Hangul mode (for vi users)"
 msgstr "Échap désactive le mode hangûl (pour les utilisateurs de vi)"
 
+#: scm/byeoru-custom.scm:151
+msgid "Hangul (commit by character)"
+msgstr "Hangûl (validation par caractère)"
+
+#: scm/byeoru-custom.scm:154
+msgid "Hangul (commit by word)"
+msgstr "Hangûl (validation par mot)"
+
 #: scm/byeoru-custom.scm:147
 msgid "Default unit of commitment is word"
 msgstr "L'unité de validation par défaut est le mot"
