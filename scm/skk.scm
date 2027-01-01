@@ -2002,11 +2002,15 @@
 	   (skk-decr-candidate-index sc))
        (if (null? (skk-get-current-candidate sc))
 	   (begin
-	     (skk-context-set-nth! sc 0)
 	     (if skk-use-recursive-learning?
 		 (begin
+                   ;; used to go back to the last candidate when the
+                   ;; registration is canceled. nth is past the last
+                   ;; candidate, so it's their number.
+                   (skk-context-set-nr-candidates! sc (skk-context-nth sc))
 		   (skk-reset-candidate-window sc)
 		   (skk-setup-child-context sc skk-child-type-editor)))
+             (skk-context-set-nth! sc 0)
 	     #t)
 	   #t)
        (if (null? (skk-context-child-context sc))
@@ -2070,7 +2074,10 @@
 	 ((eq? skk-candidate-selection-style 'ddskk-like)
 	  (im-select-candidate
 	   sc
-	   (- (skk-context-nth sc) (- (skk-normalized-candidate-op-count) 1))))))
+	   (- (skk-context-nth sc) (- (skk-normalized-candidate-op-count) 1)))))
+        ;; 0 unless the candidate window is shown, so that
+        ;; skk-decr-candidate-index can go back to the head
+        (skk-context-set-nr-candidates! sc 0))
     (skk-context-set-state! sc 'skk-state-converting)))
 
 (define skk-change-completion-index
