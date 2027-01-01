@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -139,6 +139,7 @@ public:
     void check_key(class keyEventX *);
     bool check_compose();
     int key();
+    int keycode();
     int modifier();
     KeySym xkeysym();
     int xkeystate();
@@ -148,6 +149,7 @@ public:
     void print();
 private:
     int mKey;
+    int mKeycode;
     int mModifier;
     KeySym mXKeySym;
     int mXKeyState;
