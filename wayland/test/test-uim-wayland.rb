@@ -316,6 +316,7 @@ end
 # a key can be in.
 module Keyboard
   # Linux evdev key codes, and the xkb ones are these plus 8.
+  KEY_Q = 16
   KEY_LEFT_CONTROL = 29
   KEY_A = 30
   KEY_J = 36
@@ -365,6 +366,7 @@ class Compositor
       xkb_keycodes "uim-test" {
         minimum = 8;
         maximum = 255;
+        <AD01> = #{KEY_Q + 8};
         <LCTL> = #{KEY_LEFT_CONTROL + 8};
         <AC01> = #{KEY_A + 8};
         <AC07> = #{KEY_J + 8};
@@ -391,6 +393,7 @@ class Compositor
         interpret Control_L { action = SetMods(modifiers = Control); };
       };
       xkb_symbols "uim-test" {
+        key <AD01> { type = "ALPHABETIC", [ a, A ] };
         key <LCTL> { type = "ONE_LEVEL", [ Control_L ] };
         key <AC01> { type = "ALPHABETIC", [ a, A ] };
         key <AC07> { type = "ALPHABETIC", [ j, J ] };
@@ -1624,6 +1627,40 @@ class UimWaylandTest < Test::Unit::TestCase
 
   # The input method commits with "a" and only Right Shift turns it
   # off, so the commit says which Shift the bridge handed to uim.
+  # KEY_Q types "a" as AZERTY does, and the input method gets the key
+  # at its position in "us": "q".
+  sub_test_case("keyboard layout") do
+    def default_im_name
+      "keyboard-layout"
+    end
+
+    def user_scm
+      <<-SCM
+(define (keyboard-layout-init-handler id im arg)
+  (context-new id im))
+(define (keyboard-layout-key-press-handler c key state)
+  (if (integer? key)
+      (im-commit c (charcode->string key))
+      (im-commit-raw c)))
+(define (keyboard-layout-key-release-handler c key state)
+  (im-commit-raw c))
+(set! enabled-im-list (cons 'keyboard-layout enabled-im-list))
+(register-im 'keyboard-layout "*" "UTF-8" "keyboard layout" "" #f
+             keyboard-layout-init-handler #f context-mode-handler
+             keyboard-layout-key-press-handler
+             keyboard-layout-key-release-handler
+             #f #f #f context-prop-activate-handler #f #f #f #f #f)
+(im-set-keyboard-layout! 'keyboard-layout "us")
+      SCM
+    end
+
+    def test_layout
+      @compositor.type(KEY_Q)
+      @compositor.wait_for {@compositor.commits == ["q"]}
+      assert_equal(["q"], @compositor.commits)
+    end
+  end
+
   sub_test_case("modifier key side") do
     def default_im_name
       "surrounding-text"
