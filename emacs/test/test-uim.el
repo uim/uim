@@ -1,6 +1,6 @@
 ;; -*- lexical-binding: t -*-
 ;;
-;;  Copyright (c) 2026 uim Project https://github.com/uim/uim
+;;  Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 ;;
 ;;  All rights reserved.
 ;;
@@ -88,3 +88,20 @@ candidates were shown, and the text once uim-mode is off again."
     (unwind-protect
         (should (eq 'uim-process-input (key-binding [?\M-x] t)))
       (uim-mode 0))))
+
+;; this-command-keys, which uim.el overrides, returns the keys that
+;; uim.el passes to the command, not the ones that Emacs read.
+(defvar uim-test-command-keys nil)
+(defun uim-test-record-command-keys ()
+  (interactive)
+  (setq uim-test-command-keys (this-command-keys)))
+
+(ert-deftest uim-test-command-keys ()
+  (setq uim-default-im-engine "skk")
+  (setq uim-test-command-keys nil)
+  (ert-with-test-buffer-selected ()
+    (uim-mode 1)
+    (unwind-protect
+        (uim-command-execute [?\C-c ?\C-t] #'uim-test-record-command-keys)
+      (uim-mode 0)))
+  (should (equal [?\C-c ?\C-t] uim-test-command-keys)))

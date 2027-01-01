@@ -174,9 +174,10 @@
 	(setq uim-read-char-exclusive-original nil))))
 
 
-(defun uim-command-execute (uim-key-vector &optional bind)
+(defun uim-command-execute (key-vector &optional bind)
 
-  (let (map
+  (let ((uim-key-vector key-vector)
+	map
 	(buffer (current-buffer)))
 
     (unwind-protect
