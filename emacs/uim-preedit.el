@@ -50,68 +50,68 @@
 
   ;; disregard read-only temporarily
 
-    (save-excursion
+  (save-excursion
     (setq uim-preedit-current-sentence-start nil)
-      
-      (let ((preedit-blocks preedit) block-start-point)
 
-	(mapc
-	 (lambda (x)
-	   (let ((preedit-flag (format "%s" (car x)))
-		 (preedit-str (car (cdr x))))
+    (let ((preedit-blocks preedit) block-start-point)
 
-	     ;; save point for candidate displaying before insertion
-	     ;;  i.e. head of the block
-	     (if (string-match "c" preedit-flag)
-		 (if (> (length preedit-str) 0)
-		     (setq uim-preedit-current-sentence-start (point))
-		   ;; workaround for uim-prime
-		   (setq uim-preedit-current-sentence-start
-			 block-start-point)))
-	    
-	     (setq block-start-point (point))
+      (mapc
+       (lambda (x)
+	 (let ((preedit-flag (format "%s" (car x)))
+	       (preedit-str (car (cdr x))))
 
-	     (when (> (length preedit-str) 0)
+	   ;; save point for candidate displaying before insertion
+	   ;;  i.e. head of the block
+	   (if (string-match "c" preedit-flag)
+	       (if (> (length preedit-str) 0)
+		   (setq uim-preedit-current-sentence-start (point))
+		 ;; workaround for uim-prime
+		 (setq uim-preedit-current-sentence-start
+		       block-start-point)))
 
-	       (insert preedit-str)
+	   (setq block-start-point (point))
 
-	       (let ((face (cond
-			    ((string-match "s" preedit-flag)
-			     'uim-separator-face)
-			    ((string-match "ru" preedit-flag)
-			     'uim-preedit-highlight-underline-face)
-			    ((string-match "u" preedit-flag)
-			     'uim-preedit-underline-face)
-			    ((string-match "r" preedit-flag)
-			     'uim-preedit-highlight-face)
-			    (t
-			     'uim-preedit-face))))
+	   (when (> (length preedit-str) 0)
 
-		 (put-text-property block-start-point (point) 'face face)
+	     (insert preedit-str)
 
-		 )
+	     (let ((face (cond
+			  ((string-match "s" preedit-flag)
+			   'uim-separator-face)
+			  ((string-match "ru" preedit-flag)
+			   'uim-preedit-highlight-underline-face)
+			  ((string-match "u" preedit-flag)
+			   'uim-preedit-underline-face)
+			  ((string-match "r" preedit-flag)
+			   'uim-preedit-highlight-face)
+			  (t
+			   'uim-preedit-face))))
+
+	       (put-text-property block-start-point (point) 'face face)
+
 	       )
-	      
+	     )
 
-	     ;; save point for cursor displaying after insertion
-	     (if (string-match "c" preedit-flag)
-		 (setq uim-preedit-cursor (point)))
 
-	     ;; update preedit-end
-	     (setq uim-preedit-end (point))
+	   ;; save point for cursor displaying after insertion
+	   (if (string-match "c" preedit-flag)
+	       (setq uim-preedit-cursor (point)))
 
-	     ))
-	 preedit-blocks)
-	)
+	   ;; update preedit-end
+	   (setq uim-preedit-end (point))
+
+	   ))
+       preedit-blocks)
       )
+    )
 
-    ;; if "c" flag not found in preedit 
+  ;; if "c" flag not found in preedit
   (if (not uim-preedit-current-sentence-start)
       (setq uim-preedit-current-sentence-start uim-preedit-start))
-	  (if (not uim-preedit-cursor)
+  (if (not uim-preedit-cursor)
       (setq uim-preedit-cursor uim-preedit-end))
 
-    ;; set vertical offset
+  ;; set vertical offset
   (setq uim-preedit-overlap
 	(uim-vertical-distance uim-preedit-current-sentence-start
 			       uim-preedit-cursor))
@@ -126,12 +126,11 @@
 
   (goto-char uim-preedit-start)
 
-    (save-excursion
-      ;; remove preedit string
-      (delete-region uim-preedit-start uim-preedit-end))
-    )
+  (save-excursion
+    ;; remove preedit string
+    (delete-region uim-preedit-start uim-preedit-end))
+  )
 
 
 
 (provide 'uim-preedit)
-

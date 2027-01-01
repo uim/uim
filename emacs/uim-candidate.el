@@ -48,7 +48,7 @@
        (>= (window-width) uim-candidate-minimum-width)))
 
 
-;; 
+;;
 ;; Merge formatted text into current buffer
 ;;
 (defun uim-merge-candidate ()
@@ -58,7 +58,7 @@
 
     ;; format page label
     (setq uim-candidate-page-label
-	  (concat (make-string (- maxwidth 
+	  (concat (make-string (- maxwidth
 				  (- (string-width uim-candidate-page-label) 1))
 			       (if uim-candidate-display-frame ?- 32))
 		  uim-candidate-page-label))
@@ -84,7 +84,7 @@
     (uim-tab-pad-space uim-candidate-original-start
 		       uim-candidate-original-end)
 
- 
+
     ;; update uim-candidate-start
     (let (base-ofs)
       (setq base-ofs (- (marker-position mark-base) uim-candidate-start))
@@ -96,12 +96,12 @@
 
     (save-excursion
       (uim-vertical-motion 0)
-      (setq offset 
+      (setq offset
 	    (string-width (buffer-substring (point) uim-candidate-start))))
 
     ;; if offset + maxwidth >= window-width then reduce offset
     (if (>= (+ offset maxwidth 2) (window-width))
-	(setq offset (- (- (window-width) 1) 
+	(setq offset (- (- (window-width) 1)
 			(+ maxwidth 2))))
 
 
@@ -112,10 +112,10 @@
 
       (let ((rest t)
 	    mergecount vhead linetmp padding overflow)
-	
+
 	(save-excursion
-	  (setq mergecount (uim-vertical-motion 
-			       (+ (length uim-candidate-line-list) 1))))
+	  (setq mergecount (uim-vertical-motion
+			    (+ (length uim-candidate-line-list) 1))))
 
 
 	(while rest
@@ -124,7 +124,7 @@
 		(progn
 		  ;; normal candidate line
 		  (setq candidx (nth 0 (car uim-candidate-line-list)))
-		  (setq candstr 
+		  (setq candstr
 			(uim-format-string (nth 1 (car uim-candidate-line-list))
 					   maxwidth))
 		  (setq candsel (nth 2 (car uim-candidate-line-list)))
@@ -160,39 +160,39 @@
 			    (end-of-line)
 			    (point))
 			  (marker-position mark-limit))
-		  
+
 		      ;; make new line
 		      (save-excursion
 
 			(end-of-line)
-		    
+
 			;; |ABCDEFGH\ + |___aaa__|
 			;; |IJKLMN  |
 			;;
 			;; get region from vhead to physical end
 			;;
 			;; linetmp = ABCDEFGH
-			;; 
-			(setq linetmp 
+			;;
+			(setq linetmp
 			      (truncate-string-to-width (buffer-substring vhead (point))
 							(window-width)))
 
 			;; make padding by truncating linetmp to offset size
 			;;  (add space as padding if shortage)
 			;;   witdth of padding is equal to offset
-			;; 
+			;;
 			;; padding = ABC
 			;;
 			(setq padding
 			      (truncate-string-to-width linetmp offset nil 32))
-		      
+
 			;;  overflow = GH
 			;;
 			(let ((candwidth (+ maxwidth 2)))
 
 			  (if (>= (string-width linetmp) (+ offset candwidth))
-			      (setq overflow 
-				    (truncate-string-to-width linetmp 
+			      (setq overflow
+				    (truncate-string-to-width linetmp
 							      (string-width linetmp)
 							      (+ offset candwidth) 32))
 			    (setq overflow "")))
@@ -202,24 +202,24 @@
 			  (goto-char vhead)
 			  (delete-region vhead (+ vhead (length linetmp)))
 
-			  (insert (concat padding 
+			  (insert (concat padding
 					  candstr
 					  overflow))
 			  )
-		
-			(uim-set-candidate-face candidx candsel 
+
+			(uim-set-candidate-face candidx candsel
 						(+ vhead (length padding))
 						(length candstr))
 
 
 			;; update merge-end
 			(save-excursion
-			  (end-of-line) 
-			  (setq uim-candidate-end 
-			      (if (> (marker-position mark-limit) (point))
-				  (marker-position mark-limit)
-				(point))))
-	      
+			  (end-of-line)
+			  (setq uim-candidate-end
+				(if (> (marker-position mark-limit) (point))
+				    (marker-position mark-limit)
+				  (point))))
+
 			(setq mergecount (- mergecount 1))
 			)
 		    )
@@ -228,7 +228,7 @@
 		      (uim-vertical-motion 1))
 
 		  )
-	      ;; append 
+	      ;; append
 	      (let (vhead)
 
 		(goto-char (point-max))
@@ -239,7 +239,7 @@
 				(make-string offset 32)
 				candstr))
 
-		(uim-set-candidate-face candidx candsel 
+		(uim-set-candidate-face candidx candsel
 					(+ vhead offset)
 					(length candstr))
 
@@ -248,14 +248,14 @@
 		  (setq uim-candidate-end (point)))
 
 		)))
-	    
+
 	  (if uim-candidate-line-list
 	      (setq uim-candidate-line-list
 		    (cdr uim-candidate-line-list))
 	    (setq rest nil))
 
 	  )
-	
+
 	(force-mode-line-update)
 
 	;; update cursor position
@@ -277,22 +277,22 @@
 
 (defun uim-echo-candidate (cand)
 
-  ;; display candidate in minibuffer 
+  ;; display candidate in minibuffer
   (let* ((cands "")
-	(selstart 0)
-	(page-current (format "%d" (caar cand)))
-	(page-total (format "%d" (cdar cand)))
+	 (selstart 0)
+	 (page-current (format "%d" (caar cand)))
+	 (page-total (format "%d" (cdar cand)))
 	 (cand-height 0)
 	 (displayed nil)
 	 (echo-max-height 1)
-	 (page-space (- (string-width page-total) 
+	 (page-space (- (string-width page-total)
 			(string-width page-current)))
-	 (page-label (concat (if (> page-space 0) 
+	 (page-label (concat (if (> page-space 0)
 				 (make-string page-space 32))
 			     page-current  "/" page-total " "))
 	 cands-tmp
 	 (uim-candidate-in-echo-region t)
-	)
+	 )
 
     (setq cand (cdr cand))
 
@@ -314,9 +314,9 @@
 	 )
        ) cand)
 
-    
+
     (setq cands-tmp (concat page-label cands))
-    
+
     (if (and uim-allow-resize-echo-region
 	     (>= emacs-major-version 21))
 	;; Emcas-21 or Emacs-22
@@ -327,7 +327,7 @@
 	    (insert cands-tmp)
 	    (setq cand-height (+ (uim-vertical-distance 1 (buffer-end 1)) 1))
 	    (let ((current-minibuf (window-buffer (minibuffer-window))))
-	      (set-window-buffer (minibuffer-window) 
+	      (set-window-buffer (minibuffer-window)
 				 uim-el-candidates-buffer-name)
 	      (set-buffer (window-buffer (minibuffer-window)))
 	      ;; estimate height of candidates in mini buffer
@@ -338,13 +338,13 @@
 	    (if (= (setq echo-max-height (window-height (minibuffer-window)))
 		   cand-height)
 		(setq displayed t)))))
-    
+
     (if (not displayed)
-	;; Emacs-20 or uim-allow-resize-echo-region is nil 
+	;; Emacs-20 or uim-allow-resize-echo-region is nil
 	;; or too small frame
 	(let* ((trimmed "")
-	     (page-width (string-width page-label))
-	     (cands-width (string-width cands))
+	       (page-width (string-width page-label))
+	       (cands-width (string-width cands))
 	       (candreg-width (- (- (* (window-width) echo-max-height) 1)
 				 page-width)))
 
@@ -358,57 +358,57 @@
 
 		((<= (window-width) (+ page-width 6))
 		 (setq trimmed (concat page-label
-				       (make-string 
+				       (make-string
 					(- (window-width) page-width 1)
 
 					?.))))
 
-	      ((= selstart 0)
-	       ;; | 10/134 [1.xxxxx] 2.yyyyy 3.zzzzz ...|
-	       (setq cands 
-		     (truncate-string-to-width cands
+		((= selstart 0)
+		 ;; | 10/134 [1.xxxxx] 2.yyyyy 3.zzzzz ...|
+		 (setq cands
+		       (truncate-string-to-width cands
 						 (if (> candreg-width 3)
 						     (- candreg-width 3)
-						 0)))
+						   0)))
 		 (setq trimmed
-		     (concat page-label
-			     cands
+		       (concat page-label
+			       cands
 			       (make-string (- candreg-width
-					     (string-width cands))
-					  ?.)))
+					       (string-width cands))
+					    ?.)))
 
-	       )
+		 )
 
 		((<= (string-width (substring cands selstart))
 		     (- candreg-width 3)) ;; at least 1 dot
-	       ;; | 10/134 ...yyy [3.zzzzz] 
-	       (setq cands
-		     (truncate-string-to-width cands
-					       cands-width 
-						 (+ (- cands-width 
+		 ;; | 10/134 ...yyy [3.zzzzz]
+		 (setq cands
+		       (truncate-string-to-width cands
+						 cands-width
+						 (+ (- cands-width
 						       candreg-width) 3)))
 
 		 (setq trimmed
-		     (concat page-label
-			       (make-string (- candreg-width 
-					     (string-width cands))
-					  ?.)
-			     cands)))
-	      (t
-	       ;; | 10/134 ...[3.zzzzz] ---- ...|
-	       (setq cands 
-		     (concat "..."
-			     (truncate-string-to-width (substring cands selstart)
+		       (concat page-label
+			       (make-string (- candreg-width
+					       (string-width cands))
+					    ?.)
+			       cands)))
+		(t
+		 ;; | 10/134 ...[3.zzzzz] ---- ...|
+		 (setq cands
+		       (concat "..."
+			       (truncate-string-to-width (substring cands selstart)
 							 (if (> candreg-width 6)
 							     (- candreg-width 6)
 							   0))))
 		 (setq trimmed
-		     (concat page-label
-			     cands
-			       (make-string (- candreg-width 
-					     (string-width cands))
+		       (concat page-label
+			       cands
+			       (make-string (- candreg-width
+					       (string-width cands))
 					    ?.)))))
-      (let (message-log-max)
+	  (let (message-log-max)
 	    (message trimmed))))
     )
   )
@@ -416,7 +416,7 @@
 
 ;;
 ;; Make candidate list to be displayed
-(defun uim-make-candlist (cand) 
+(defun uim-make-candlist (cand)
   ;; cand: (( <nil|t> "candlabel"  "candstr" ) ... )
 
   (let* ((i 1)
@@ -437,7 +437,7 @@
 		       candlabel))
 
 	 (setq candstr (concat candlabel "." candstr))
-	
+
 	 (catch 'truncate-loop
 	   (let (candlabelpad)
 	     (while t
@@ -445,7 +445,7 @@
 						       truncwidth nil))
 		      (width-truncated (string-width trunc))
 		      )
-		
+
 		 (setq candlist
 		       (append candlist
 			       (list
@@ -475,7 +475,7 @@
     (setq uim-candidate-line-list candlist)
     )
   )
-  
+
 
 
 ;;
@@ -483,7 +483,7 @@
 ;;
 (defun uim-set-candidate-face (index selected begin length)
   (let (face)
-    (cond 
+    (cond
      (selected
       (setq face 'uim-candidate-selected-face))
      ((= index 0)
@@ -506,7 +506,7 @@
 
   (if (< tail (point-max))
       (setq tail (+ tail 1)))
-  
+
   (overlays-in  head tail))
 
 
@@ -524,7 +524,7 @@
 		       (candlabel (nth 1 x))
 		       (candstr (nth 2 x))
 		       eom)
-		    
+
 		   ;; separate appendix (for prime...)
 		   (if (not uim-candidate-display-appendix)
 		       (when (string-match "\t" candstr)
@@ -535,23 +535,23 @@
 			     (concat (substring candstr 0 eom)
 				     " "
 				     (substring candstr (+ eom 1))))))
-   
+
 		   (list selected candlabel candstr)
 		   )
 		 ) (cdr candidate))))
-	
-  (setq uim-max-candlabel 
-	(eval (cons 'max 
+
+  (setq uim-max-candlabel
+	(eval (cons 'max
 		    (mapcar (lambda (x) (string-width (nth 1 x)))
 			    (cdr candidate)))))
 
-  ;; get max width 
-  (setq uim-max-candstr 
-	(eval (cons 'max 
+  ;; get max width
+  (setq uim-max-candstr
+	(eval (cons 'max
 		    (mapcar (lambda (x) (string-width (nth 2 x)))
 			    (cdr candidate)))))
 
-  (setq uim-candidate-page-label 
+  (setq uim-candidate-page-label
 	(format "%d/%d" (caar candidate) (cdar candidate)))
 
   (setq uim-candidate-original-start nil)
@@ -560,7 +560,7 @@
   (let ((display-inline uim-candidate-display-inline)
 	(upward-end-line nil))
 
-    (if (>= (max (+ uim-max-candlabel 6) 
+    (if (>= (max (+ uim-max-candlabel 6)
 		 (+ (string-width uim-candidate-page-label) 2))
 	    (window-width))
 	(setq display-inline nil))
@@ -570,7 +570,7 @@
 
     (if display-inline
 	(uim-make-candlist (cdr candidate)))
-  
+
 
     (if display-inline
 	(save-excursion
@@ -581,26 +581,26 @@
 			  (uim-get-window-offset)))
 		(candlines (+ 1 (length uim-candidate-line-list)))
 		ol-down dhead dtail uhead utail)
-	    
+
 	    (if (and (not (setq ol-down (uim-check-overlay
 					 (save-excursion
 					   (beginning-of-line)
 					   (setq dhead (point)))
 					 (save-excursion
-					   (uim-vertical-motion 
-					    (+ uim-candidate-vofs 
+					   (uim-vertical-motion
+					    (+ uim-candidate-vofs
 					       candlines))
 					   (end-of-line)
 					   (setq dtail (point))))))
-		     ;; 
+		     ;;
 		     (save-excursion
 		       (goto-char uim-candidate-cursor)
-		     (>= (- (- (window-height) 1) (+ winofs 1)) 
+		       (>= (- (- (window-height) 1) (+ winofs 1))
 			   (+ candlines 1))))
 
 		(progn
 		  (setq uim-show-candidate-upward nil)
-		  (setq uim-candidate-original-start dhead)		  
+		  (setq uim-candidate-original-start dhead)
 		  (setq uim-candidate-original-end dtail))
 
 	      (if (and (>= winofs candlines)
@@ -619,32 +619,32 @@
 		    (setq uim-show-candidate-upward t)
 		    (setq uim-candidate-original-start uhead)
 		    (setq uim-candidate-original-end utail))
-		
+
 		;; Scroll buffer to show all candidates
 		(if (and (not ol-down)
 			 (>= (- (window-height) 1) (+ candlines 1)))
 		    (progn
 		      (setq uim-show-candidate-upward nil)
 		      (if (not uim-window-force-scrolled-original)
-			  (setq uim-window-force-scrolled-original 
+			  (setq uim-window-force-scrolled-original
 				(window-start)))
 		      (setq uim-window-force-scrolled t)
 		      (setq uim-candidate-original-start dhead)
 		      (setq uim-candidate-original-end dtail)
 
-			(save-excursion 
-			  (goto-char uim-candidate-cursor)
-			  (recenter (- (- (- (window-height) 1) candlines) 1))))
+		      (save-excursion
+			(goto-char uim-candidate-cursor)
+			(recenter (- (- (- (window-height) 1) candlines) 1))))
 		  ;; disable inline display
 		  (setq display-inline nil)
-		  
+
 		  ))))))
 
     (if display-inline
 	;; inline candidate display mode
 	(let ((inhibit-read-only t))
 	  (uim-merge-candidate)
-	  (if uim-show-candidate-upward 
+	  (if uim-show-candidate-upward
 	      (save-excursion
 		(recenter upward-end-line)))
 	  )
@@ -663,7 +663,7 @@
       (let ((inhibit-read-only t))
 
 	;; delete region which includes candidate
-	(delete-region uim-candidate-original-start 
+	(delete-region uim-candidate-original-start
 		       uim-candidate-end)
 
 	;; restore original region
@@ -676,9 +676,9 @@
     ;; clear minibuffer
     (let (message-log-max)
       (message nil))
-   
+
     )
-  
+
   )
 
 

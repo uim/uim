@@ -35,7 +35,7 @@
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
 
-;; 
+;;
 ;; Get vertical distance from beginning-of-line of the target point
 ;; to the line of target.
 ;;
@@ -46,18 +46,18 @@
       (beginning-of-line)
       (setq base (point))
       (catch 'rv-loop
-	(while t 
+	(while t
 	  (goto-char base)
 	  ;; move i lines from beginning-of-line
 	  (when (> i (vertical-motion i))
-	      ;; reach end-of-buffer 
+	    ;; reach end-of-buffer
 	    (setq i (- i 1))
 	    (throw 'rv-loop t))
 	  (when (= (point) target)
-	      ;; reach the target point
+	    ;; reach the target point
 	    (throw 'rv-loop t))
 	  (when (> (point) target)
-	      ;; over the target point
+	    ;; over the target point
 	    (setq i (- i 1))
 	    (throw 'rv-loop t))
 	  (setq i (+ i 1)))))
@@ -76,7 +76,7 @@
     (- dist2 dist1)))
 
 
-;; 
+;;
 ;; My vertical-motion
 ;;   workaround to avoid Emacs-21.x vertical-motion bug
 ;;
@@ -102,25 +102,25 @@
 ;;   The blank appears when a double-width character is
 ;;   inserted into the last one-character-space of the
 ;;   screen-line. (Emacs-21.x with X11 only?)
-;; 
+;;
 (defun uim-pad-space (start end)
   (let (strtmp pad (cnt 0) wwidth)
     (if (and window-system
-             (>= emacs-major-version 21))
-        (setq wwidth (window-width))
+	     (>= emacs-major-version 21))
+	(setq wwidth (window-width))
       (setq wwidth (- (window-width) 1)))
 
     (save-excursion
       (while (> (string-width (setq strtmp (buffer-substring start end)))
-                wwidth)
-        (setq strtmp (truncate-string-to-width strtmp wwidth))
-        (setq pad (- wwidth (string-width strtmp)))
-        (setq cnt (+ cnt pad))
-        (goto-char (+ start (length strtmp)))
+		wwidth)
+	(setq strtmp (truncate-string-to-width strtmp wwidth))
+	(setq pad (- wwidth (string-width strtmp)))
+	(setq cnt (+ cnt pad))
+	(goto-char (+ start (length strtmp)))
 	(insert-before-markers (make-string pad 32))
-        (setq start (point))
-        (setq end (+ end pad))
-        ))
+	(setq start (point))
+	(setq end (+ end pad))
+	))
     cnt))
 
 
@@ -144,7 +144,7 @@
 	(delete-char 1)
 	(setq end (+ end tabwidth (- 1) ))
 	))
-    cnt)) 
+    cnt))
 
 
 
@@ -156,23 +156,23 @@
     (save-excursion
       (goto-char start)
       (catch 'line-loop
-        (while (< (point) end)
-          (setq lstart (point))
-          (save-excursion
-            (end-of-line)
-            (if (> (point) end)
-                (setq lend end)
-              (setq lend (point))))
-          (setq tabspace (uim-replace-tab lstart lend))
-          (setq end (+ end tabspace ))
-          (setq lend (+ lend tabspace))
-          (setq end (+ end (uim-pad-space lstart lend)))
-          ;; fix lstart
-          (end-of-line)
-          (if (and (> (point-max) (point)) ;; not end of buffer
-                   (< (point) end)) ;; not goal
-              (forward-char 1)
-            (throw 'line-loop t)))))
+	(while (< (point) end)
+	  (setq lstart (point))
+	  (save-excursion
+	    (end-of-line)
+	    (if (> (point) end)
+		(setq lend end)
+	      (setq lend (point))))
+	  (setq tabspace (uim-replace-tab lstart lend))
+	  (setq end (+ end tabspace ))
+	  (setq lend (+ lend tabspace))
+	  (setq end (+ end (uim-pad-space lstart lend)))
+	  ;; fix lstart
+	  (end-of-line)
+	  (if (and (> (point-max) (point)) ;; not end of buffer
+		   (< (point) end)) ;; not goal
+	      (forward-char 1)
+	    (throw 'line-loop t)))))
     (- end endorg)))
 
 
@@ -199,9 +199,9 @@
 		(setq new (append new (list target add)))
 	      (setq new (append new (list (car lst)))))
 
-	  (setq new (append new (list (uim-list-search-append 
-				       (car lst) 
-				       target 
+	  (setq new (append new (list (uim-list-search-append
+				       (car lst)
+				       target
 				       add))))))
       (if (listp lst)
 	  (setq lst (cdr lst))
@@ -216,16 +216,16 @@
   (let ((new '()) newtmp)
     (while lst
       (if (nlistp lst)
-          (setq new (append new lst))
-        (if (nlistp (car lst))
-            (unless (eq (car lst) target)
-              (setq new (append new (list (car lst)))))
-          (setq newtmp (uim-list-search-delete (car lst) target))
-          (if (not (equal newtmp nil))
-              (setq new (append new (list newtmp))))))
+	  (setq new (append new lst))
+	(if (nlistp (car lst))
+	    (unless (eq (car lst) target)
+	      (setq new (append new (list (car lst)))))
+	  (setq newtmp (uim-list-search-delete (car lst) target))
+	  (if (not (equal newtmp nil))
+	      (setq new (append new (list newtmp))))))
       (if (listp lst)
-          (setq lst (cdr lst))
-        (setq lst nil )))
+	  (setq lst (cdr lst))
+	(setq lst nil )))
     new))
 
 
@@ -301,9 +301,9 @@
   (uim-get-vector-from-head vec 1))
 
 (defun uim-delete-atom (list)
-  (if (and list 
+  (if (and list
 	   (not (atom list)))
-      (if (and (car list) 
+      (if (and (car list)
 	       (atom (car list)))
 	  (uim-delete-atom (cdr list))
 	(cons (car list) (uim-delete-atom (cdr list))))

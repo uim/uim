@@ -39,27 +39,27 @@
 (require 'uim-keymap)
 (require 'uim-util)
 
-;; 
+;;
 ;; Get last one stroke from keyvector
 ;;
 (defun uim-last-onestroke-key (keyvec)
   (let ((len (length keyvec)))
     (cond ((= len 1)
- 	   keyvec 
+	   keyvec
 	   )
- 	  ((>= len 2)
- 	   (let ( (last2 (aref keyvec (- len 2)) )
- 		  (last (aref keyvec (- len 1)) ) )
- 	     (if (eq last2 27)
- 		 (vector last2 last)
- 	       (vector last)))))))
+	  ((>= len 2)
+	   (let ( (last2 (aref keyvec (- len 2)) )
+		  (last (aref keyvec (- len 1)) ) )
+	     (if (eq last2 27)
+		 (vector last2 last)
+	       (vector last)))))))
 
 
 ;;
 ;; Get original key-mapped function
 ;;
 (defun uim-key-binding (vec &optional translation)
-  (let (bind 
+  (let (bind
 	(mode uim-mode))
     (unwind-protect
 	(progn
@@ -95,7 +95,7 @@
 
 ;;
 ;; Combine continuous self-insert-commands
-;; 
+;;
 (defun uim-concat-undo ()
 
   (if (and (listp buffer-undo-list)
@@ -120,7 +120,7 @@
 		  )
 		))))
     (setq uim-undo-stacking nil))
-  (undo-boundary) 
+  (undo-boundary)
   )
 
 
@@ -134,7 +134,7 @@
 	(setq uim-this-command-keys-original
 	      (symbol-function 'this-command-keys))
 	(eval
-	 `(fset 'this-command-keys 
+	 `(fset 'this-command-keys
 		'(lambda ()
 		   ,doc
 		   (if (and (boundp 'uim-key-vector) uim-key-vector)
@@ -161,7 +161,7 @@
 		   ,doc
 		   (if (and (boundp 'uim-key-vector) uim-key-vector)
 		       (let (executing-macro)
-			 (funcall uim-read-char-exclusive-original 
+			 (funcall uim-read-char-exclusive-original
 				  prompt inherit-input-method))
 		     (funcall uim-read-char-exclusive-original))))))))
 
@@ -193,7 +193,7 @@
 
 	  (setq last-command-event
 		(aref (uim-get-vector-from-tail uim-key-vector 1) 0))
-	  
+
 	  ;; backup current keymap of uim-mode
 	  (setq map (uim-disable-keymap))
 
@@ -209,9 +209,9 @@
 	      (uim-concat-undo)
 	    (uim-flush-concat-undo)))
 
-      (if (and buffer 
+      (if (and buffer
 	       (buffer-live-p buffer))
-	  (progn 
+	  (progn
 	    (set-buffer buffer)
 	    ;; restore keymap of uim-mode
 	    (uim-set-keymap map)
@@ -223,7 +223,7 @@
 
 (defun uim-blink-match (char)
 
-  (when 
+  (when
       (= ?\) (char-syntax char))
     (blink-matching-open))
   )
@@ -241,7 +241,7 @@
 
 ;;
 ;; Process the key vector returned from Uim.
-;; 
+;;
 (defun uim-process-key-vector (key-vector &optional count)
 
   (let ((bind (uim-key-binding key-vector t))
@@ -249,7 +249,7 @@
 	vtmp
 	continue
 	)
-    
+
     ;; for transient-mark-mode
     (setq deactivate-mark nil)
 
@@ -275,7 +275,7 @@
 
 	      (t
 	       (setq undef key-vector)))
-      
+
       (when undef
 	(uim-flush-concat-undo)
 	(undefined)
@@ -304,23 +304,23 @@
 ;; remove Shift modifier from key vector
 ;;
 (defun uim-remove-shift (input-vector)
-  (vconcat (mapcar 
-	   (lambda (x)
-	     (if (and (integerp x)
-		      (/= (logand (ash 1 25) x) 0))
-		 (logand (lognot (ash 1 25)) x)
-	       (let ((key-str (format "%s" x)))
-		 (if (string-match "S-" key-str)
-		     (read (replace-match "" nil nil
-					  key-str))
-		   x))))
-	   (append input-vector nil))))
+  (vconcat (mapcar
+	    (lambda (x)
+	      (if (and (integerp x)
+		       (/= (logand (ash 1 25) x) 0))
+		  (logand (lognot (ash 1 25)) x)
+		(let ((key-str (format "%s" x)))
+		  (if (string-match "S-" key-str)
+		      (read (replace-match "" nil nil
+					   key-str))
+		    x))))
+	    (append input-vector nil))))
 
 
 (defun uim-is-single-escape (keyvec)
   (or (equal keyvec [27])
       (equal keyvec [escape])))
-	 
+
 
 (defun uim-is-start-with-escape (keyvec)
   (uim-is-single-escape (vector (aref keyvec 0))))
@@ -335,7 +335,7 @@
 (defun uim-separate-prefix-vector (key-vector)
   (let (key-vector-prefix key-vector-main)
     (setq key-vector-main (uim-last-onestroke-key key-vector))
-    (setq key-vector-prefix 
+    (setq key-vector-prefix
 	  (uim-get-vector-from-head key-vector
 				    (- (length key-vector)
 				       (length key-vector-main))))
@@ -347,9 +347,10 @@
 
 ;;
 ;; get this-command-keys with symbol lists vector
-;; 
+;;
 (defun uim-translate-key (input-vector)
-  (let (translated-vector map 
+  (let (translated-vector
+	map
 	(input-vector-main input-vector)
 	(input-vector-prefix nil)
 	translated bind)
@@ -358,7 +359,7 @@
       (while input-vector-main
 
 	(setq bind (uim-key-binding input-vector-main))
-	  
+
 	(if (and bind
 		 (not (integerp bind)))
 	    (progn
@@ -369,11 +370,11 @@
 	  (if (boundp 'input-decode-map)
 	      (setq translated (lookup-key input-decode-map
 					   input-vector-main)))
-	  
+
 	  (if (and (or (not translated)
 		       (integerp translated))
 		   (boundp 'local-function-key-map))
-	      (setq translated (lookup-key local-function-key-map 
+	      (setq translated (lookup-key local-function-key-map
 					   input-vector-main)))
 
 	  (if (or (not translated)
@@ -394,7 +395,7 @@
 
 		((vectorp translated)
 		 ;; vector ... replace immediately
-		 (setq translated-vector 
+		 (setq translated-vector
 		       (vconcat input-vector-prefix translated))
 		 (throw 'fmap-loop t))
 
@@ -410,7 +411,7 @@
 
 		 (if uim-keystroke-displaying
 		     (let (message-log-max)
-		       (message (concat (key-description 
+		       (message (concat (key-description
 					 (vconcat uim-prefix-arg-vector
 						  input-vector))
 					"-")))
@@ -420,11 +421,11 @@
 		       (vconcat input-vector-prefix (funcall translated nil)))
 
 		 (throw 'fmap-loop t))
-		
+
 		((stringp translated)
 		 ;; string ... replace
 		 (setq translated-vector
-		       (char-to-string (aref translated 
+		       (char-to-string (aref translated
 					     (- (length translated) 1))))
 		 (throw 'fmap-loop t))
 		))
@@ -435,13 +436,12 @@
 
 	(setq input-vector-main
 	      (uim-vector-cdr input-vector-main))) ;; end of while
-      
+
       (setq translated-vector nil)) ;; end of catch
-    
+
     (list translated-vector map))
   )
 
 
 
 (provide 'uim-key)
-

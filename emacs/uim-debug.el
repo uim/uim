@@ -35,7 +35,7 @@
 ;;  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;;
 
-(defvar uim-debug-enable nil) 
+(defvar uim-debug-enable nil)
 (defvar uim-debug-buffer nil)
 (defconst uim-debug-buffer-name "uim-debug")
 
@@ -79,4 +79,3 @@
       (setq uim-timestamp-list (cdr uim-timestamp-list)))))
 
 (provide 'uim-debug)
-

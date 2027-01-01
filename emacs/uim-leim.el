@@ -135,14 +135,14 @@
 		 (cons (cons im name) uim-leim-inputmethod-alist))))))
    uim-im-alist)
 
-  (add-hook 'uim-update-default-engine-hook 
+  (add-hook 'uim-update-default-engine-hook
 	    (lambda ()
 	      (if (boundp 'default-input-method)
 		  (setq default-input-method
 			(uim-leim-make-im-name
 			 uim-default-im-engine)))))
 
-  (add-hook 'uim-update-current-engine-hook 
+  (add-hook 'uim-update-current-engine-hook
 	    (lambda ()
 	      (if (and (boundp 'current-input-method)
 		       current-input-method)
@@ -155,13 +155,13 @@
 		(uim-leim-deactivate-input-method)
 		(message "uim.el: LEIM inactivated"))))
 
-  (add-hook 'uim-buffer-init-hook 
+  (add-hook 'uim-buffer-init-hook
 	    (lambda ()
 	      (add-hook 'change-major-mode-hook
 			'uim-leim-deactivate-input-method nil t)))
 
-  ;; 
-  ;;uim-leim-update-label 
+  ;;
+  ;;uim-leim-update-label
   (add-hook 'uim-update-label-hook
 	    (lambda ()
 	      (uim-leim-update-label)))
@@ -175,5 +175,5 @@
   (message "uim.el: use \"M-x set-input-method\" when using LEIM"))
 
 (uim-leim-init)
-  
+
 (provide 'uim-leim)
