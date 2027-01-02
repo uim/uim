@@ -120,9 +120,6 @@ if get_option('tests').allowed()
            'CURSOR_SHAPE_XML': wayland_cursor_shape_xml,
            'WAYLAND_XML': wayland_core_xml,
          },
-         suite: 'wayland',
-         # It runs uim-wayland for each test case and takes about two
-         # minutes.
-         timeout: 300)
+         suite: 'wayland')
   endif
 endif
