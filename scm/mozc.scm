@@ -1,6 +1,6 @@
 ;;; mozc.scm: Mozc for uim.
 ;;;
-;;; Copyright (c) 2010-2026 uim Project https://github.com/uim/uim
+;;; Copyright (c) 2010-2027 uim Project https://github.com/uim/uim
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -758,46 +758,46 @@
                      (mozc-set-mode mc mode))))
 
 (mozc-register-input-mode-action 'action_mozc_hiragana
-                                 '(ja_hiragana
-                                   "あ"
-                                   "ひらがな"
-                                   "ひらがな入力モード")
+                                 (list 'ja_hiragana
+                                       "あ"
+                                       (N_ "Hiragana")
+                                       (N_ "Hiragana input mode"))
                                  mozc-type-hiragana)
 
 (mozc-register-input-mode-action 'action_mozc_katakana
-                                 '(ja_katakana
-                                   "ア"
-                                   "カタカナ"
-                                   "カタカナ入力モード")
+                                 (list 'ja_katakana
+                                       "ア"
+                                       (N_ "Katakana")
+                                       (N_ "Katakana input mode"))
                                  mozc-type-katakana)
 
 (mozc-register-input-mode-action 'action_mozc_halfkana
-                                 '(ja_halfkana
-                                   "ｱ"
-                                   "半角カタカナ"
-                                   "半角カタカナ入力モード")
+                                 (list 'ja_halfkana
+                                       "ｱ"
+                                       (N_ "Halfwidth Katakana")
+                                       (N_ "Halfwidth Katakana input mode"))
                                  mozc-type-halfkana)
 
 (mozc-register-input-mode-action 'action_mozc_halfwidth_alnum
-                                 '(ja_halfwidth_alnum
-                                   "a"
-                                   "半角英数"
-                                   "半角英数入力モード")
+                                 (list 'ja_halfwidth_alnum
+                                       "a"
+                                       (N_ "Halfwidth Alphanumeric")
+                                       (N_ "Halfwidth Alphanumeric input mode"))
                                  mozc-type-halfwidth-alnum)
 
 (mozc-register-input-mode-action 'action_mozc_fullwidth_alnum
-                                 '(ja_fullwidth_alnum
-                                   "Ａ"
-                                   "全角英数"
-                                   "全角英数入力モード")
+                                 (list 'ja_fullwidth_alnum
+                                       "Ａ"
+                                       (N_ "Fullwidth Alphanumeric")
+                                       (N_ "Fullwidth Alphanumeric input mode"))
                                  mozc-type-fullwidth-alnum)
 
 (register-action 'action_mozc_direct
 		 (lambda (mc)
-                   '(ja_direct
-                      "-"
-                      "直接入力"
-                      "直接(無変換)入力モード"))
+                   (list 'ja_direct
+                         "-"
+                         (N_ "Direct input")
+                         (N_ "Direct input mode")))
 		 (lambda (mc)
 		   (not (mozc-context-on mc)))
 		 (lambda (mc)
@@ -813,17 +813,17 @@
                      (mozc-set-input-rule mc rule))))
 
 (mozc-register-input-rule-action 'action_mozc_roma
-                                 '(ja_romaji
-                                   "Ｒ"
-                                   "ローマ字"
-                                   "ローマ字入力モード")
+                                 (list 'ja_romaji
+                                       "Ｒ"
+                                       (N_ "Romaji")
+                                       (N_ "Romaji input mode"))
                                  mozc-input-rule-roma)
 
 (mozc-register-input-rule-action 'action_mozc_kana
-                                 '(ja_kana
-                                   "か"
-                                   "かな"
-                                   "かな入力モード")
+                                 (list 'ja_kana
+                                       "か"
+                                       (N_ "Kana")
+                                       (N_ "Kana input mode"))
                                  mozc-input-rule-kana)
 
 (register-action 'action_mozc_tool_selector
