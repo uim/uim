@@ -98,6 +98,49 @@ foo does ...
 
 The changes are described below in most recently updated order.
 
+## The xkb plugin is removed
+
+- Affects: IM developers, Bridge developers, Users
+- Updates: Scheme API, Plugin, Custom
+- Version: 2.0.2
+- Revision:
+- Date: 2027-01-01
+- Modifier: Sutou Kouhei
+- Related: #145
+- URL:
+
+Changes:
+
+```text
+(removed) xkb plugin
+(removed) %xkb-set-display
+(removed) %xkb-open-display
+(removed) xkb-lib-display-ready?
+(removed) xkb-lib-get-map
+(removed) xkb-lib-get-groups-wrap-control
+(removed) xkb-lib-get-group
+(removed) xkb-plugin-ready?
+(removed) xkb-get-map
+(removed) xkb-get-groups-wrap-control
+(removed) xkb-get-group
+(removed) xkb-expand-map
+(removed) xkb-index-single-group-map-by-ukey
+(renamed) xkb-fallback-map -> xkb-us-map
+(modified) xkb-index-map-by-ukey
+(removed) xkb-save-map?
+(removed) xkb-map-path
+```
+
+The xkb plugin read the keyboard layout that the user uses from X
+Keyboard Extension with the X display that a bridge passed by
+%xkb-set-display. Its only user, uim-byeoru, gets the keys in the "us"
+layout by their keycodes with im-set-keyboard-layout! now, so it's
+removed with the settings to save the layout to a file.
+
+xkb-us-map has the keys of the "us" layout as xkb-fallback-map had for
+im-set-keyboard-layout! and uim-byeoru. xkb-index-map-by-ukey takes
+only the map now because it has a group.
+
 ## Key events can have more about the keys such as keycodes
 
 - Affects: IM developers, Bridge developers

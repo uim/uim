@@ -190,8 +190,7 @@
   (remove (lambda (elt)
 	    (let ((shift-level (second elt)))
 	      (> shift-level 1)))
-	  (car (xkb-index-map-by-ukey xkb-fallback-map
-				      '(wrap-into-range 1)))))
+	  (xkb-index-map-by-ukey xkb-us-map)))
 
 (define (byeoru-lookup-key key)
   (assv key byeoru-us-keys))

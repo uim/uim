@@ -1,7 +1,7 @@
 /*
 
   Copyright (c) 2004-2005 Kazuki Ohta <mover@hct.zaq.ne.jp>
-  Copyright (c) 2005-2026 uim Project https://github.com/uim/uim
+  Copyright (c) 2005-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -68,6 +68,7 @@
 
 QUimInfoManager *UimInputContextPlugin::infoManager = 0;
 
+#if UIM_QT_USE_JAPANESE_KANA_KEYBOARD_HACK
 // nullptr when the application doesn't run on X11, on Wayland for instance.
 static Display *x11Display()
 {
@@ -80,6 +81,7 @@ static Display *x11Display()
     return nullptr;
 #endif
 }
+#endif
 
 
 UimInputContextPlugin::UimInputContextPlugin()
@@ -133,12 +135,8 @@ void UimInputContextPlugin::uimInit()
         if (!infoManager)
             infoManager = new QUimInfoManager();
 
-        Display *display = x11Display();
-        if (display
-            && uim_scm_c_bool(uim_scm_callf("require-dynlib", "s", "xkb")))
-            uim_scm_callf("%xkb-set-display", "p", display);
-
 #if UIM_QT_USE_JAPANESE_KANA_KEYBOARD_HACK
+        Display *display = x11Display();
         if (display)
             uim_x_kana_input_hack_init(display);
 #endif

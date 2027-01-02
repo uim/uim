@@ -155,10 +155,6 @@ if anthy_plugin.found() and not anthy_static
   plugin_definitions += [['anthy', ['anthy.c'], [], [anthy_plugin]]]
 endif
 optional_plugins += {'anthy': anthy_plugin.found()}
-if have_xkb
-  plugin_definitions += [['xkb', ['uim-xkb.c'], [libuim_x_util], [x11]]]
-endif
-optional_plugins += {'xkb': have_xkb}
 if m17nlib.found()
   plugin_definitions += [['m17nlib', ['m17nlib.c'], [], [m17nlib]]]
 endif

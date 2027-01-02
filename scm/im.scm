@@ -572,7 +572,7 @@
   (and (equal? layout "us")
        (begin
          (require "xkb.scm")
-         xkb-fallback-map)))
+         xkb-us-map)))
 
 ;; Returns the key that the key of KEYCODE types in LAYOUT with or
 ;; without Shift, or #f.

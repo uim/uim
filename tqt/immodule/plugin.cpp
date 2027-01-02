@@ -1,6 +1,6 @@
 /*
 
-Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 
 All rights reserved.
 
@@ -125,9 +125,6 @@ UimInputContextPlugin::uimInit()
     if ( !uim_counted_init() ) {
         if (!infoManager)
             infoManager = new QUimInfoManager();
-
-	if (uim_scm_c_bool(uim_scm_callf("require-dynlib", "s", "xkb")))
-	    uim_scm_callf("%xkb-set-display", "p", tqt_xdisplay());
 
 #if UIM_TQT_USE_JAPANESE_KANA_KEYBOARD_HACK
 	uim_x_kana_input_hack_init(tqt_xdisplay());
