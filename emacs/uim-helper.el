@@ -119,7 +119,7 @@
 				buffer uim-el-helper-agent)))
 
     (if (not proc)
-	(error "uim.el: Couldn't invoke uim-el-helper-agent."))
+	(error "uim.el: Couldn't invoke uim-el-helper-agent"))
 
     (set-process-query-on-exit-flag proc nil)
 
@@ -137,7 +137,7 @@
 	    (if (<= patience 0)
 		(progn
 		  (kill-process (process-name proc))
-		  (error "uim.el: uim-el-helper-agent is unreponsive.  Giving up.")))))
+		  (error "uim.el: Gave up waiting for uim-el-helper-agent")))))
 	(erase-buffer)))
 
 

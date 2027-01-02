@@ -488,7 +488,7 @@
     (setq proc (start-process "uim-el-agent" buffer uim-el-agent))
 
     (if (not proc)
-	(error "uim.el: Couldn't invoke uim-el-agent."))
+	(error "uim.el: Couldn't invoke uim-el-agent"))
 
     ;; don't ask kill
     (set-process-query-on-exit-flag proc nil)
@@ -507,7 +507,7 @@
 	    (if (<= patience 0)
 		(progn
 		  (kill-process (process-name proc))
-		  (error "uim.el: uim-el-agent is unreponsive.  Giving up.")))))
+		  (error "uim.el: Gave up waiting for uim-el-agent")))))
 	(erase-buffer)))
 
     (setq uim-el-agent-buffer buffer)
