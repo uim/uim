@@ -2788,7 +2788,7 @@ msgstr "半角英数"
 #: scm/canna-custom.scm:151 scm/google-cgiapi-jp-custom.scm:151
 #: scm/mozc-custom.scm:98
 msgid "Halfwidth Alphanumeric input mode"
-msgstr "半額英数字入力モード"
+msgstr "半角英数字入力モード"
 
 #: scm/anthy-custom.scm:151 scm/anthy-utf8-custom.scm:158
 #: scm/canna-custom.scm:156 scm/google-cgiapi-jp-custom.scm:156
