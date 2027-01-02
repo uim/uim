@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Copyright (c) 2026 uim Project https://github.com/uim/uim
+# Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 #
 # All rights reserved.
 #
@@ -55,7 +55,7 @@ echo "::endgroup::"
 
 echo "::group::Autotools: test"
 set -x
-make check
+make check VERBOSE=1
 set +x
 echo "::endgroup::"
 

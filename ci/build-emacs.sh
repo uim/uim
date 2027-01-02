@@ -53,7 +53,7 @@ echo "::endgroup::"
 
 echo "::group::Autotools: test"
 set -x
-make check
+make check VERBOSE=1
 set +x
 echo "::endgroup::"
 cd -
