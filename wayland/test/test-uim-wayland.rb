@@ -46,6 +46,7 @@
 # UIM_WAYLAND_DEBUG or WAYLAND_DEBUG in the input method's environment
 # to see what it makes of all this.
 
+require "fileutils"
 require "rexml/document"
 require "socket"
 require "tempfile"
@@ -476,6 +477,8 @@ class Compositor
     @connection = nil
     @process_id = nil
     @scm_file = nil
+    @runtime_dir = nil
+    @helper_server = nil
     @keymap = nil
     @input_method = nil
     @context = nil
@@ -523,11 +526,14 @@ class Compositor
     raise("#{missing.inspect} is missing") if missing
 
     @scm_file = user_scm_file
+    start_helper_server
     ours, theirs = UNIXSocket.socketpair(Socket::SOCK_STREAM)
     environment = {
       "WAYLAND_SOCKET" => "3",
       "WAYLAND_DISPLAY" => nil,
       "LIBUIM_USER_SCM_FILE" => @scm_file.path,
+      # Where uim-wayland looks for uim-helper-server.
+      "XDG_RUNTIME_DIR" => @runtime_dir,
       # The desktop's settings stay out of the test.
       "GSETTINGS_BACKEND" => "memory",
     }.merge(@environment)
@@ -555,6 +561,8 @@ class Compositor
     end
     @keymap&.close!
     @scm_file&.close!
+    @helper_server&.close
+    FileUtils.rm_rf(@runtime_dir) if @runtime_dir
     @pools.each_value(&:close)
     @buffer_pixels.each_value {|file, _offset, _stride| file.close}
   end
@@ -733,6 +741,16 @@ class Compositor
   # anything outside ASCII into \u escapes when the locale isn't UTF-8.
   def scheme_string(value)
     "\"#{value.gsub(/["\\]/) {|character| "\\#{character}"}}\""
+  end
+
+  # Listens in place of uim-helper-server. Otherwise uim-wayland would try
+  # to start it and wait for seconds in each test.
+  def start_helper_server
+    @runtime_dir = Dir.mktmpdir("uim-wayland-test")
+    helper_dir = File.join(@runtime_dir, "uim", "socket")
+    # libuim wants these directories to be the user's only.
+    FileUtils.mkdir_p(helper_dir, mode: 0700)
+    @helper_server = UNIXServer.new(File.join(helper_dir, "uim-helper"))
   end
 
   # uim reads its configuration from this file: the input method the
