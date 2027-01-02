@@ -205,10 +205,10 @@
 
 (register-action 'action_skk_hiragana
 		 (lambda (sc)
-		   '(ja_hiragana
-		     "あ"
-		     "ひらがな"
-		     "ひらがな入力モード"))
+		   (list 'ja_hiragana
+			 "あ"
+			 (N_ "Hiragana")
+			 (N_ "Hiragana input mode")))
 		 (lambda (sc)
 		   (let ((dsc (skk-find-descendant-context sc)))
 		     (and (not (skk-latin-state? dsc))
@@ -222,10 +222,10 @@
 
 (register-action 'action_skk_katakana
 		 (lambda (sc)
-		   '(ja_katakana
-		     "ア"
-		     "カタカナ"
-		     "カタカナ入力モード"))
+		   (list 'ja_katakana
+			 "ア"
+			 (N_ "Katakana")
+			 (N_ "Katakana input mode")))
 		 (lambda (sc)
 		   (let ((dsc (skk-find-descendant-context sc)))
 		     (and (not (skk-latin-state? dsc))
@@ -239,10 +239,10 @@
 
 (register-action 'action_skk_hankana
 		 (lambda (sc)
-		   '(ja_halfkana
-		     "ｱ"
-		     "半角カタカナ"
-		     "半角カタカナ入力モード"))
+		   (list 'ja_halfkana
+			 "ｱ"
+			 (N_ "Halfwidth Katakana")
+			 (N_ "Halfwidth Katakana input mode")))
 		 (lambda (sc)
 		   (let ((dsc (skk-find-descendant-context sc)))
 		     (and (not (skk-latin-state? dsc))
@@ -256,10 +256,10 @@
 
 (register-action 'action_skk_latin
 		 (lambda (sc)
-		   '(ja_halfwidth_alnum
-		     "a"
-		     "直接入力"
-		     "直接(無変換)入力モード"))
+		   (list 'ja_halfwidth_alnum
+			 "a"
+			 (N_ "Direct input")
+			 (N_ "Direct input mode")))
 		 (lambda (sc)
 		   (let ((dsc (skk-find-descendant-context sc)))
 		     (eq? (skk-context-state dsc)
@@ -271,10 +271,10 @@
 
 (register-action 'action_skk_wide_latin
 		 (lambda (sc)
-		   '(ja_fullwidth_alnum
-		     "Ａ"
-		     "全角英数"
-		     "全角英数入力モード"))
+		   (list 'ja_fullwidth_alnum
+			 "Ａ"
+			 (N_ "Fullwidth Alphanumeric")
+			 (N_ "Fullwidth Alphanumeric input mode")))
 		 (lambda (sc)
 		   (let ((dsc (skk-find-descendant-context sc)))
 		     (eq? (skk-context-state dsc)
@@ -286,10 +286,10 @@
 
 (register-action 'action_skk_roma
 		 (lambda (sc)
-		   '(ja_romaji
-		     "Ｒ"
-		     "ローマ字"
-		     "ローマ字入力モード"))
+		   (list 'ja_romaji
+			 "Ｒ"
+			 (N_ "Romaji")
+			 (N_ "Romaji input mode")))
 		 (lambda (sc)
 		   (let ((dsc (skk-find-descendant-context sc)))
 		     (= (skk-context-input-rule dsc)
@@ -301,10 +301,10 @@
 
 (register-action 'action_skk_azik
 		 (lambda (sc)
-		   '(ja_azik
-		     "Ｚ"
-		     "AZIK"
-		     "AZIK拡張ローマ字入力モード"))
+		   (list 'ja_azik
+			 "Ｚ"
+			 (N_ "AZIK")
+			 (N_ "AZIK extended romaji input mode")))
 		 (lambda (sc)
 		   (let ((dsc (skk-find-descendant-context sc)))
 		     (= (skk-context-input-rule dsc)
@@ -316,10 +316,10 @@
 
 (register-action 'action_skk_act
 		 (lambda (sc)
-		   '(ja_act
-		     "Ｃ"
-		     "ACT"
-		     "ACT拡張ローマ字入力モード"))
+		   (list 'ja_act
+			 "Ｃ"
+			 (N_ "ACT")
+			 (N_ "ACT extended romaji input mode")))
 		 (lambda (sc)
 		   (let ((dsc (skk-find-descendant-context sc)))
 		     (= (skk-context-input-rule dsc)
@@ -332,10 +332,10 @@
 
 (register-action 'action_skk_kzik
 		 (lambda (sc)
-		   '(ja_kzik
-		     "Ｋ"
-		     "KZIK"
-		     "KZIK拡張ローマ字入力モード"))
+		   (list 'ja_kzik
+			 "Ｋ"
+			 (N_ "KZIK")
+			 (N_ "KZIK extended romaji input mode")))
 		 (lambda (sc)
 		   (let ((dsc (skk-find-descendant-context sc)))
 		     (= (skk-context-input-rule dsc)
