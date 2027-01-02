@@ -32,6 +32,7 @@ scm/anthy.scm
 scm/anthy-custom.scm
 scm/anthy-key-custom.scm
 scm/anthy-utf8-custom.scm
+scm/byeoru.scm
 scm/byeoru-custom.scm
 scm/byeoru-key-custom.scm
 scm/canna.scm
