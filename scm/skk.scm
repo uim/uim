@@ -2047,10 +2047,11 @@
 	(begin
 	  (skk-context-set-head! sc
 				 (append (skk-context-okuri sc)
-					 (skk-context-head sc)))
-          ;; the head now holds the okurigana, so its dcomp word is looked up again
-          (if skk-dcomp-activate?
-              (skk-refresh-dcomp-word! sc))))
+					 (skk-context-head sc)))))
+    ;; look up the dcomp word again. The head may have got the okurigana, or the
+    ;; dcomp word may have been cleared by converting a completed word.
+    (if skk-dcomp-activate?
+        (skk-refresh-dcomp-word! sc))
     (if (not (null? (skk-context-appendix sc)))
 	(begin
 	  (skk-context-set-head! sc
