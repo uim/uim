@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
 #
-# Copyright (c) 2026 uim Project https://github.com/uim/uim
+# Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 #
 # All rights reserved.
 #
@@ -37,7 +37,7 @@
 # same time.
 
 require "fileutils"
-require "open3"
+require "tempfile"
 require "tmpdir"
 
 class TestWineimeRegisterIME < Test::Unit::TestCase
@@ -51,12 +51,21 @@ class TestWineimeRegisterIME < Test::Unit::TestCase
     omit("WINEIME_BRIDGE isn't set") if @bridge.nil?
   end
 
-  # [exit status, output] of the bridge.
-  def run_bridge(*arguments, wineprefix: @wineprefix)
+  def run_wine(*arguments, wineprefix:, **options)
     env = {"WINEPREFIX" => wineprefix}
     env["WINEDEBUG"] = "-all" unless ENV.key?("WINEDEBUG")
-    output, status = Open3.capture2e(env, @wine, @bridge, *arguments)
-    [status.exitstatus, output]
+    system(env, @wine, *arguments, **options)
+  end
+
+  # [exit status, output] of the bridge. The output goes to a file. With a
+  # pipe, the test would also wait for the background processes of Wine,
+  # which keep the pipe open after the bridge exits.
+  def run_bridge(*arguments, wineprefix: @wineprefix)
+    Tempfile.create("wineime-bridge") do |output|
+      run_wine(@bridge, *arguments,
+               wineprefix: wineprefix, out: output, err: output)
+      [$?.exitstatus, File.read(output.path)]
+    end
   end
 
   # The layout and the IME that are registered now: [hkl, ime].
@@ -93,7 +102,12 @@ class TestWineimeRegisterIME < Test::Unit::TestCase
     Dir.mktmpdir do |dir|
       wineprefix = File.join(dir, "wineprefix")
       FileUtils.cp_r(@wineprefix, wineprefix, preserve: true)
-      yield(wineprefix)
+      begin
+        yield(wineprefix)
+      ensure
+        # The background processes of Wine may still use the files.
+        run_wine("wineboot", "--kill", wineprefix: wineprefix)
+      end
     end
   end
 
