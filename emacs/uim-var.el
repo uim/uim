@@ -52,17 +52,15 @@
 ;; is executed on the terminal (i.e. Emacs with -nw option).
 ;;
 (defvar uim-use-single-escape-on-terminal nil
-  "If the value is non-nil and preedits exist,
-escape key code is sent immediately to Uim every time the Escape-key is
-pressed. This value is available only when the Emacs has been executed
-with -nw option. If the value is valid, key-bindings with Alt key
-cannot be used and function keys, such as F10 or Delete, are not
-recognized correctly.
+  "Non-nil means to send Escape to uim immediately while preedit exists.
+This is used only when Emacs runs on a terminal (with -nw option).  If
+the value is non-nil, key bindings with Alt key cannot be used and
+function keys, such as F10 or Delete, are not recognized correctly.
 
-If the value is nil and Emacs is running on the terminal,
-Escape key is mapped to ESC-ESC or M-Esc.
+If the value is nil and Emacs runs on a terminal, Escape key is mapped
+to ESC-ESC or M-Esc.
 
-Anyway, non-nil is unrecommended.")
+Non-nil isn't recommended.")
 
 ;; Name of default IM engine
 ;;
@@ -81,24 +79,24 @@ common setting, set IM name you want to use.")
   "List of IM properties which overwrite the common settings of Uim.
 
 Example:
-(setq uim-default-im-prop \\='(\"action_anthy_hiragana\" \"action_anthy_kana\"))
-")
+
+  (setq uim-default-im-prop \\='(\"action_anthy_hiragana\" \"action_anthy_kana\"))")
 
 ;; Command name of uim-el-agent
 (defvar uim-el-agent "uim-el-agent"
   "Overwrite this variable if uim-el-agent is not in command path.
 
 Example:
-(setq uim-el-agent \"~/uim/emacs/uim-el-agent\")
-" )
+
+  (setq uim-el-agent \"~/uim/emacs/uim-el-agent\")")
 
 
 (defvar uim-el-helper-agent "uim-el-helper-agent"
   "Overwrite this variable if uim-el-helper-agent is not in command path.
 
 Example:
-(setq uim-el-helper-agent \"~/uim/emacs/uim-el-helper-agent\")
-" )
+
+  (setq uim-el-helper-agent \"~/uim/emacs/uim-el-helper-agent\")")
 
 ;; display fences on both edges of preedit
 (defvar uim-preedit-display-fences nil
@@ -112,9 +110,9 @@ Example:
 
 ;; candidate display style of this buffer
 (defvar uim-candidate-display-inline nil
-  "If non-nil, a candidate list is displayed below the
-preedit string in vertical direction.  Otherwise, it is
-displayed at the echo area.")
+  "Non-nil means to display candidates below the preedit string.
+The candidates are displayed vertically.  If the value is nil, they're
+displayed in the echo area.")
 
 ;; display appendix or not
 (defvar uim-candidate-display-appendix t
@@ -123,8 +121,9 @@ displayed at the echo area.")
 
 ;; allow resize of echo region
 (defvar uim-allow-resize-echo-region t
-  "If the value is nil, uim.el uses only the 1st line of the echo-region and
-keeps the size of it when showing the candidates.")
+  "Non-nil means to resize the echo area to show candidates.
+If the value is nil, uim.el uses only the first line of the echo area
+and keeps its size when showing the candidates.")
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -173,14 +172,14 @@ keeps the size of it when showing the candidates.")
 
 ;; uim-el-agent related variables
 (defvar uim-el-agent-process nil
-  "uim-el-agent process.")
+  "The process of uim-el-agent.")
 (defvar uim-el-agent-buffer nil
   "The buffer for communication with uim-el-agent.")
 (defconst uim-el-agent-buffer-name " *uim*"
   "Name of the buffer for communication with uim-el-agent.")
 
 (defvar uim-el-helper-agent-process nil
-  "uim-el-helper-agent process.")
+  "The process of uim-el-helper-agent.")
 (defvar uim-el-helper-agent-buffer nil
   "The buffer for communication with uim-el-helper-agent.")
 (defconst uim-el-helper-agent-buffer-name " *uim-helper*"
@@ -230,8 +229,7 @@ keeps the size of it when showing the candidates.")
 (defvar uim-preedit-highlight-face nil
   "The face used to display highlighted preedit strings in uim-mode.")
 (defvar uim-preedit-highlight-underline-face nil
-  "The face used to display highlighted preedit strings with underline
- in uim-mode.")
+  "The face used to display highlighted and underlined preedit strings.")
 
 ;; face for preedit separator
 (defvar uim-separator-face nil)
