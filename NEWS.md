@@ -1,5 +1,240 @@
 # NEWS
 
+## 2.0.2 - 2027-01-02
+
+### Incompatible changes
+
+  * The labels of the input modes of the Japanese input methods and
+    Byeoru are English and translated with gettext now, such as
+    "Hiragana" instead of "ひらがな". They are still shown in Japanese
+    and Korean in the Japanese and Korean locales by the toolbars, the
+    SNI tray and the IBus engine, but some of them are a little
+    different, such as "直接入力モード" instead of
+    "直接(無変換)入力モード". Other programs that show them need to
+    look them up with `dgettext("uim", label)`.
+    * [GH-277](https://github.com/uim/uim/issues/277)
+    * [GH-827](https://github.com/uim/uim/issues/827)
+    * [GH-829](https://github.com/uim/uim/issues/829)
+    * [GH-830](https://github.com/uim/uim/issues/830)
+    * [GH-835](https://github.com/uim/uim/issues/835)
+    * [GH-836](https://github.com/uim/uim/issues/836)
+    * [GH-838](https://github.com/uim/uim/issues/838)
+    * [GH-839](https://github.com/uim/uim/issues/839)
+    * [GH-841](https://github.com/uim/uim/issues/841)
+    * Reported by Guido Günther
+
+  * Emacs: uim.el requires Emacs 24.4 or later now.
+    * [GH-806](https://github.com/uim/uim/issues/806)
+    * [GH-810](https://github.com/uim/uim/issues/810)
+
+  * Emacs: Removed `uim-mouse-set-point`. It has been unused.
+    * [GH-822](https://github.com/uim/uim/issues/822)
+
+### Improvements
+
+  * Added keypad keys such as `KP_4` to the keys that uim passes to
+    input methods. Input methods that call `im-receive-keypad-keys!`
+    get them as keypad keys. Byeoru passes them to the application, so
+    Sebeolsik layouts type "4" instead of "ㅛ" for `KP_4`.
+    * [GH-106](https://github.com/uim/uim/issues/106)
+    * [GH-781](https://github.com/uim/uim/issues/781)
+    * [GH-782](https://github.com/uim/uim/issues/782)
+    * [GH-783](https://github.com/uim/uim/issues/783)
+    * [GH-784](https://github.com/uim/uim/issues/784)
+    * [GH-785](https://github.com/uim/uim/issues/785)
+    * [GH-786](https://github.com/uim/uim/issues/786)
+    * [GH-787](https://github.com/uim/uim/issues/787)
+    * [GH-788](https://github.com/uim/uim/issues/788)
+    * Reported by xtendo-org
+
+  * Added the `uim_key_event` API that passes the keycode of a key
+    and `im-set-keyboard-layout!`. The GTK 3, GTK 4 and Qt immodules,
+    uim-xim, uim-wayland and the IBus engine pass the keycodes. Byeoru
+    uses them to find the keys in the "us" layout, so its Hangul
+    layouts work with the Dvorak layout and so on in all of them.
+    uim-fep can't pass keycodes.
+    * [GH-145](https://github.com/uim/uim/issues/145)
+    * [GH-791](https://github.com/uim/uim/issues/791)
+    * [GH-792](https://github.com/uim/uim/issues/792)
+    * [GH-793](https://github.com/uim/uim/issues/793)
+    * [GH-794](https://github.com/uim/uim/issues/794)
+    * [GH-795](https://github.com/uim/uim/issues/795)
+    * [GH-796](https://github.com/uim/uim/issues/796)
+    * [GH-797](https://github.com/uim/uim/issues/797)
+    * [GH-798](https://github.com/uim/uim/issues/798)
+    * Reported by ghpenguin
+
+  * Byeoru: Added the default input mode setting.
+    * [GH-143](https://github.com/uim/uim/issues/143)
+    * [GH-790](https://github.com/uim/uim/issues/790)
+    * Reported by iyagicom
+
+  * SKK: Added `skk-show-completion-conversion` that shows the
+    conversion of the shown completion in the preedit or in the
+    candidate window.
+    * [GH-755](https://github.com/uim/uim/issues/755)
+    * [GH-757](https://github.com/uim/uim/issues/757)
+    * [GH-758](https://github.com/uim/uim/issues/758)
+    * Patch by yamam
+
+  * SKK: Made completion while romaji is pending, such as `S` and
+    then `C-i`, faster.
+    * [GH-756](https://github.com/uim/uim/issues/756)
+    * Patch by yamam
+
+  * uim-fep: Supported the shifted and alternate keys of the kitty
+    keyboard protocol.
+    * [GH-762](https://github.com/uim/uim/issues/762)
+    * Patch by yamam
+
+  * uim-fep: Used the synchronized output of the terminal so that the
+    candidate window doesn't flicker.
+    * [GH-774](https://github.com/uim/uim/issues/774)
+    * Patch by yamam
+
+  * Meson: Built with `debugoptimized` and without assertions by
+    default as `configure` does. Assertions made key input slow.
+    * [GH-764](https://github.com/uim/uim/issues/764)
+    * [GH-820](https://github.com/uim/uim/issues/820)
+    * Patch by yamam
+
+  * Updated the bundled SigScheme to 1.0.3 and libgcroots to 0.4.0.
+    * [GH-828](https://github.com/uim/uim/issues/828)
+
+  * Emacs: Fixed all the warnings of the byte compiler and checkdoc,
+    and indented the files as Emacs does.
+    * [GH-174](https://github.com/uim/uim/issues/174)
+    * [GH-800](https://github.com/uim/uim/issues/800)
+    * [GH-801](https://github.com/uim/uim/issues/801)
+    * [GH-802](https://github.com/uim/uim/issues/802)
+    * [GH-803](https://github.com/uim/uim/issues/803)
+    * [GH-804](https://github.com/uim/uim/issues/804)
+    * [GH-806](https://github.com/uim/uim/issues/806)
+    * [GH-809](https://github.com/uim/uim/issues/809)
+    * [GH-813](https://github.com/uim/uim/issues/813)
+    * [GH-821](https://github.com/uim/uim/issues/821)
+    * [GH-823](https://github.com/uim/uim/issues/823)
+    * [GH-824](https://github.com/uim/uim/issues/824)
+    * Reported by bitstreamout
+
+  * Emacs: Renamed `README` and `README.ja` to `README.md` and
+    `README-ja.md`.
+    * [GH-808](https://github.com/uim/uim/issues/808)
+
+  * doc: Added `doc/input-method.md` that describes how to write an
+    input method.
+    * [GH-123](https://github.com/uim/uim/issues/123)
+    * [GH-789](https://github.com/uim/uim/issues/789)
+    * Reported by sukso96100
+
+  * Used GitHub Issues as the address to report bugs instead of the
+    old mailing list.
+    * [GH-811](https://github.com/uim/uim/issues/811)
+    * [GH-814](https://github.com/uim/uim/issues/814)
+
+### Fixes
+
+  * SKK: Fixed crashes and wrong conversions in numeric conversion
+    with `#4`.
+    * [GH-780](https://github.com/uim/uim/issues/780)
+    * [GH-805](https://github.com/uim/uim/issues/805)
+    * [GH-815](https://github.com/uim/uim/issues/815)
+    * [GH-817](https://github.com/uim/uim/issues/817)
+    * Patch by yamam
+
+  * SKK: Fixed bugs of purged words: they were offered in completion,
+    the conversion stopped working when all the candidates were
+    purged, and purging a candidate that wasn't learned did nothing.
+    * [GH-759](https://github.com/uim/uim/issues/759)
+    * [GH-760](https://github.com/uim/uim/issues/760)
+    * [GH-761](https://github.com/uim/uim/issues/761)
+    * Patch by yamam
+
+  * SKK: Fixed bugs of canceling after a new completion from the
+    current one and of the dynamic completion that disappeared after
+    canceling a conversion.
+    * [GH-769](https://github.com/uim/uim/issues/769)
+    * [GH-826](https://github.com/uim/uim/issues/826)
+    * Patch by yamam
+
+  * SKK: Fixed a bug that completion didn't offer the reading of a
+    word registered last first when the reading had been learned.
+    * [GH-770](https://github.com/uim/uim/issues/770)
+    * Patch by yamam
+
+  * SKK: Fixed a bug that only the first 5 candidates could be
+    selected without the candidate window.
+    * [GH-816](https://github.com/uim/uim/issues/816)
+    * Patch by yamam
+
+  * SKK: Fixed a bug that canceling the registration of a new word
+    went back to the head instead of the last candidate.
+    * [GH-818](https://github.com/uim/uim/issues/818)
+    * Patch by yamam
+
+  * SKK: Fixed a bug that keys other than characters were handled as
+    characters while a word or a character code was being typed.
+    * [GH-767](https://github.com/uim/uim/issues/767)
+    * Patch by yamam
+
+  * SKK: Fixed a bug that backspace while typing okurigana deleted
+    only one letter of the romaji and left okuri state.
+    * [GH-776](https://github.com/uim/uim/issues/776)
+    * Patch by yamam
+
+  * SKK: Fixed a bug that registered okuri-ari words starting with a
+    number couldn't be converted after restart.
+    * [GH-771](https://github.com/uim/uim/issues/771)
+    * Patch by yamam
+
+  * uim-xim: Fixed a bug that the preedit of the over-the-spot style
+    wasn't shown in clients with another depth such as
+    `urxvt -depth 32`.
+    * [GH-45](https://github.com/uim/uim/issues/45)
+    * [GH-773](https://github.com/uim/uim/issues/773)
+    * Reported by xelxebar
+
+  * Qt immodule: Fixed a bug that the Super modifier was sent as
+    Meta, so key settings with `<Super>` didn't match.
+    * [GH-93](https://github.com/uim/uim/issues/93)
+    * [GH-778](https://github.com/uim/uim/issues/778)
+    * Reported by Cloudef
+
+  * Qt immodule: Fixed Compose sequences with keysyms such as
+    `Cyrillic_ghe` and the keypad keys.
+    * [GH-95](https://github.com/uim/uim/issues/95)
+    * [GH-779](https://github.com/uim/uim/issues/779)
+    * Reported by Hi-Angel
+
+  * GTK 3: Fixed a crash of `uim-toolbar-gtk3-systray` on Wayland. It
+    runs with XWayland now.
+    * [GH-280](https://github.com/uim/uim/issues/280)
+    * [GH-840](https://github.com/uim/uim/issues/840)
+    * Reported by Baggypants
+
+  * uim-fep: Fixed a bug that the background was restored one row off
+    after the candidate window was erased.
+    * [GH-763](https://github.com/uim/uim/issues/763)
+    * Patch by yamam
+
+  * uim-fep: Fixed compiler warnings.
+    * [GH-768](https://github.com/uim/uim/issues/768)
+    * Patch by yamam
+
+### Thanks
+
+  * yamam
+  * Guido Günther
+  * xtendo-org
+  * ghpenguin
+  * iyagicom
+  * bitstreamout
+  * sukso96100
+  * xelxebar
+  * Cloudef
+  * Hi-Angel
+  * Baggypants
+
 ## 2.0.1 - 2026-12-12
 
 ### Incompatible changes
