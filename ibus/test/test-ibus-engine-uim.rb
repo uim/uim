@@ -533,9 +533,6 @@ class TestIBusEngineUim < Test::Unit::TestCase
   A = "\u3042"
   # Fullwidth plus sign.
   FULLWIDTH_PLUS = "\uFF0B"
-  # SKK's labels for its latin mode and romaji input.
-  DIRECT_INPUT = "\u76F4\u63A5\u5165\u529B"
-  ROMAJI = "\u30ED\u30FC\u30DE\u5B57"
 
   def default_im_name
     "skk"
@@ -705,8 +702,8 @@ class TestIBusEngineUim < Test::Unit::TestCase
     # uim tells no name for the other widgets.
     def test_menu_labels
       assert_equal(["Input method (SKK)",
-                    "Input mode (#{DIRECT_INPUT})",
-                    ROMAJI],
+                    "Input mode (Direct input)",
+                    "Romaji"],
                    @ibus.menu_labels)
     end
 
