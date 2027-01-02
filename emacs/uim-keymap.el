@@ -72,14 +72,6 @@
     (shift control meta)
     ))
 
-(defun uim-mouse-set-point (event)
-  (interactive "e")
-  (mouse-minibuffer-check event)
-  (let ((posn (event-end event)))
-    (when (windowp (posn-window posn))
-      (select-window (posn-window posn))
-      )))
-
 ;;
 ;; Bind all mouse event to nil (for GNU Emacs)
 ;;
