@@ -801,6 +801,16 @@ class SKKTest < Test::Unit::TestCase
                      ],
                      preedit)
       end
+
+      def test_convert_then_cancel
+        commit_kana("sankan")
+        commit_kana("sanka")
+        @driver.type("Sa")
+        @driver.press("C-i", "space", "C-g")
+        assert_equal([[UNDERLINE, "▽"], [UNDERLINE, "さんか"], [CURSOR, ""],
+                      [UNDERLINE, "ん"]],
+                     @driver.preedit)
+      end
     end
 
     sub_test_case("C-A-i") do
