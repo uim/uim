@@ -186,8 +186,13 @@ jobs:
         run: |
           ./autogen.sh
       - name: Build Docker image
+        # Docker Hub sometimes returns a temporary error.
         run: |
-          docker compose build ${{ matrix.image }}
+          for i in 1 2 3; do
+            [ $i -eq 1 ] || sleep 30
+            docker compose build ${{ matrix.image }} && exit 0
+          done
+          exit 1
       - name: Run Docker image
         run: |
           docker compose run ${{ matrix.image }}
@@ -201,8 +206,13 @@ jobs:
           fetch-depth: 0
           submodules: recursive
       - name: Build Docker image
+        # Docker Hub sometimes returns a temporary error.
         run: |
-          docker compose build debian-13-release
+          for i in 1 2 3; do
+            [ $i -eq 1 ] || sleep 30
+            docker compose build debian-13-release && exit 0
+          done
+          exit 1
       - name: Run Docker image
         run: |
           docker compose run debian-13-release
