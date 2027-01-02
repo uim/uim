@@ -8,8 +8,37 @@ def version
   "#{major}.#{minor}.#{patch}"
 end
 
+def meson_version
+  File.read("meson.build")[/^        version: '([\d.]+)'/, 1]
+end
+
+def news_version
+  File.read("NEWS.md")[/^## ([\d.]+) - /, 1]
+end
+
+desc "Check that the working tree is ready to release"
+task :check do
+  # A change that isn't committed, such as a version in configure.ac,
+  # isn't in the tag but the version is read from it.
+  changes = `git status --porcelain --untracked-files=no`
+  unless changes.empty?
+    raise "The working tree has changes that aren't committed:\n#{changes}"
+  end
+  unless meson_version == version
+    raise "The version in meson.build (#{meson_version}) isn't " +
+          "the one in configure.ac (#{version})"
+  end
+  unless news_version == version
+    raise "The latest version in NEWS.md (#{news_version}) isn't " +
+          "the one in configure.ac (#{version})"
+  end
+  unless `git tag --list #{version}`.empty?
+    raise "The tag #{version} already exists"
+  end
+end
+
 desc "Tag"
-task :tag do
+task :tag => :check do
   sh("git", "tag", "-a", version, "-m", "uim #{version}!!!")
   sh("git", "push", "origin", version)
 end
