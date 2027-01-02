@@ -214,8 +214,8 @@ class IBusSession
     # verbose.
     command_line << "--verbose" if ENV["IBUS_UIM_DEBUG"]
     @daemon = Process.spawn(environment, *command_line)
-    wait_for {File.exist?(socket)}
-    raise("ibus-daemon didn't listen on #{socket}") unless File.exist?(socket)
+    wait_for {listening?(socket)}
+    raise("ibus-daemon didn't listen on #{socket}") unless listening?(socket)
 
     # Not IBus::Bus: there is only one of it in a process, and it
     # can't move on to the next test's ibus-daemon.
@@ -474,6 +474,15 @@ class IBusSession
     @context.signal_connect("delete-surrounding-text") do |_, offset, n_chars|
       @events << "delete #{offset} #{n_chars}"
     end
+  end
+
+  # The file of the socket exists a little before ibus-daemon listens on
+  # it.
+  def listening?(socket)
+    UNIXSocket.new(socket).close
+    true
+  rescue Errno::ENOENT, Errno::ECONNREFUSED
+    false
   end
 
   def wait_for
