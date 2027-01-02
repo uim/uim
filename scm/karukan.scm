@@ -1,5 +1,5 @@
 ;;;
-;;; Copyright (c) 2026 uim Project https://github.com/uim/uim
+;;; Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -552,10 +552,10 @@
 
 (register-action 'action_karukan_direct
                  (lambda (kc)
-                   '(ja_direct
-                     "-"
-                     "直接入力"
-                     "直接(無変換)入力モード"))
+                   (list 'ja_direct
+                         "-"
+                         (N_ "Direct input")
+                         (N_ "Direct input mode")))
                  (lambda (kc)
                    (not (karukan-context-on kc)))
                  (lambda (kc)
@@ -563,10 +563,10 @@
 
 (register-action 'action_karukan_hiragana
                  (lambda (kc)
-                   '(ja_hiragana
-                     "あ"
-                     "ひらがな"
-                     "ひらがな入力モード"))
+                   (list 'ja_hiragana
+                         "あ"
+                         (N_ "Hiragana")
+                         (N_ "Hiragana input mode")))
                  (lambda (kc)
                    (karukan-context-on kc))
                  (lambda (kc)
