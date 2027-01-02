@@ -1,6 +1,6 @@
 /*
 
-  Copyright (c) 2003-2013 uim Project https://github.com/uim/uim
+  Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 
   All rights reserved.
 
@@ -71,6 +71,9 @@ main(int argc, char *argv[])
 
   uim_init();
 
+  /* The system tray protocol is for X11. It crashes with the Wayland
+   * backend, so this runs with XWayland on Wayland. */
+  gdk_set_allowed_backends("x11");
   gtk_init(&argc, &argv);
 
   tray = egg_tray_icon_new("uim");
