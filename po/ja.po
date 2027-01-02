@@ -7412,6 +7412,22 @@ msgstr "大文字でカタカナ入力するルールを含めない"
 msgid "Exclude uppercase kigou in katakana rule"
 msgstr "大文字でカタカナ入力するルールに記号を含めない"
 
+#: scm/tutcode.scm:740
+msgid "Kigou input"
+msgstr "記号入力"
+
+#: scm/tutcode.scm:741
+msgid "Kigou input mode"
+msgstr "記号入力モード"
+
+#: scm/tutcode.scm:759
+msgid "Two stroke kigou input"
+msgstr "記号入力2"
+
+#: scm/tutcode.scm:760
+msgid "Two stroke kigou input mode"
+msgstr "記号入力モード2"
+
 #: scm/tutcode.scm:936
 msgid "libuim-skk.so is not available. Mazegaki conversion is disabled"
 msgstr "libuim-skk.soが利用不可能なため、交ぜ書き変換は無効"

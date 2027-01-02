@@ -1,5 +1,5 @@
 ;;;
-;;; Copyright (c) 2003-2026 uim Project https://github.com/uim/uim
+;;; Copyright (c) 2003-2027 uim Project https://github.com/uim/uim
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -659,10 +659,10 @@
 
 (register-action 'action_tutcode_direct
 		 (lambda (tc)
-		   '(ja_halfwidth_alnum
-		     "a"
-		     "直接入力"
-		     "直接入力モード"))
+		   (list 'ja_halfwidth_alnum
+			 "a"
+			 (N_ "Direct input")
+			 (N_ "Direct input mode")))
 		 (lambda (c)
 		   (let ((tc (tutcode-find-descendant-context c)))
                      (not (tutcode-context-on? tc))))
@@ -675,10 +675,10 @@
 
 (register-action 'action_tutcode_hiragana
 		 (lambda (tc)
-		   '(ja_hiragana
-		     "あ"
-		     "ひらがな"
-		     "ひらがなモード"))
+		   (list 'ja_hiragana
+			 "あ"
+			 (N_ "Hiragana")
+			 (N_ "Hiragana input mode")))
 		 (lambda (c)
 		   (let ((tc (tutcode-find-descendant-context c)))
                      (and (tutcode-context-on? tc)
@@ -705,10 +705,10 @@
 
 (register-action 'action_tutcode_katakana
 		 (lambda (tc)
-		   '(ja_katakana
-		     "ア"
-		     "カタカナ"
-		     "カタカナモード"))
+		   (list 'ja_katakana
+			 "ア"
+			 (N_ "Katakana")
+			 (N_ "Katakana input mode")))
 		 (lambda (c)
 		   (let ((tc (tutcode-find-descendant-context c)))
                      (and (tutcode-context-on? tc)
@@ -735,10 +735,10 @@
 
 (register-action 'action_tutcode_kigou
                  (lambda (tc)
-                   '(ja_fullwidth_alnum
-                     "Ａ"
-                     "記号入力"
-                     "記号入力モード"))
+                   (list 'ja_fullwidth_alnum
+                         "Ａ"
+                         (N_ "Kigou input")
+                         (N_ "Kigou input mode")))
                  (lambda (c)
 		   (let ((tc (tutcode-find-descendant-context c)))
                      (eq? (tutcode-context-state tc) 'tutcode-state-kigou)))
@@ -754,10 +754,10 @@
 
 (register-action 'action_tutcode_kigou2
                  (lambda (tc)
-                   '(ja_fullwidth_alnum
-                     "き"
-                     "記号入力2"
-                     "記号入力モード2"))
+                   (list 'ja_fullwidth_alnum
+                         "き"
+                         (N_ "Two stroke kigou input")
+                         (N_ "Two stroke kigou input mode")))
                  (lambda (c)
                    (let ((tc (tutcode-find-descendant-context c)))
                      (and (tutcode-context-on? tc)
