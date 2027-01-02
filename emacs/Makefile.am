@@ -4,6 +4,7 @@ EXTRA_DIST =			\
 	meson.build		\
 	test/byte-compile.el	\
 	test/candidates.scm	\
+	test/checkdoc.el	\
 	test/indent.el		\
 	test/run.el		\
 	test/test-uim-leim.el	\
