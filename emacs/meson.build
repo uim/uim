@@ -11,10 +11,12 @@ uimel_sources = files('uim-candidate.el',
                       'uim-var.el',
                       'uim.el')
 install_data(uimel_sources, install_dir: uimel_lispdir)
-configure_file(input: 'uim-version.el.in',
-               output: 'uim-version.el',
-               configuration: {'PACKAGE_VERSION': meson.project_version()},
-               install_dir: uimel_lispdir)
+uim_version_el = configure_file(input: 'uim-version.el.in',
+                                output: 'uim-version.el',
+                                configuration: {
+                                  'PACKAGE_VERSION': meson.project_version(),
+                                },
+                                install_dir: uimel_lispdir)
 
 # They use libreplace, which Autotools links through libuim.
 uim_el_agent = executable('uim-el-agent',
@@ -89,6 +91,22 @@ if get_option('tests').allowed()
            '-l', meson.current_source_dir() / 'test' / 'indent.el',
            uimel_sources,
            files('test/byte-compile.el',
+                 'test/checkdoc.el',
+                 'test/indent.el',
+                 'test/run.el',
+                 'test/test-uim-leim.el',
+                 'test/test-uim.el'),
+         ],
+         suite: 'lint')
+    test('uim.el-checkdoc',
+         emacs,
+         args: [
+           '-Q', '--batch',
+           '-l', meson.current_source_dir() / 'test' / 'checkdoc.el',
+           uimel_sources,
+           uim_version_el,
+           files('test/byte-compile.el',
+                 'test/checkdoc.el',
                  'test/indent.el',
                  'test/run.el',
                  'test/test-uim-leim.el',
