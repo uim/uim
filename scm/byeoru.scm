@@ -1437,11 +1437,10 @@
 
 (register-action 'action_byeoru_direct
 		 (lambda (bc)
-		   '(ko_direct
-		     "A"
-		     ;; Change this to a more reasonable name.
-		     "영문"
-		     "영문 입력모드"))
+		   (list 'ko_direct
+			 "A"
+			 (N_ "Direct input")
+			 (N_ "Direct input mode")))
 		 (lambda (bc)
 		   (not (byeoru-context-on? bc)))
 		 (lambda (bc)
@@ -1450,10 +1449,10 @@
 
 (register-action 'action_byeoru_hangulchar
 		 (lambda (bc)
-		   '(ko_hangulchar
-		     "가"
-		     "한글 글자"
-		     "한글 글자단위 입력모드"))
+		   (list 'ko_hangulchar
+			 "가"
+			 (N_ "Hangul (commit by character)")
+			 (N_ "Hangul input mode (commit by character)")))
 		 (lambda (bc)
 		   (and (byeoru-context-on? bc)
 			(not (byeoru-context-commit-by-word? bc))))
@@ -1464,10 +1463,10 @@
 
 (register-action 'action_byeoru_hangulword
 		 (lambda (bc)
-		   '(ko_hangulword
-		     "단"
-		     "한글 단어"
-		     "한글 단어단위 입력모드"))
+		   (list 'ko_hangulword
+			 "단"
+			 (N_ "Hangul (commit by word)")
+			 (N_ "Hangul input mode (commit by word)")))
 		 (lambda (bc)
 		   (and (byeoru-context-on? bc)
 			(byeoru-context-commit-by-word? bc)))

@@ -3335,6 +3335,14 @@ msgstr "한글 (글자단위 입력)"
 msgid "Hangul (commit by word)"
 msgstr "한글 (단어단위 입력)"
 
+#: scm/byeoru.scm:1455
+msgid "Hangul input mode (commit by character)"
+msgstr "한글 글자단위 입력모드"
+
+#: scm/byeoru.scm:1469
+msgid "Hangul input mode (commit by word)"
+msgstr "한글 단어단위 입력모드"
+
 #: scm/byeoru-custom.scm:147
 msgid "Default unit of commitment is word"
 msgstr "따로 지정하지 않으면 단어단위 입력"
