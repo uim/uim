@@ -1,6 +1,6 @@
 ;;; wineime.scm: Windows IME such as ATOK through Wine for uim.
 ;;;
-;;; Copyright (c) 2026 uim Project https://github.com/uim/uim
+;;; Copyright (c) 2026-2027 uim Project https://github.com/uim/uim
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -622,7 +622,6 @@
 ;;; ------------------------------------------------------------------
 ;;; actions and widgets
 
-;; The labels are in Japanese as in the other Japanese input methods.
 (define (wineime-register-input-mode-action name indication mode)
   (register-action name
                    (lambda (wc) indication)
@@ -633,46 +632,46 @@
                      (wineime-set-mode wc mode))))
 
 (wineime-register-input-mode-action 'action_wineime_hiragana
-                                    '(ja_hiragana
-                                      "あ"
-                                      "ひらがな"
-                                      "ひらがな入力モード")
+                                    (list 'ja_hiragana
+                                          "あ"
+                                          (N_ "Hiragana")
+                                          (N_ "Hiragana input mode"))
                                     'hiragana)
 
 (wineime-register-input-mode-action 'action_wineime_katakana
-                                    '(ja_katakana
-                                      "ア"
-                                      "カタカナ"
-                                      "カタカナ入力モード")
+                                    (list 'ja_katakana
+                                          "ア"
+                                          (N_ "Katakana")
+                                          (N_ "Katakana input mode"))
                                     'katakana)
 
 (wineime-register-input-mode-action 'action_wineime_halfkana
-                                    '(ja_halfkana
-                                      "ｱ"
-                                      "半角カタカナ"
-                                      "半角カタカナ入力モード")
+                                    (list 'ja_halfkana
+                                          "ｱ"
+                                          (N_ "Halfwidth Katakana")
+                                          (N_ "Halfwidth Katakana input mode"))
                                     'half-katakana)
 
 (wineime-register-input-mode-action 'action_wineime_halfwidth_alnum
-                                    '(ja_halfwidth_alnum
-                                      "a"
-                                      "半角英数"
-                                      "半角英数入力モード")
+                                    (list 'ja_halfwidth_alnum
+                                          "a"
+                                          (N_ "Halfwidth Alphanumeric")
+                                          (N_ "Halfwidth Alphanumeric input mode"))
                                     'half-ascii)
 
 (wineime-register-input-mode-action 'action_wineime_fullwidth_alnum
-                                    '(ja_fullwidth_alnum
-                                      "Ａ"
-                                      "全角英数"
-                                      "全角英数入力モード")
+                                    (list 'ja_fullwidth_alnum
+                                          "Ａ"
+                                          (N_ "Fullwidth Alphanumeric")
+                                          (N_ "Fullwidth Alphanumeric input mode"))
                                     'full-ascii)
 
 (register-action 'action_wineime_direct
                  (lambda (wc)
-                   '(ja_direct
-                     "-"
-                     "直接入力"
-                     "直接(無変換)入力モード"))
+                   (list 'ja_direct
+                         "-"
+                         (N_ "Direct input")
+                         (N_ "Direct input mode")))
                  (lambda (wc)
                    (not (wineime-context-on wc)))
                  (lambda (wc)
@@ -687,17 +686,17 @@
                      (wineime-set-input-rule wc rule))))
 
 (wineime-register-input-rule-action 'action_wineime_roma
-                                    '(ja_romaji
-                                      "Ｒ"
-                                      "ローマ字"
-                                      "ローマ字入力モード")
+                                    (list 'ja_romaji
+                                          "Ｒ"
+                                          (N_ "Romaji")
+                                          (N_ "Romaji input mode"))
                                     'roman)
 
 (wineime-register-input-rule-action 'action_wineime_kana
-                                    '(ja_kana
-                                      "か"
-                                      "かな"
-                                      "かな入力モード")
+                                    (list 'ja_kana
+                                          "か"
+                                          (N_ "Kana")
+                                          (N_ "Kana input mode"))
                                     'kana)
 
 ;; Update widget definitions based on action configurations. The
