@@ -267,6 +267,9 @@
 ;; minor-mode-map-alist isn't changed destructively because the list
 ;; may be shared, for example, with uim-minor-mode-map-alist.
 (defun uim-reorder-minor-mode-map-alist ()
+  "Move the keymap of `uim-mode' to the head of `minor-mode-map-alist'.
+Use this when the keymap of another minor mode takes precedence over
+the one of `uim-mode'."
   (interactive)
   (let ((inhibit-quit t) member)
     (setq member (assq 'uim-mode minor-mode-map-alist))

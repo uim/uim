@@ -840,10 +840,9 @@
   (setq uim-merge-next nil))
 
 
-;;
-;; Process inputted key
-;;
 (defun uim-process-input (&optional _arg event _reg1 _reg2)
+  "Send the keys of this command to uim or run their original command.
+EVENT is the last input event.  It's used to detect mouse events."
   (interactive (list current-prefix-arg
 		     last-input-event
 		     ))
@@ -1430,18 +1429,20 @@ uim mode facilitates internationalized input through the uim library."
 	(uim-mode-off)
       (uim-mode-on))))
 
-;; compat
 ;;;###autoload
 (defun uim-mode-switch ()
+  "Toggle `uim-mode'.
+This is kept for compatibility.  Use `uim-mode' instead."
   (interactive)
   (if uim-mode
       (uim-mode-off)
     (uim-mode-on)))
 
-;;
-;; Toggle candidate display style
-;;
 (defun uim-switch-candidate-display-mode (&optional arg)
+  "Toggle whether to display candidates inline in the current buffer.
+If ARG is a positive integer, display them inline.  If ARG is another
+integer, display them in the minibuffer.  Do nothing while candidates
+are displayed."
   (interactive)
 
   (if (not (local-variable-p 'uim-candidate-display-inline (current-buffer)))
@@ -1463,10 +1464,10 @@ uim mode facilitates internationalized input through the uim library."
   )
 
 
-;;
-;; Switch IM engine
-;;
 (defun uim-im-switch (&optional im)
+  "Change the input method of the current buffer to IM.
+Read IM in the minibuffer if IM is nil.  Turn on `uim-mode' if it's
+off."
   (interactive)
 
   (if (not uim-mode)
@@ -1485,10 +1486,8 @@ uim mode facilitates internationalized input through the uim library."
     (if (uim-check-im im)
 	(uim-change-im im))))
 
-;;
-;; Show uim.el version
-;;
 (defun uim-el-version ()
+  "Show the version of uim.el."
   (interactive)
   (message uim-el-version))
 
